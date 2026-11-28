@@ -1,0 +1,65 @@
+import { Entity, Column, Index } from 'typeorm';
+import { DateEntity } from '../../../common/base/base-date-entity.js';
+import { UserRole } from '../enums/user-role.js';
+import { UserStatus } from '../enums/user-status.js';
+
+@Entity('users')
+@Index('UQ_users_email', ['email'], { unique: true })
+@Index('UQ_users_phone_number', ['phoneNumber'], { unique: true })
+export class UserEntity extends DateEntity {
+  @Column({
+    name: 'phone_number',
+    type: 'varchar',
+    length: 20,
+    nullable: false,
+    unique: true,
+  })
+  phoneNumber: string;
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: false,
+  })
+  name: string;
+
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: false,
+  })
+  email: string;
+
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    select: false,
+    nullable: false,
+  })
+  passwordHash: string;
+
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    enumName: 'user_role_enum',
+    default: UserRole.USER,
+  })
+  role: UserRole;
+
+  @Column({
+    type: 'enum',
+    enum: UserStatus,
+    enumName: 'user_status_enum',
+    default: UserStatus.ACTIVE,
+  })
+  status: UserStatus;
+
+  @Column({
+    name: 'locale',
+    type: 'varchar',
+    length: 10,
+    default: 'en',
+  })
+  locale: string;
+}

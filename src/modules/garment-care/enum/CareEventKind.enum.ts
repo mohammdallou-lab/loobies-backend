@@ -1,0 +1,8 @@
+export enum CareEventKind {
+  WASHED = 'WASHED',
+  DRY_CLEANED = 'DRY_CLEANED',
+  IRONED = 'IRONED',
+  REPAIRED = 'REPAIRED',
+  INSPECTED = 'INSPECTED',
+  SANITIZED = 'SANITIZED',
+}

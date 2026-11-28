@@ -1,0 +1,9 @@
+export enum ContactPlatform {
+  WHATSAPP = 'WHATSAPP',
+  INSTAGRAM = 'INSTAGRAM',
+  FACEBOOK = 'FACEBOOK',
+  TIKTOK = 'TIKTOK',
+  TELEGRAM = 'TELEGRAM',
+  WEBSITE = 'WEBSITE',
+  EMAIL = 'EMAIL',
+}

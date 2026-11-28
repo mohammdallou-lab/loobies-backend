@@ -1,0 +1,20 @@
+import { Check, Column, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { PlanStatus } from '../enum/PlanStatus.enum.js';
+@Check('CHK_plans_name_not_empty', 'length(trim("name")) > 0')
+@Check('CHK_plans_period_price_positive', '"period_price_points" > 0')
+@Check('CHK_plans_item_count_positive', '"item_count" > 0')
+@Entity({ name: 'plans' })
+export class PlanEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  name!: string;
+
+  @Column({ name: 'period_price_points', type: 'bigint', nullable: false })
+  periodPricePoints!: string;
+
+  @Column({ name: 'item_count', type: 'integer', nullable: false })
+  itemCount!: number;
+
+  @Column({ type: 'enum', enum: PlanStatus, nullable: false })
+  status!: PlanStatus;
+}
