@@ -1,0 +1,1 @@
+export const PRODUCT_LOW_STOCK_THRESHOLD = 5;
