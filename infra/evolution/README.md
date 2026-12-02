@@ -4,7 +4,7 @@ Loobies uses Evolution API to send WhatsApp login codes. The selected integratio
 
 ## Local service
 
-Run these PowerShell commands from the backend repository root with Docker Desktop's Linux engine running. The compose file builds `loobies/evolution-api:2.3.8-baileys7.0.0` from upstream `evoapicloud/evolution-api:v2.3.8`, pinned by digest in the Dockerfile. Our Dockerfile updates the bundled Baileys client from rc.9 to the fixed stable 7.0.0 release; Evolution's REST API stays on 2.3.8. This addresses [the upstream Baileys advisory](https://github.com/WhiskeySockets/Baileys/security/advisories/GHSA-qvv5-jq5g-4cgg). On 2026-12-02 this updated image built successfully, loaded Baileys 7.0.0, returned HTTP 200/version 2.3.8, and started the `loobies` connection in `connecting` state. Actual phone pairing and delivery still require verification.
+Run these PowerShell commands from the backend repository root with Docker Desktop's Linux engine running. The compose file builds `loobies/evolution-api:2.3.8-baileys7.0.0` from upstream `evoapicloud/evolution-api:v2.3.8`, pinned by digest in the Dockerfile. Our Dockerfile updates the bundled Baileys client from rc.9 to the fixed stable 7.0.0 release; Evolution's REST API stays on 2.3.8. This addresses [the upstream Baileys advisory](https://github.com/WhiskeySockets/Baileys/security/advisories/GHSA-qvv5-jq5g-4cgg). On 2026-12-02 the updated image built successfully, loaded Baileys 7.0.0, returned HTTP 200/version 2.3.8, and linked the test account with connection state `open`. Real OTP delivery and the backend login flow were verified that day.
 
 Create the service environment only if it does not exist:
 
@@ -76,6 +76,6 @@ Email delivery has separate settings (`OTP_EMAIL_DRIVER=brevo`, `BREVO_API_KEY`,
 3. Confirm the code actually arrives, then call `POST /api/v1/auth/otp/verify` with `challengeId` and `code` to obtain access and refresh tokens.
 4. Disconnecting the messaging instance must make delivery fail with HTTP 503 and must create no login session.
 
-The backend uses a ten-second HTTP timeout and does not automatically retry message submission, to avoid duplicate codes. A message ID acknowledges acceptance by Evolution; it is not a WhatsApp delivery receipt. Actual message delivery and QR pairing were not completed during implementation.
+The backend uses a ten-second HTTP timeout and does not automatically retry message submission, to avoid duplicate codes. A message ID acknowledges acceptance by Evolution; it is not a WhatsApp delivery receipt. On 2026-12-02 the user received a real Loobies OTP in the linked account's self chat and supplied it to an isolated backend test. OTP verification, profile access, refresh rotation, old refresh rejection and logout revocation all passed. The temporary test account and its related records were removed afterwards. Real email delivery still requires a Brevo account and verified sender.
 
 Official references: [create instance](https://docs.evolutionfoundation.com.br/evolution-api/create-instance), [connect instance](https://docs.evolutionfoundation.com.br/evolution-api/connect-instance), [2.3.8 message DTO](https://github.com/evolution-foundation/evolution-api/blob/2.3.8/src/api/dto/sendMessage.dto.ts).
