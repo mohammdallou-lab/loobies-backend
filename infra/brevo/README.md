@@ -29,7 +29,15 @@ This service-specific file is a local setup aid. Normal NestJS startup reads the
 
 Use a disposable migrated test database and a temporary account with an email address controlled by the tester. Run the real `/api/v1/auth/login/email` endpoint with the account's email and password, confirm the Loobies code arrives, and submit it to `/api/v1/auth/otp/verify`. Then check profile access, refresh rotation and logout revocation. Never substitute the development logger for this delivery check.
 
-Status as of 2026-12-02: the user created the project account and the sender is shown as Verified in Brevo. No project-owned domain is available yet. API key creation is blocked by an account identity check: SMS and voice codes have not arrived, while the Security page shows 2FA disabled. The user submitted support ticket #5707337; the last shared status is Open and no reply has been received as of this update. API credentials and live email delivery remain pending. The user plans to wait until this evening, then use Gmail if support has not replied. Gmail SMTP is not implemented yet. The automated tests cover the Brevo HTTP payload/failure behavior and the full OTP/session flow with the external delivery service mocked.
+Status as of 2026-12-02: the user created the project account and the sender is shown as Verified in Brevo. No project-owned domain is available yet. API key creation is blocked by phone verification. Brevo support replied to ticket #5707337 and confirmed a temporary 24-hour verification limit caused by repeated SMS/voice requests. API credentials and live email delivery remain pending. Gmail SMTP is not implemented. The automated tests cover the Brevo HTTP payload/failure behavior and the full OTP/session flow with the external delivery service mocked.
+
+### Follow-up on support ticket #5707337
+
+- Support estimates that the limit ends on **2026-12-03 around 07:00 UTC / 10:00 Asia/Damascus**. Additional verification requests can restart the limit; avoid new requests before that window.
+- After the limit ends, reopen API key creation, request a code **once**, and wait a few minutes. Repeated resends or switching between SMS and voice can restart the limit.
+- Support confirmed that API-key verification uses a phone number and cannot be replaced with account-email verification. Its supported alternative is **Change phone number**, using another active number that can receive SMS.
+- If delivery still fails after the limit ends, reply to the existing ticket with a screenshot and the exact time/timezone of the last attempt.
+- This is an account-verification limit, separate from the Loobies OTP rate limits. Do not change application OTP protections to address it. These steps document the support reply; no automatic retry or reminder is scheduled.
 
 ## Domain plan
 
