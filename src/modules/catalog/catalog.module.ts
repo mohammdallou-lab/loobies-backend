@@ -3,14 +3,14 @@ import { ProductEntity } from "./entities/product.entity.js";
 import { ProductImageEntity } from "./entities/product-image.entity.js";
 import { ProductVariantEntity } from "./entities/product-variant.entity.js";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ProductsService } from "./products.service.js";
-import { ProductsController } from "./prodcuts.controller.js";
 import { UserEntity } from "../users/entities/user.entity.js";
 import { SizeEntity } from "../sizes/entities/size.entity.js";
+import { CatalogController } from "./catalog.controller.js";
+import { CatalogAdminService } from "./catalog.service.js";
 import { LocalProductImageStorageService } from "../../common/interface/storage/local-product-image-storage.service.js";
 import { PRODUCT_IMAGE_STORAGE } from "../../common/interface/storage/product-image-storage.port.js";
+import { CommonModule } from "../../common/common.module.js";
 
-import { AdminAuthGuard } from "../auth/auth.guard.js";
 import { AuthModule } from "../auth/auth.module.js";
 
 @Module({
@@ -23,18 +23,17 @@ import { AuthModule } from "../auth/auth.module.js";
       SizeEntity,
       UserEntity,
     ]),
+    CommonModule,
   ],
-  controllers: [ProductsController],
+  controllers: [CatalogController],
   providers: [
-    ProductsService,
-    AdminAuthGuard,
-
-    LocalProductImageStorageService,
+    CatalogAdminService,
     {
       provide: PRODUCT_IMAGE_STORAGE,
-      useExisting: LocalProductImageStorageService,
+      useClass: LocalProductImageStorageService,
     },
+    CatalogAdminService,
   ],
-  exports: [ProductsService],
+  exports: [],
 })
 export class CatalogModule {}

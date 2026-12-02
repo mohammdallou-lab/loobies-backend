@@ -1,0 +1,4435 @@
+=== PROJECT STRUCTURE ===
+Folder PATH listing for volume Acer
+Volume serial number is 445E-1E16
+C:\USERS\USER\LOOBIES-BACKEND\SRC
+|   app.controller.spec.ts
+|   app.controller.ts
+|   app.module.ts
+|   app.service.ts
+|   core.module.ts
+|   main.ts
+|   
++---common
+|   |   database.service.ts
+|   |   
+|   +---base
+|   |       base-date-entity.ts
+|   |       base-id-entity.ts
+|   |       
+|   +---config
+|   |       env.schema.ts
+|   |       
+|   +---Const
+|   |       base-date-const.ts
+|   |       PhoneRegex.ts
+|   |       PRODUCT_LOW_STOCK_THRESHOLD.ts
+|   |       
+|   +---convertform
+|   |       normalizeEmail.ts
+|   |       
+|   +---decorators
+|   +---filters
+|   |       HttpExceptionFilter.ts
+|   |       
+|   +---interceptors
+|   |       TimingInterceptor.ts
+|   |       
+|   +---interface
+|   |   |   request-with-id.interface.ts
+|   |   |   
+|   |   \---storage
+|   |           local-product-image-storage.service.ts
+|   |           product-image-storage.port.ts
+|   |           
+|   +---middleware
+|   |       request-id.middleware.ts
+|   |       request-logger.middleware.ts
+|   |       
+|   +---services
+|   \---types
++---database
+|   |   data-source.ts
+|   |   
+|   \---migrations
+|           1795874236973-InitialSchema.ts
+|           1795958939500-AddProductDateColumn.ts
+|           1795977890464-UpdateProductOutputFields.ts
+|           
++---infrastructure
+|   +---external-providers
+|   +---logging
+|   +---messaging
+|   +---observability
+|   \---storage
+\---modules
+    +---admin
+    |       admin.module.ts
+    |       
+    +---auth
+    |   |   auth.controller.ts
+    |   |   auth.module.ts
+    |   |   auth.service.ts
+    |   |   
+    |   \---entities
+    |           index.ts
+    |           otp-challenge.entity.ts
+    |           session.entity.ts
+    |           
+    +---auth copy
+    |   +---config
+    |   +---controllers
+    |   +---decorators
+    |   +---dto
+    |   +---entities
+    |   +---guards
+    |   +---providers
+    |   +---repositories
+    |   +---services
+    |   \---types
+    +---boxes
+    |   |   boxes.module.ts
+    |   |   
+    |   +---entities
+    |   |       box-item.entity.ts
+    |   |       box.entity.ts
+    |   |       index.ts
+    |   |       keep-purchase.entity.ts
+    |   |       
+    |   \---enum
+    |           BoxItemStatus.ts
+    |           BoxStatus.enum.ts
+    |           
+    +---carts
+    |   |   carts.module.ts
+    |   |   
+    |   \---entities
+    |           cart-item.entity.ts
+    |           cart.entity.ts
+    |           index.ts
+    |           
+    +---catalog
+    |   |   catalog.module.ts
+    |   |   prodcuts.controller.ts
+    |   |   products.service.ts
+    |   |   
+    |   +---dto
+    |   |       admin-product-query.dto.ts
+    |   |       create-admin-product-variant.dto.ts
+    |   |       create-admin-product.dto.ts
+    |   |       
+    |   +---entities
+    |   |       index.ts
+    |   |       product-image.entity.ts
+    |   |       product-variant.entity.ts
+    |   |       product.entity.ts
+    |   |       
+    |   \---enum
+    |           ProductCondition.enum.ts
+    |           productStatus.enum.ts
+    |           
+    +---checkout
+    |   |   checkout.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       order-quote-item.entity.ts
+    |   |       order-quote.entity.ts
+    |   |       
+    |   \---enum
+    |           OrderQuoteSource.enum.ts
+    |           
+    +---children
+    |   |   children.module.ts
+    |   |   
+    |   \---entities
+    |           child.entity.ts
+    |           index.ts
+    |           
+    +---contact-us
+    |   |   contact-us.module.ts
+    |   |   
+    |   +---entities
+    |   |       contact-us.entity.ts
+    |   |       index.ts
+    |   |       
+    |   \---enum
+    |           ContactPlatform.enum.ts
+    |           
+    +---exchanges
+    |   |   exchanges.module.ts
+    |   |   
+    |   +---entities
+    |   |       exchange.entity.ts
+    |   |       index.ts
+    |   |       
+    |   \---enum
+    |           ExchangeStatus.enum.ts
+    |           
+    +---garment-care
+    |   |   garment-care.module.ts
+    |   |   
+    |   +---entities
+    |   |       care-event.entity.ts
+    |   |       index.ts
+    |   |       
+    |   \---enum
+    |           CareEventKind.enum.ts
+    |           
+    +---inventory
+    |   |   inventory.module.ts
+    |   |   
+    |   +---entities
+    |   |       garment-allocation.entity.ts
+    |   |       garment-model.entity.ts
+    |   |       garment-unit.entity.ts
+    |   |       index.ts
+    |   |       
+    |   \---enum
+    |           GarmentAllocationStatus.enum.ts
+    |           GarmentConditionStatus.ts
+    |           GarmentModelStatus.ts
+    |           
+    +---order-drafts
+    |   |   order-drafts.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       order-draft-item.entity.ts
+    |   |       order-draft.entity.ts
+    |   |       
+    |   \---enum
+    |           OrderDraftSource.enum.ts
+    |           
+    +---orders
+    |   |   orders.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       order-item.entity.ts
+    |   |       order.entity.ts
+    |   |       
+    |   \---enums
+    |           OrderStatus.enum.ts
+    |           
+    +---pickup-locations
+    |   |   pickup-locations.module.ts
+    |   |   
+    |   \---entities
+    |           index.ts
+    |           pickup-location.entity.ts
+    |           
+    +---point-topups
+    |   |   point-topups.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       point-topup.entity.ts
+    |   |       
+    |   \---enum
+    |           PointTopupStatus.enum.ts
+    |           
+    +---rentals
+    |   |   rentals.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       rental.entity.ts
+    |   |       
+    |   \---enum
+    |           RentalStatus.enum.ts
+    |           
+    +---sizes
+    |   |   sizes.module.ts
+    |   |   
+    |   \---entities
+    |           index.ts
+    |           size.entity.ts
+    |           
+    +---subscriptions
+    |   |   subscriptions.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       plan-size.entity.ts
+    |   |       plan.entity.ts
+    |   |       subscription-cycle.entity.ts
+    |   |       subscription.entity.ts
+    |   |       
+    |   \---enum
+    |           PlanStatus.enum.ts
+    |           SubscriptionCycleStatus.enum.ts
+    |           SubscriptionStatus.enum.ts
+    |           
+    +---trade-ins
+    |   |   trade-ins.module.ts
+    |   |   
+    |   +---entities
+    |   |       index.ts
+    |   |       trade-in-photo.entity.ts
+    |   |       trade-in-placement.entity.ts
+    |   |       trade-in.entity.ts
+    |   |       
+    |   \---enum
+    |           TradeInCondition.enum.ts
+    |           TradeInStatus.ts
+    |           
+    +---users
+    |   |   user.controller.ts
+    |   |   users.module.ts
+    |   |   
+    |   +---dto
+    |   |       logInUserByEmaildto.ts
+    |   |       loginUserByPhonenumer.dto.ts
+    |   |       registeruser.dto.ts
+    |   |       updateuser.dto.ts
+    |   |       
+    |   +---entities
+    |   |       index.ts
+    |   |       user.entity.ts
+    |   |       
+    |   +---enums
+    |   |       user-role.ts
+    |   |       user-status.ts
+    |   |       
+    |   \---Repo
+    |           user.repository.ts
+    |           user.service.ts
+    |           
+    \---wallets
+        |   wallets.module.ts
+        |   
+        +---entities
+        |       index.ts
+        |       wallet-entry.entity.ts
+        |       wallet.entity.ts
+        |       
+        \---enum
+                WalletEntryKind.enum.ts
+                
+=== PACKAGE.JSON ===
+{
+  "name": "loobies-backend",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "migration:generate": "typeorm-ts-node-esm migration:generate -d src/database/data-source.ts",
+    "migration:run": "typeorm-ts-node-esm migration:run -d src/database/data-source.ts",
+    "migration:revert": "typeorm-ts-node-esm migration:revert -d src/database/data-source.ts",
+    "migration:show": "typeorm-ts-node-esm migration:show -d src/database/data-source.ts",
+    "build": "nest build",
+    "deploy": "nest deploy",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "lint": "oxlint --type-aware src/ test/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/swagger": "^12.1.3",
+    "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "joi": "^18.3.2",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typeorm": "^0.3.31"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.0.0",
+    "@vitest/coverage-v8": "^4.1.2",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\app.controller.ts ==========
+import { Controller, Get } from '@nestjs/common';
+import { AppService } from './app.service.js';
+
+@Controller()
+export class AppController {
+  constructor(private readonly appService: AppService) {}
+
+  @Get()
+  getHello(): string {
+    return this.appService.getHello();
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\app.module.ts ==========
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  RequestMethod,
+} from '@nestjs/common';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { DatabaseModule } from './core.module.js';
+import { UsersModule } from './modules/users/users.module.js';
+import { ChildrenModule } from './modules/children/children.module.js';
+import { SizesModule } from './modules/sizes/sizes.module.js';
+import { PickupLocationsModule } from './modules/pickup-locations/pickup-locations.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { CartsModule } from './modules/carts/carts.module.js';
+import { OrderDraftsModule } from './modules/order-drafts/order-drafts.module.js';
+import { CheckoutModule } from './modules/checkout/checkout.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
+import { WalletsModule } from './modules/wallets/wallets.module.js';
+import { PointTopupsModule } from './modules/point-topups/point-topups.module.js';
+import { TradeInsModule } from './modules/trade-ins/trade-ins.module.js';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
+import { BoxesModule } from './modules/boxes/boxes.module.js';
+import { ExchangesModule } from './modules/exchanges/exchanges.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
+import { GarmentCareModule } from './modules/garment-care/garment-care.module.js';
+import { RentalsModule } from './modules/rentals/rentals.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
+import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+import { TimingInterceptor } from './common/interceptors/TimingInterceptor.js';
+import { ContactUsModule } from './modules/contact-us/contact-us.module.js';
+
+@Module({
+  imports: [
+    DatabaseModule,
+    UsersModule,
+    ChildrenModule,
+    SizesModule,
+    PickupLocationsModule,
+    CatalogModule,
+    CartsModule,
+    OrderDraftsModule,
+    CheckoutModule,
+    OrdersModule,
+    WalletsModule,
+    PointTopupsModule,
+    TradeInsModule,
+    SubscriptionsModule,
+    BoxesModule,
+    ExchangesModule,
+    InventoryModule,
+    GarmentCareModule,
+    RentalsModule,
+    AdminModule,
+    ContactUsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService, TimingInterceptor],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware, RequestLoggerMiddleware).forRoutes({
+      path: '*',
+      method: RequestMethod.ALL,
+    });
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\app.service.ts ==========
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AppService {
+  getHello(): string {
+    return 'Hello World!';
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\core.module.ts ==========
+import { ConfigModule, ConfigType } from "@nestjs/config";
+
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { Module } from "@nestjs/common";
+
+import { databaseconfigr } from "./common/database.service.js";
+import { DotEnvSchema } from "./common/config/env.schema.js";
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validationSchema: DotEnvSchema,
+      load: [databaseconfigr],
+    }),
+    TypeOrmModule.forRootAsync({
+      inject: [databaseconfigr.KEY],
+      useFactory: (db: ConfigType<typeof databaseconfigr>) => ({
+        type: "postgres",
+        url: db.url,
+        autoLoadEntities: true,
+        migrationsRun: false,
+        synchronize: false,
+      }),
+    }),
+  ],
+})
+export class DatabaseModule {}
+
+
+========== C:\Users\User\loobies-backend\src\common\database.service.ts ==========
+import { registerAs } from '@nestjs/config';
+
+export const databaseconfigr = registerAs('databas', () => ({
+  url: process.env.DATABASE_URL as string,
+}));
+
+
+========== C:\Users\User\loobies-backend\src\common\interface\storage\local-product-image-storage.service.ts ==========
+import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+
+import { randomUUID } from "node:crypto";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+
+import type {
+  ProductImageStoragePort,
+  UploadedProductImage,
+} from "./product-image-storage.port.js";
+
+const MAX_IMAGES = 5;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+type ImageExtension = "jpg" | "png" | "webp" | "gif";
+
+@Injectable()
+export class LocalProductImageStorageService implements ProductImageStoragePort {
+  private readonly logger = new Logger(LocalProductImageStorageService.name);
+
+  private readonly rootDirectory: string;
+
+  constructor(private readonly configService: ConfigService) {
+    const configuredDirectory =
+      this.configService.get<string>(
+        "PRODUCT_IMAGE_STORAGE_DIR",
+        "./storage",
+      ) ?? "./storage";
+
+    this.rootDirectory = resolve(process.cwd(), configuredDirectory);
+  }
+
+  async storeProductImages(
+    files: readonly UploadedProductImage[],
+  ): Promise<string[]> {
+    this.validateFileCount(files);
+
+    const storedKeys: string[] = [];
+
+    try {
+      for (const file of files) {
+        const extension = this.detectImageExtension(file.buffer);
+
+        if (!extension) {
+          throw new Error("Unsupported or invalid image content.");
+        }
+
+        if (
+          !Buffer.isBuffer(file.buffer) ||
+          file.buffer.length === 0 ||
+          file.buffer.length > MAX_IMAGE_SIZE
+        ) {
+          throw new Error("Invalid image size.");
+        }
+
+        const storageKey = `products/${randomUUID()}.${extension}`;
+
+        const absolutePath = this.resolveStoragePath(storageKey);
+
+        await mkdir(dirname(absolutePath), {
+          recursive: true,
+        });
+
+        await writeFile(absolutePath, file.buffer, {
+          flag: "wx",
+          mode: 0o640,
+        });
+
+        storedKeys.push(storageKey);
+      }
+
+      return storedKeys;
+    } catch (error) {
+      try {
+        await this.deleteProductImages(storedKeys);
+      } catch (cleanupError) {
+        this.logger.error(
+          "Failed to clean up partially stored product images.",
+          cleanupError,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async deleteProductImages(keys: readonly string[]): Promise<void> {
+    const results = await Promise.allSettled(
+      keys.map((key) => rm(this.resolveStoragePath(key), { force: true })),
+    );
+
+    const errors = results
+      .filter(
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected",
+      )
+      .map((result) => result.reason);
+
+    if (errors.length > 0) {
+      throw new AggregateError(
+        errors,
+        "One or more product images could not be deleted.",
+      );
+    }
+  }
+
+  private validateFileCount(files: readonly UploadedProductImage[]): void {
+    if (
+      !Array.isArray(files) ||
+      files.length < 1 ||
+      files.length > MAX_IMAGES
+    ) {
+      throw new Error("Product must have between 1 and 5 images.");
+    }
+  }
+
+  private detectImageExtension(buffer: Buffer): ImageExtension | null {
+    if (!Buffer.isBuffer(buffer) || buffer.length < 12) {
+      return null;
+    }
+
+    // JPEG
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+      return "jpg";
+    }
+
+    // PNG
+    if (
+      buffer
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    ) {
+      return "png";
+    }
+
+    // GIF87a / GIF89a
+    const gifSignature = buffer.toString("ascii", 0, 6);
+
+    if (gifSignature === "GIF87a" || gifSignature === "GIF89a") {
+      return "gif";
+    }
+
+    // WebP
+    if (
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WEBP"
+    ) {
+      return "webp";
+    }
+
+    return null;
+  }
+
+  private resolveStoragePath(storageKey: string): string {
+    const absolutePath = resolve(this.rootDirectory, storageKey);
+
+    const relativePath = relative(this.rootDirectory, absolutePath);
+
+    if (relativePath.startsWith("..") || isAbsolute(relativePath)) {
+      throw new Error("Invalid product image storage key.");
+    }
+
+    return absolutePath;
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\database\migrations\1795874236973-InitialSchema.ts ==========
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class InitialSchema1795874236973 implements MigrationInterface {
+    name = 'InitialSchema1795874236973'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TYPE "public"."user_role_enum" AS ENUM('USER', 'ADMIN')`);
+        await queryRunner.query(`CREATE TYPE "public"."user_status_enum" AS ENUM('ACTIVE', 'INACTIVE', 'SUSPENDED')`);
+        await queryRunner.query(`CREATE TABLE "users" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP WITH TIME ZONE, "phone_number" character varying(20) NOT NULL, "name" character varying(100) NOT NULL, "email" character varying(255) NOT NULL, "password_hash" character varying(255) NOT NULL, "role" "public"."user_role_enum" NOT NULL DEFAULT 'USER', "status" "public"."user_status_enum" NOT NULL DEFAULT 'ACTIVE', "locale" character varying(10) NOT NULL DEFAULT 'en', CONSTRAINT "UQ_17d1817f241f10a3dbafb169fd2" UNIQUE ("phone_number"), CONSTRAINT "PK_a3ffb1c0c8416b9fc6f907b7433" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "UQ_users_phone_number" ON "users" ("phone_number") `);
+        await queryRunner.query(`CREATE UNIQUE INDEX "UQ_users_email" ON "users" ("email") `);
+        await queryRunner.query(`CREATE TYPE "public"."wallet_entries_kind_enum" AS ENUM('TOPUP', 'TRADE_IN', 'ORDER_PAYMENT', 'SUBSCRIPTION', 'KEEP_PURCHASE', 'RENTAL')`);
+        await queryRunner.query(`CREATE TABLE "wallet_entries" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "kind" "public"."wallet_entries_kind_enum" NOT NULL, "delta_points" bigint NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "wallet_id" uuid NOT NULL, "point_topup_id" uuid, "trade_in_id" uuid, "order_id" uuid, "subscription_cycle_id" uuid, "keep_purchase_id" uuid, "rental_id" uuid, CONSTRAINT "REL_43c1fb355543103fbe4e541bec" UNIQUE ("point_topup_id"), CONSTRAINT "REL_0223f88ac2fb3baf1df6696a26" UNIQUE ("trade_in_id"), CONSTRAINT "CHK_wallet_entries_exactly_one_source" CHECK (num_nonnulls("point_topup_id", "trade_in_id", "order_id", "subscription_cycle_id", "keep_purchase_id", "rental_id") = 1), CONSTRAINT "CHK_wallet_entries_delta_points_sign" CHECK ((
+    ("kind" IN ('TOPUP', 'TRADE_IN') AND "delta_points" > 0) OR
+    ("kind" IN (
+      'ORDER_PAYMENT',
+      'SUBSCRIPTION',
+      'KEEP_PURCHASE',
+      'RENTAL'
+    ) AND "delta_points" < 0)
+  )), CONSTRAINT "CHK_wallet_entries_kind_source" CHECK ((
+    ("kind" = 'TOPUP' AND "point_topup_id" IS NOT NULL) OR
+    ("kind" = 'TRADE_IN' AND "trade_in_id" IS NOT NULL) OR
+    ("kind" = 'ORDER_PAYMENT' AND "order_id" IS NOT NULL) OR
+    ("kind" = 'SUBSCRIPTION' AND "subscription_cycle_id" IS NOT NULL) OR
+    ("kind" = 'KEEP_PURCHASE' AND "keep_purchase_id" IS NOT NULL) OR
+    ("kind" = 'RENTAL' AND "rental_id" IS NOT NULL)
+  )), CONSTRAINT "PK_43159f70238df34adbec8b05505" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "wallets" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "balance_points" bigint NOT NULL DEFAULT '0', "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "REL_92558c08091598f7a4439586cd" UNIQUE ("user_id"), CONSTRAINT "CHK_wallets_balance_points_non_negative" CHECK ("balance_points" >= 0), CONSTRAINT "PK_8402e5df5a30a229380e83e4f7e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "trade_in_placements" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "trade_in_id" uuid NOT NULL, "product_variant_id" uuid, "garment_unit_id" uuid, "placed_by" uuid NOT NULL, CONSTRAINT "REL_fd117aabcb4edc6f09b7553567" UNIQUE ("trade_in_id"), CONSTRAINT "REL_52eafc7ee87862aa8efbf7b0bc" UNIQUE ("garment_unit_id"), CONSTRAINT "CHK_trade_in_placements_exactly_one_destination" CHECK ((CASE WHEN "product_variant_id" IS NULL THEN 0 ELSE 1 END + CASE WHEN "garment_unit_id" IS NULL THEN 0 ELSE 1 END) = 1), CONSTRAINT "PK_eb5faed07a4f7a321a9d29be8c4" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."trade_ins_condition_enum" AS ENUM('NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'POOR')`);
+        await queryRunner.query(`CREATE TYPE "public"."trade_ins_status_enum" AS ENUM('PENDING', 'APPROVED', 'REJECTED', 'RECEIVED', 'COMPLETED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "trade_ins" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "description" text NOT NULL, "condition" "public"."trade_ins_condition_enum" NOT NULL, "status" "public"."trade_ins_status_enum" NOT NULL, "received_at" TIMESTAMP WITH TIME ZONE, "awarded_points" bigint, "reviewed_at" TIMESTAMP WITH TIME ZONE, "rejection_reason" text, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, "size_id" uuid NOT NULL, "reviewed_by" uuid, CONSTRAINT "CHK_trade_ins_awarded_points_non_negative" CHECK ("awarded_points" IS NULL OR "awarded_points" >= 0), CONSTRAINT "CHK_trade_ins_description_not_empty" CHECK (length(trim("description")) > 0), CONSTRAINT "PK_c8a140d66bfb638010fbfe0b609" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."subscriptions_status_enum" AS ENUM('ACTIVE', 'PAUSED', 'CLOSED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "subscriptions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "idempotency_key" uuid NOT NULL, "status" "public"."subscriptions_status_enum" NOT NULL, "started_at" TIMESTAMP WITH TIME ZONE NOT NULL, "closed_at" TIMESTAMP WITH TIME ZONE, "child_id" uuid NOT NULL, "plan_id" uuid NOT NULL, "requested_size_id" uuid NOT NULL, CONSTRAINT "CHK_subscriptions_closed_at_consistency" CHECK ((status IN ('CLOSED', 'CANCELLED') AND closed_at IS NOT NULL)
+   OR
+   (status NOT IN ('CLOSED', 'CANCELLED') AND closed_at IS NULL)), CONSTRAINT "PK_a87248d73155605cf782be9ee5e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "UQ_subscriptions_child_idempotency" ON "subscriptions" ("child_id", "idempotency_key") `);
+        await queryRunner.query(`CREATE UNIQUE INDEX "UQ_subscriptions_one_open_per_child" ON "subscriptions" ("child_id") WHERE "closed_at" IS NULL`);
+        await queryRunner.query(`CREATE TABLE "trade_in_photos" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "storage_key" text NOT NULL, "sort_order" integer NOT NULL, "trade_in_id" uuid NOT NULL, CONSTRAINT "CHK_trade_in_photos_storage_key_not_empty" CHECK (length(trim("storage_key")) > 0), CONSTRAINT "CHK_trade_in_photos_sort_order_non_negative" CHECK ("sort_order" >= 0), CONSTRAINT "PK_e4acfa212a399828c67e04c6939" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."subscription_cycles_status_enum" AS ENUM('PENDING', 'CHARGED', 'FAILED')`);
+        await queryRunner.query(`CREATE TABLE "subscription_cycles" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "period_start" date NOT NULL, "period_end" date NOT NULL, "charged_points" bigint NOT NULL, "status" "public"."subscription_cycles_status_enum" NOT NULL, "subscription_id" uuid NOT NULL, CONSTRAINT "CHK_subscription_cycles_period_valid" CHECK ("period_start" < "period_end"), CONSTRAINT "CHK_subscription_cycles_charged_points_positive" CHECK ("charged_points" > 0), CONSTRAINT "PK_fd1c05aabb5b13b2563d60f42c1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "UQ_subscription_cycles_subscription_period_start" ON "subscription_cycles" ("subscription_id", "period_start") `);
+        await queryRunner.query(`CREATE TYPE "public"."plans_status_enum" AS ENUM('ACTIVE', 'INACTIVE', 'ARCHIVED')`);
+        await queryRunner.query(`CREATE TABLE "plans" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" text NOT NULL, "period_price_points" bigint NOT NULL, "item_count" integer NOT NULL, "status" "public"."plans_status_enum" NOT NULL, CONSTRAINT "CHK_plans_item_count_positive" CHECK ("item_count" > 0), CONSTRAINT "CHK_plans_period_price_positive" CHECK ("period_price_points" > 0), CONSTRAINT "CHK_plans_name_not_empty" CHECK (length(trim("name")) > 0), CONSTRAINT "PK_3720521a81c7c24fe9b7202ba61" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "plan_sizes" ("plan_id" uuid NOT NULL, "size_id" uuid NOT NULL, CONSTRAINT "PK_696b09df74d2d5804cbc098e6c1" PRIMARY KEY ("plan_id", "size_id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."rentals_status_enum" AS ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'READY_FOR_PICKUP', 'PICKED_UP', 'RETURNED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "rentals" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "idempotency_key" uuid NOT NULL, "pickup_address_snapshot" text NOT NULL, "charged_points" bigint NOT NULL, "status" "public"."rentals_status_enum" NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "ready_at" TIMESTAMP WITH TIME ZONE, "picked_up_at" TIMESTAMP WITH TIME ZONE, "returned_at" TIMESTAMP WITH TIME ZONE, "child_id" uuid NOT NULL, "garment_model_id" uuid NOT NULL, "size_id" uuid NOT NULL, "pickup_location_id" uuid NOT NULL, "picked_up_by" uuid, "returned_by" uuid, CONSTRAINT "CHK_rentals_returned_consistency" CHECK ((status <> 'RETURNED' OR
+    (returned_at IS NOT NULL AND returned_by IS NOT NULL))), CONSTRAINT "CHK_rentals_picked_up_consistency" CHECK ((status <> 'PICKED_UP' OR
+    (picked_up_at IS NOT NULL AND picked_up_by IS NOT NULL))), CONSTRAINT "CHK_rentals_charged_points_positive" CHECK ("charged_points" > 0), CONSTRAINT "PK_2b10d04c95a8bfe85b506ba52ba" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "sizes" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "code" text NOT NULL, "label" text NOT NULL, "min_height_cm" smallint, "max_height_cm" smallint, "size_rank" integer NOT NULL, "is_active" boolean NOT NULL, CONSTRAINT "UQ_f716f1c41ffc0a1f6967825f643" UNIQUE ("code"), CONSTRAINT "UQ_a0c2a19d031cb43bc85c464aeb7" UNIQUE ("size_rank"), CONSTRAINT "CHK_sizes_height_range_valid" CHECK ("min_height_cm" IS NULL OR "max_height_cm" IS NULL OR "min_height_cm" <= "max_height_cm"), CONSTRAINT "CHK_sizes_max_height_non_negative" CHECK ("max_height_cm" IS NULL OR "max_height_cm" >= 0), CONSTRAINT "CHK_sizes_min_height_non_negative" CHECK ("min_height_cm" IS NULL OR "min_height_cm" >= 0), CONSTRAINT "CHK_sizes_label_not_empty" CHECK (length(trim("label")) > 0), CONSTRAINT "CHK_sizes_code_not_empty" CHECK (length(trim("code")) > 0), CONSTRAINT "PK_09ffc681886e25eb5ce3b319fab" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."point_topups_status_enum" AS ENUM('PENDING', 'APPROVED', 'REJECTED')`);
+        await queryRunner.query(`CREATE TABLE "point_topups" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "payment_provider" text NOT NULL, "payment_reference" text NOT NULL, "amount_syp" numeric(14,2) NOT NULL, "status" "public"."point_topups_status_enum" NOT NULL, "credited_points" bigint, "reviewed_at" TIMESTAMP WITH TIME ZONE, "rejection_reason" text, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, "reviewed_by" uuid, CONSTRAINT "CHK_point_topups_credited_points_positive" CHECK ("credited_points" IS NULL OR "credited_points" > 0), CONSTRAINT "CHK_point_topups_amount_positive" CHECK ("amount_syp" > 0), CONSTRAINT "CHK_point_topups_reference_not_empty" CHECK (length(trim("payment_reference")) > 0), CONSTRAINT "CHK_point_topups_provider_not_empty" CHECK (length(trim("payment_provider")) > 0), CONSTRAINT "PK_bc34a5a690202f47a73ea487eb1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "pickup_locations" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" text NOT NULL, "address" text NOT NULL, "is_active" boolean NOT NULL, CONSTRAINT "CHK_pickup_locations_address_not_empty" CHECK (length(trim("address")) > 0), CONSTRAINT "CHK_pickup_locations_name_not_empty" CHECK (length(trim("name")) > 0), CONSTRAINT "PK_ae21c8ae3c8da001fb6303b052c" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "order_items" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "product_name_snapshot" text NOT NULL, "size_label_snapshot" text NOT NULL, "quantity" integer NOT NULL, "unit_price_points" bigint NOT NULL, "order_id" uuid NOT NULL, "product_variant_id" uuid NOT NULL, CONSTRAINT "CHK_order_items_unit_price_non_negative" CHECK ("unit_price_points" >= 0), CONSTRAINT "CHK_order_items_quantity_positive" CHECK ("quantity" > 0), CONSTRAINT "PK_005269d8574e6fac0493715c308" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."orders_status_enum" AS ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'READY_FOR_PICKUP', 'PICKED_UP', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "orders" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "idempotency_key" uuid NOT NULL, "pickup_address_snapshot" text NOT NULL, "status" "public"."orders_status_enum" NOT NULL DEFAULT 'PENDING', "total_points" bigint NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "ready_at" TIMESTAMP WITH TIME ZONE, "picked_up_at" TIMESTAMP WITH TIME ZONE, "user_id" uuid NOT NULL, "quote_id" uuid, "pickup_location_id" uuid NOT NULL, "picked_up_by" uuid, CONSTRAINT "REL_d6183642a34a405848c4926c11" UNIQUE ("quote_id"), CONSTRAINT "CHK_orders_total_points_non_negative" CHECK ("total_points" >= 0), CONSTRAINT "PK_710e2d4957aa5878dfe94e4ac2f" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."order_drafts_source_enum" AS ENUM('CART', 'DIRECT')`);
+        await queryRunner.query(`CREATE TABLE "order_drafts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "source" "public"."order_drafts_source_enum" NOT NULL DEFAULT 'CART', "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "REL_16f312853a33fc66c02dec260b" UNIQUE ("user_id"), CONSTRAINT "PK_ac50f75150170e6d4015a625cc6" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "order_draft_items" ("draft_id" uuid NOT NULL, "product_variant_id" uuid NOT NULL, "quantity" integer NOT NULL, CONSTRAINT "CHK_order_draft_items_quantity_positive" CHECK ("quantity" > 0), CONSTRAINT "PK_08dfb91e71356709d1ad4397570" PRIMARY KEY ("draft_id", "product_variant_id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."garment_units_condition_status_enum" AS ENUM('NEW', 'GOOD', 'NEEDS_CLEANING', 'NEEDS_REPAIR', 'DAMAGED')`);
+        await queryRunner.query(`CREATE TABLE "garment_units" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "asset_code" text NOT NULL, "condition_status" "public"."garment_units_condition_status_enum" NOT NULL DEFAULT 'NEEDS_CLEANING', "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "garment_model_id" uuid NOT NULL, "size_id" uuid NOT NULL, CONSTRAINT "UQ_2dfb5d62c04a43ff718cd9054d6" UNIQUE ("asset_code"), CONSTRAINT "PK_188462c23b28de60e9fbfce2032" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."garment_models_status_enum" AS ENUM('ACTIVE', 'INACTIVE', 'ARCHIVED')`);
+        await queryRunner.query(`CREATE TABLE "garment_models" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" text NOT NULL, "description" text, "rental_price_points" bigint, "status" "public"."garment_models_status_enum" NOT NULL DEFAULT 'ACTIVE', CONSTRAINT "PK_b2f70d0e6ba63788b306d527419" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."garment_allocations_status_enum" AS ENUM('RESERVED', 'ACTIVE', 'RELEASED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "garment_allocations" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "reserved_period" tstzrange NOT NULL, "status" "public"."garment_allocations_status_enum" NOT NULL DEFAULT 'RESERVED', "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "released_at" TIMESTAMP WITH TIME ZONE, "garment_unit_id" uuid NOT NULL, "box_item_id" uuid, "rental_id" uuid, CONSTRAINT "REL_a23ba9ac53f162bbab1264cb7a" UNIQUE ("box_item_id"), CONSTRAINT "REL_0b5ff669215a34dc255ded5790" UNIQUE ("rental_id"), CONSTRAINT "CHK_garment_allocations_exactly_one_owner" CHECK ((CASE WHEN "box_item_id" IS NULL THEN 0 ELSE 1 END + CASE WHEN "rental_id" IS NULL THEN 0 ELSE 1 END) = 1), CONSTRAINT "PK_676125649d875fe997b4b314f84" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."care_events_kind_enum" AS ENUM('WASHED', 'DRY_CLEANED', 'IRONED', 'REPAIRED', 'INSPECTED', 'SANITIZED')`);
+        await queryRunner.query(`CREATE TABLE "care_events" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "kind" "public"."care_events_kind_enum" NOT NULL, "notes" text, "occurred_at" TIMESTAMP WITH TIME ZONE NOT NULL, "garment_unit_id" uuid NOT NULL, "garment_allocation_id" uuid, "performed_by" uuid NOT NULL, CONSTRAINT "PK_c139722f42b8888e65f62c1ce6e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."exchanges_status_enum" AS ENUM('REQUESTED', 'APPROVED', 'PROCESSING', 'COMPLETED', 'REJECTED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "exchanges" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "status" "public"."exchanges_status_enum" NOT NULL DEFAULT 'REQUESTED', "requested_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "completed_at" TIMESTAMP WITH TIME ZONE, "old_box_id" uuid NOT NULL, "replacement_box_id" uuid, "requested_size_id" uuid NOT NULL, CONSTRAINT "REL_60df2378f67d50f311781a94ef" UNIQUE ("replacement_box_id"), CONSTRAINT "CHK_exchanges_completed_at_consistency" CHECK ((
+    ("status" = 'COMPLETED' AND "completed_at" IS NOT NULL)
+    OR
+    ("status" <> 'COMPLETED' AND "completed_at" IS NULL)
+  )), CONSTRAINT "PK_17ccd29473f939c68de98c2cea3" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "children" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "nickname" text NOT NULL, "birth_month" date NOT NULL, "height_cm" smallint, "style" text, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "CHK_children_nickname_not_empty" CHECK (length(trim(nickname)) > 0), CONSTRAINT "CHK_children_height_cm_positive" CHECK ("height_cm" > 0), CONSTRAINT "PK_8c5a7cbebf2c702830ef38d22b0" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."products_condition_enum" AS ENUM('NEW', 'LIKE_NEW', 'GOOD', 'FAIR')`);
+        await queryRunner.query(`CREATE TYPE "public"."products_status_enum" AS ENUM('DRAFT', 'ACTIVE', 'INACTIVE', 'ARCHIVED')`);
+        await queryRunner.query(`CREATE TABLE "products" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" text NOT NULL, "description" text, "condition" "public"."products_condition_enum" NOT NULL DEFAULT 'NEW', "status" "public"."products_status_enum" NOT NULL DEFAULT 'DRAFT', "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_0806c755e0aca124e67c0cf6d7d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."contact_us_platform_enum" AS ENUM('WHATSAPP', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'TELEGRAM', 'WEBSITE', 'EMAIL')`);
+        await queryRunner.query(`CREATE TABLE "contact_us" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "platform" "public"."contact_us_platform_enum" NOT NULL, "url" text NOT NULL, "is_active" boolean NOT NULL DEFAULT true, "display_order" smallint NOT NULL DEFAULT '0', "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "created_by" uuid NOT NULL, "updated_by" uuid, CONSTRAINT "CHK_contact_us_display_order" CHECK ("display_order" >= 0), CONSTRAINT "PK_b61766a4d93470109266b976cfe" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_contact_us_active_order" ON "contact_us" ("is_active", "display_order") `);
+        await queryRunner.query(`CREATE TABLE "order_quote_items" ("quote_id" uuid NOT NULL, "product_variant_id" uuid NOT NULL, "quantity" integer NOT NULL, "unit_price_points" bigint NOT NULL, CONSTRAINT "PK_de17f47d532f0a392f004cc4a6a" PRIMARY KEY ("quote_id", "product_variant_id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."order_quotes_source_enum" AS ENUM('CART', 'DIRECT')`);
+        await queryRunner.query(`CREATE TABLE "order_quotes" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "source" "public"."order_quotes_source_enum" NOT NULL DEFAULT 'CART', "total_points" bigint NOT NULL, "expires_at" TIMESTAMP WITH TIME ZONE NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "CHK_order_quotes_expires_after_created" CHECK ("expires_at" > "created_at"), CONSTRAINT "CHK_order_quotes_total_points_non_negative" CHECK ("total_points" >= 0), CONSTRAINT "PK_6db79aeabf1624e9aa513c474ae" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "product_variants" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "sku" text NOT NULL, "price_points" bigint NOT NULL, "available_qty" integer NOT NULL, "min_age_months" integer, "max_age_months" integer, "min_height_cm" smallint, "max_height_cm" smallint, "product_id" uuid NOT NULL, "size_id" uuid NOT NULL, CONSTRAINT "UQ_46f236f21640f9da218a063a866" UNIQUE ("sku"), CONSTRAINT "CHK_product_variants_available_qty_non_negative" CHECK ("available_qty" >= 0), CONSTRAINT "CHK_product_variants_price_points_positive" CHECK ("price_points" > 0), CONSTRAINT "PK_281e3f2c55652d6a22c0aa59fd7" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_product_variants_product_id" ON "product_variants" ("product_id") `);
+        await queryRunner.query(`CREATE TABLE "product_images" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "storage_key" text NOT NULL, "sort_order" integer NOT NULL, "product_id" uuid NOT NULL, CONSTRAINT "PK_1974264ea7265989af8392f63a1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "keep_purchases" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "charged_points" bigint NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "box_item_id" uuid NOT NULL, CONSTRAINT "REL_543103caafac29311cfb4616d0" UNIQUE ("box_item_id"), CONSTRAINT "PK_ced6743fd91bf1a21704d8b1f29" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "cart_items" ("cart_id" uuid NOT NULL, "product_variant_id" uuid NOT NULL, "quantity" integer NOT NULL, CONSTRAINT "PK_82627d8942a4e11a12d064a01f2" PRIMARY KEY ("cart_id", "product_variant_id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."boxes_status_enum" AS ENUM('PREPARING', 'READY_FOR_PICKUP', 'PICKED_UP', 'RETURNED', 'CANCELLED')`);
+        await queryRunner.query(`CREATE TABLE "boxes" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "pickup_address_snapshot" text NOT NULL, "status" "public"."boxes_status_enum" NOT NULL DEFAULT 'PREPARING', "ready_at" TIMESTAMP WITH TIME ZONE, "picked_up_at" TIMESTAMP WITH TIME ZONE, "returned_at" TIMESTAMP WITH TIME ZONE, "subscription_cycle_id" uuid NOT NULL, "size_id" uuid NOT NULL, "pickup_location_id" uuid NOT NULL, "picked_up_by" uuid, "returned_by" uuid, CONSTRAINT "PK_749574b01e0038dae8464fcb445" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "carts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "REL_2ec1c94a977b940d85a4f498ae" UNIQUE ("user_id"), CONSTRAINT "PK_b5f695a59f5ebb50af3c8160816" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."box_items_status_enum" AS ENUM('INCLUDED', 'KEPT', 'RETURNED')`);
+        await queryRunner.query(`CREATE TABLE "box_items" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "status" "public"."box_items_status_enum" NOT NULL DEFAULT 'INCLUDED', "box_id" uuid NOT NULL, CONSTRAINT "PK_2befcb5c0daf141402248fd2008" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "sessions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "token_digest" text NOT NULL, "expires_at" TIMESTAMP WITH TIME ZONE NOT NULL, "revoked_at" TIMESTAMP WITH TIME ZONE, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "user_id" uuid NOT NULL, CONSTRAINT "UQ_bcbdce9ff3c3365206b1022c000" UNIQUE ("token_digest"), CONSTRAINT "PK_3238ef96f18b355b671619111bc" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "otp_challenges" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "phone_e164" text NOT NULL, "code_digest" text NOT NULL, "expires_at" TIMESTAMP WITH TIME ZONE NOT NULL, "attempt_count" integer NOT NULL, "consumed_at" TIMESTAMP WITH TIME ZONE, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_c34f21df6c8aa51229715452068" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_6ad0981c6f01d566fa989bd3f74" FOREIGN KEY ("wallet_id") REFERENCES "wallets"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_43c1fb355543103fbe4e541bece" FOREIGN KEY ("point_topup_id") REFERENCES "point_topups"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_0223f88ac2fb3baf1df6696a26f" FOREIGN KEY ("trade_in_id") REFERENCES "trade_ins"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_8ef36da60f9f3ba35155d22c631" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_31f9f131b48faf2d67696890e7f" FOREIGN KEY ("subscription_cycle_id") REFERENCES "subscription_cycles"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_87a355b54a98327ac13fc5dde40" FOREIGN KEY ("keep_purchase_id") REFERENCES "keep_purchases"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" ADD CONSTRAINT "FK_07399b06c7e2b007b9e7bfd1e6a" FOREIGN KEY ("rental_id") REFERENCES "rentals"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "wallets" ADD CONSTRAINT "FK_92558c08091598f7a4439586cda" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" ADD CONSTRAINT "FK_fd117aabcb4edc6f09b75535677" FOREIGN KEY ("trade_in_id") REFERENCES "trade_ins"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" ADD CONSTRAINT "FK_d8ea0b2919fdee3c3d481e38fad" FOREIGN KEY ("product_variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" ADD CONSTRAINT "FK_52eafc7ee87862aa8efbf7b0bc2" FOREIGN KEY ("garment_unit_id") REFERENCES "garment_units"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" ADD CONSTRAINT "FK_6527f61316c2af60e8b5d0a2221" FOREIGN KEY ("placed_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" ADD CONSTRAINT "FK_666d23cf1d37d03b156b1759a01" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" ADD CONSTRAINT "FK_dbf0679b07fffef8a316affee26" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" ADD CONSTRAINT "FK_e86e1d174851d05250c1fb0abd8" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" ADD CONSTRAINT "FK_d3d7b1e3ab09a0fa3c488b4d375" FOREIGN KEY ("child_id") REFERENCES "children"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" ADD CONSTRAINT "FK_e45fca5d912c3a2fab512ac25dc" FOREIGN KEY ("plan_id") REFERENCES "plans"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" ADD CONSTRAINT "FK_c2c17bf82fc09ba294bad3c6df3" FOREIGN KEY ("requested_size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "trade_in_photos" ADD CONSTRAINT "FK_3a845cae846fecd7c195e881263" FOREIGN KEY ("trade_in_id") REFERENCES "trade_ins"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "subscription_cycles" ADD CONSTRAINT "FK_c549f670eaf0ad35f5898d90783" FOREIGN KEY ("subscription_id") REFERENCES "subscriptions"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "plan_sizes" ADD CONSTRAINT "FK_f713fae6102c3054f59a4ca961d" FOREIGN KEY ("plan_id") REFERENCES "plans"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "plan_sizes" ADD CONSTRAINT "FK_7771893709a6e6eefafeacb35b6" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_0172e0c31bb2c1f56246701d567" FOREIGN KEY ("child_id") REFERENCES "children"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_656f593f8288d166bb8af45ce82" FOREIGN KEY ("garment_model_id") REFERENCES "garment_models"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_2ee452f898eeb0f2f88f2686f37" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_a81088448a7088724715fcc3b0b" FOREIGN KEY ("pickup_location_id") REFERENCES "pickup_locations"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_90f84e4d7c6f4fe379135d16f7b" FOREIGN KEY ("picked_up_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "rentals" ADD CONSTRAINT "FK_3be7551ec910d211bbd63961209" FOREIGN KEY ("returned_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "point_topups" ADD CONSTRAINT "FK_f5db3d012ecab7da799e7e60c7b" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "point_topups" ADD CONSTRAINT "FK_5fb84594ff3e074d4e6b1c548e2" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_items" ADD CONSTRAINT "FK_145532db85752b29c57d2b7b1f1" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_items" ADD CONSTRAINT "FK_11836543386b9135a47d54cab70" FOREIGN KEY ("product_variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "orders" ADD CONSTRAINT "FK_a922b820eeef29ac1c6800e826a" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "orders" ADD CONSTRAINT "FK_d6183642a34a405848c4926c116" FOREIGN KEY ("quote_id") REFERENCES "order_quotes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "orders" ADD CONSTRAINT "FK_7f853386819e901e1caafc8e437" FOREIGN KEY ("pickup_location_id") REFERENCES "pickup_locations"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "orders" ADD CONSTRAINT "FK_8ca827105040963809cd2bce017" FOREIGN KEY ("picked_up_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_drafts" ADD CONSTRAINT "FK_16f312853a33fc66c02dec260b6" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_draft_items" ADD CONSTRAINT "FK_50f584bebe36e7f297687281e36" FOREIGN KEY ("draft_id") REFERENCES "order_drafts"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_draft_items" ADD CONSTRAINT "FK_57ee2361e79ef51846cfa285a61" FOREIGN KEY ("product_variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "garment_units" ADD CONSTRAINT "FK_e3bdb2b8f3e0c645f3433d27694" FOREIGN KEY ("garment_model_id") REFERENCES "garment_models"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "garment_units" ADD CONSTRAINT "FK_920b335532bd485f9798fd25dc4" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" ADD CONSTRAINT "FK_f3ccd4695435421cbfb5c8a0051" FOREIGN KEY ("garment_unit_id") REFERENCES "garment_units"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" ADD CONSTRAINT "FK_a23ba9ac53f162bbab1264cb7af" FOREIGN KEY ("box_item_id") REFERENCES "box_items"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" ADD CONSTRAINT "FK_0b5ff669215a34dc255ded57905" FOREIGN KEY ("rental_id") REFERENCES "rentals"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "care_events" ADD CONSTRAINT "FK_0491c39f131abd9441b05ec975a" FOREIGN KEY ("garment_unit_id") REFERENCES "garment_units"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "care_events" ADD CONSTRAINT "FK_9e83de0d5f50582b5ebd4b5354c" FOREIGN KEY ("garment_allocation_id") REFERENCES "garment_allocations"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "care_events" ADD CONSTRAINT "FK_0abf8c2b172a808224f13b744cf" FOREIGN KEY ("performed_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "exchanges" ADD CONSTRAINT "FK_e7728d1788c4c597f8df9144df6" FOREIGN KEY ("old_box_id") REFERENCES "boxes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "exchanges" ADD CONSTRAINT "FK_60df2378f67d50f311781a94eff" FOREIGN KEY ("replacement_box_id") REFERENCES "boxes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "exchanges" ADD CONSTRAINT "FK_634d0bfe56a326a78d2123575fd" FOREIGN KEY ("requested_size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "children" ADD CONSTRAINT "FK_644df4cc525729181dbee86a44d" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "contact_us" ADD CONSTRAINT "FK_52f96cee40df76330398c85c2c5" FOREIGN KEY ("created_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "contact_us" ADD CONSTRAINT "FK_c1ae62f1a8eacfa639702f8e359" FOREIGN KEY ("updated_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_quote_items" ADD CONSTRAINT "FK_070c1880cef99cf256b10c45a4e" FOREIGN KEY ("quote_id") REFERENCES "order_quotes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_quote_items" ADD CONSTRAINT "FK_c86dc2956a57a61d2451fa77bb5" FOREIGN KEY ("product_variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "order_quotes" ADD CONSTRAINT "FK_3e22484b5be1fee3953e78c0b56" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD CONSTRAINT "FK_6343513e20e2deab45edfce1316" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD CONSTRAINT "FK_bf3e96b7fc720a0ea3a81953373" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "product_images" ADD CONSTRAINT "FK_4f166bb8c2bfcef2498d97b4068" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "keep_purchases" ADD CONSTRAINT "FK_543103caafac29311cfb4616d09" FOREIGN KEY ("box_item_id") REFERENCES "box_items"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "cart_items" ADD CONSTRAINT "FK_6385a745d9e12a89b859bb25623" FOREIGN KEY ("cart_id") REFERENCES "carts"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "cart_items" ADD CONSTRAINT "FK_de29bab7b2bb3b49c07253275f1" FOREIGN KEY ("product_variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "boxes" ADD CONSTRAINT "FK_72c866225f203a32fb502fe9bef" FOREIGN KEY ("subscription_cycle_id") REFERENCES "subscription_cycles"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "boxes" ADD CONSTRAINT "FK_d60f64d8927c0da1ab61530cd21" FOREIGN KEY ("size_id") REFERENCES "sizes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "boxes" ADD CONSTRAINT "FK_56b1ff8a1ba201321e8c913c9f6" FOREIGN KEY ("pickup_location_id") REFERENCES "pickup_locations"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "boxes" ADD CONSTRAINT "FK_0d3d79e0fb235caad8de73c5ed9" FOREIGN KEY ("picked_up_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "boxes" ADD CONSTRAINT "FK_9b9099ba8b8b3bc6452fdb14934" FOREIGN KEY ("returned_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "carts" ADD CONSTRAINT "FK_2ec1c94a977b940d85a4f498aea" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "box_items" ADD CONSTRAINT "FK_657b5daf38e8a6dd1195cf8016a" FOREIGN KEY ("box_id") REFERENCES "boxes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "sessions" ADD CONSTRAINT "FK_085d540d9f418cfbdc7bd55bb19" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "sessions" DROP CONSTRAINT "FK_085d540d9f418cfbdc7bd55bb19"`);
+        await queryRunner.query(`ALTER TABLE "box_items" DROP CONSTRAINT "FK_657b5daf38e8a6dd1195cf8016a"`);
+        await queryRunner.query(`ALTER TABLE "carts" DROP CONSTRAINT "FK_2ec1c94a977b940d85a4f498aea"`);
+        await queryRunner.query(`ALTER TABLE "boxes" DROP CONSTRAINT "FK_9b9099ba8b8b3bc6452fdb14934"`);
+        await queryRunner.query(`ALTER TABLE "boxes" DROP CONSTRAINT "FK_0d3d79e0fb235caad8de73c5ed9"`);
+        await queryRunner.query(`ALTER TABLE "boxes" DROP CONSTRAINT "FK_56b1ff8a1ba201321e8c913c9f6"`);
+        await queryRunner.query(`ALTER TABLE "boxes" DROP CONSTRAINT "FK_d60f64d8927c0da1ab61530cd21"`);
+        await queryRunner.query(`ALTER TABLE "boxes" DROP CONSTRAINT "FK_72c866225f203a32fb502fe9bef"`);
+        await queryRunner.query(`ALTER TABLE "cart_items" DROP CONSTRAINT "FK_de29bab7b2bb3b49c07253275f1"`);
+        await queryRunner.query(`ALTER TABLE "cart_items" DROP CONSTRAINT "FK_6385a745d9e12a89b859bb25623"`);
+        await queryRunner.query(`ALTER TABLE "keep_purchases" DROP CONSTRAINT "FK_543103caafac29311cfb4616d09"`);
+        await queryRunner.query(`ALTER TABLE "product_images" DROP CONSTRAINT "FK_4f166bb8c2bfcef2498d97b4068"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP CONSTRAINT "FK_bf3e96b7fc720a0ea3a81953373"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP CONSTRAINT "FK_6343513e20e2deab45edfce1316"`);
+        await queryRunner.query(`ALTER TABLE "order_quotes" DROP CONSTRAINT "FK_3e22484b5be1fee3953e78c0b56"`);
+        await queryRunner.query(`ALTER TABLE "order_quote_items" DROP CONSTRAINT "FK_c86dc2956a57a61d2451fa77bb5"`);
+        await queryRunner.query(`ALTER TABLE "order_quote_items" DROP CONSTRAINT "FK_070c1880cef99cf256b10c45a4e"`);
+        await queryRunner.query(`ALTER TABLE "contact_us" DROP CONSTRAINT "FK_c1ae62f1a8eacfa639702f8e359"`);
+        await queryRunner.query(`ALTER TABLE "contact_us" DROP CONSTRAINT "FK_52f96cee40df76330398c85c2c5"`);
+        await queryRunner.query(`ALTER TABLE "children" DROP CONSTRAINT "FK_644df4cc525729181dbee86a44d"`);
+        await queryRunner.query(`ALTER TABLE "exchanges" DROP CONSTRAINT "FK_634d0bfe56a326a78d2123575fd"`);
+        await queryRunner.query(`ALTER TABLE "exchanges" DROP CONSTRAINT "FK_60df2378f67d50f311781a94eff"`);
+        await queryRunner.query(`ALTER TABLE "exchanges" DROP CONSTRAINT "FK_e7728d1788c4c597f8df9144df6"`);
+        await queryRunner.query(`ALTER TABLE "care_events" DROP CONSTRAINT "FK_0abf8c2b172a808224f13b744cf"`);
+        await queryRunner.query(`ALTER TABLE "care_events" DROP CONSTRAINT "FK_9e83de0d5f50582b5ebd4b5354c"`);
+        await queryRunner.query(`ALTER TABLE "care_events" DROP CONSTRAINT "FK_0491c39f131abd9441b05ec975a"`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" DROP CONSTRAINT "FK_0b5ff669215a34dc255ded57905"`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" DROP CONSTRAINT "FK_a23ba9ac53f162bbab1264cb7af"`);
+        await queryRunner.query(`ALTER TABLE "garment_allocations" DROP CONSTRAINT "FK_f3ccd4695435421cbfb5c8a0051"`);
+        await queryRunner.query(`ALTER TABLE "garment_units" DROP CONSTRAINT "FK_920b335532bd485f9798fd25dc4"`);
+        await queryRunner.query(`ALTER TABLE "garment_units" DROP CONSTRAINT "FK_e3bdb2b8f3e0c645f3433d27694"`);
+        await queryRunner.query(`ALTER TABLE "order_draft_items" DROP CONSTRAINT "FK_57ee2361e79ef51846cfa285a61"`);
+        await queryRunner.query(`ALTER TABLE "order_draft_items" DROP CONSTRAINT "FK_50f584bebe36e7f297687281e36"`);
+        await queryRunner.query(`ALTER TABLE "order_drafts" DROP CONSTRAINT "FK_16f312853a33fc66c02dec260b6"`);
+        await queryRunner.query(`ALTER TABLE "orders" DROP CONSTRAINT "FK_8ca827105040963809cd2bce017"`);
+        await queryRunner.query(`ALTER TABLE "orders" DROP CONSTRAINT "FK_7f853386819e901e1caafc8e437"`);
+        await queryRunner.query(`ALTER TABLE "orders" DROP CONSTRAINT "FK_d6183642a34a405848c4926c116"`);
+        await queryRunner.query(`ALTER TABLE "orders" DROP CONSTRAINT "FK_a922b820eeef29ac1c6800e826a"`);
+        await queryRunner.query(`ALTER TABLE "order_items" DROP CONSTRAINT "FK_11836543386b9135a47d54cab70"`);
+        await queryRunner.query(`ALTER TABLE "order_items" DROP CONSTRAINT "FK_145532db85752b29c57d2b7b1f1"`);
+        await queryRunner.query(`ALTER TABLE "point_topups" DROP CONSTRAINT "FK_5fb84594ff3e074d4e6b1c548e2"`);
+        await queryRunner.query(`ALTER TABLE "point_topups" DROP CONSTRAINT "FK_f5db3d012ecab7da799e7e60c7b"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_3be7551ec910d211bbd63961209"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_90f84e4d7c6f4fe379135d16f7b"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_a81088448a7088724715fcc3b0b"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_2ee452f898eeb0f2f88f2686f37"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_656f593f8288d166bb8af45ce82"`);
+        await queryRunner.query(`ALTER TABLE "rentals" DROP CONSTRAINT "FK_0172e0c31bb2c1f56246701d567"`);
+        await queryRunner.query(`ALTER TABLE "plan_sizes" DROP CONSTRAINT "FK_7771893709a6e6eefafeacb35b6"`);
+        await queryRunner.query(`ALTER TABLE "plan_sizes" DROP CONSTRAINT "FK_f713fae6102c3054f59a4ca961d"`);
+        await queryRunner.query(`ALTER TABLE "subscription_cycles" DROP CONSTRAINT "FK_c549f670eaf0ad35f5898d90783"`);
+        await queryRunner.query(`ALTER TABLE "trade_in_photos" DROP CONSTRAINT "FK_3a845cae846fecd7c195e881263"`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" DROP CONSTRAINT "FK_c2c17bf82fc09ba294bad3c6df3"`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" DROP CONSTRAINT "FK_e45fca5d912c3a2fab512ac25dc"`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" DROP CONSTRAINT "FK_d3d7b1e3ab09a0fa3c488b4d375"`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" DROP CONSTRAINT "FK_e86e1d174851d05250c1fb0abd8"`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" DROP CONSTRAINT "FK_dbf0679b07fffef8a316affee26"`);
+        await queryRunner.query(`ALTER TABLE "trade_ins" DROP CONSTRAINT "FK_666d23cf1d37d03b156b1759a01"`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" DROP CONSTRAINT "FK_6527f61316c2af60e8b5d0a2221"`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" DROP CONSTRAINT "FK_52eafc7ee87862aa8efbf7b0bc2"`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" DROP CONSTRAINT "FK_d8ea0b2919fdee3c3d481e38fad"`);
+        await queryRunner.query(`ALTER TABLE "trade_in_placements" DROP CONSTRAINT "FK_fd117aabcb4edc6f09b75535677"`);
+        await queryRunner.query(`ALTER TABLE "wallets" DROP CONSTRAINT "FK_92558c08091598f7a4439586cda"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_07399b06c7e2b007b9e7bfd1e6a"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_87a355b54a98327ac13fc5dde40"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_31f9f131b48faf2d67696890e7f"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_8ef36da60f9f3ba35155d22c631"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_0223f88ac2fb3baf1df6696a26f"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_43c1fb355543103fbe4e541bece"`);
+        await queryRunner.query(`ALTER TABLE "wallet_entries" DROP CONSTRAINT "FK_6ad0981c6f01d566fa989bd3f74"`);
+        await queryRunner.query(`DROP TABLE "otp_challenges"`);
+        await queryRunner.query(`DROP TABLE "sessions"`);
+        await queryRunner.query(`DROP TABLE "box_items"`);
+        await queryRunner.query(`DROP TYPE "public"."box_items_status_enum"`);
+        await queryRunner.query(`DROP TABLE "carts"`);
+        await queryRunner.query(`DROP TABLE "boxes"`);
+        await queryRunner.query(`DROP TYPE "public"."boxes_status_enum"`);
+        await queryRunner.query(`DROP TABLE "cart_items"`);
+        await queryRunner.query(`DROP TABLE "keep_purchases"`);
+        await queryRunner.query(`DROP TABLE "product_images"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_product_variants_product_id"`);
+        await queryRunner.query(`DROP TABLE "product_variants"`);
+        await queryRunner.query(`DROP TABLE "order_quotes"`);
+        await queryRunner.query(`DROP TYPE "public"."order_quotes_source_enum"`);
+        await queryRunner.query(`DROP TABLE "order_quote_items"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_contact_us_active_order"`);
+        await queryRunner.query(`DROP TABLE "contact_us"`);
+        await queryRunner.query(`DROP TYPE "public"."contact_us_platform_enum"`);
+        await queryRunner.query(`DROP TABLE "products"`);
+        await queryRunner.query(`DROP TYPE "public"."products_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."products_condition_enum"`);
+        await queryRunner.query(`DROP TABLE "children"`);
+        await queryRunner.query(`DROP TABLE "exchanges"`);
+        await queryRunner.query(`DROP TYPE "public"."exchanges_status_enum"`);
+        await queryRunner.query(`DROP TABLE "care_events"`);
+        await queryRunner.query(`DROP TYPE "public"."care_events_kind_enum"`);
+        await queryRunner.query(`DROP TABLE "garment_allocations"`);
+        await queryRunner.query(`DROP TYPE "public"."garment_allocations_status_enum"`);
+        await queryRunner.query(`DROP TABLE "garment_models"`);
+        await queryRunner.query(`DROP TYPE "public"."garment_models_status_enum"`);
+        await queryRunner.query(`DROP TABLE "garment_units"`);
+        await queryRunner.query(`DROP TYPE "public"."garment_units_condition_status_enum"`);
+        await queryRunner.query(`DROP TABLE "order_draft_items"`);
+        await queryRunner.query(`DROP TABLE "order_drafts"`);
+        await queryRunner.query(`DROP TYPE "public"."order_drafts_source_enum"`);
+        await queryRunner.query(`DROP TABLE "orders"`);
+        await queryRunner.query(`DROP TYPE "public"."orders_status_enum"`);
+        await queryRunner.query(`DROP TABLE "order_items"`);
+        await queryRunner.query(`DROP TABLE "pickup_locations"`);
+        await queryRunner.query(`DROP TABLE "point_topups"`);
+        await queryRunner.query(`DROP TYPE "public"."point_topups_status_enum"`);
+        await queryRunner.query(`DROP TABLE "sizes"`);
+        await queryRunner.query(`DROP TABLE "rentals"`);
+        await queryRunner.query(`DROP TYPE "public"."rentals_status_enum"`);
+        await queryRunner.query(`DROP TABLE "plan_sizes"`);
+        await queryRunner.query(`DROP TABLE "plans"`);
+        await queryRunner.query(`DROP TYPE "public"."plans_status_enum"`);
+        await queryRunner.query(`DROP INDEX "public"."UQ_subscription_cycles_subscription_period_start"`);
+        await queryRunner.query(`DROP TABLE "subscription_cycles"`);
+        await queryRunner.query(`DROP TYPE "public"."subscription_cycles_status_enum"`);
+        await queryRunner.query(`DROP TABLE "trade_in_photos"`);
+        await queryRunner.query(`DROP INDEX "public"."UQ_subscriptions_one_open_per_child"`);
+        await queryRunner.query(`DROP INDEX "public"."UQ_subscriptions_child_idempotency"`);
+        await queryRunner.query(`DROP TABLE "subscriptions"`);
+        await queryRunner.query(`DROP TYPE "public"."subscriptions_status_enum"`);
+        await queryRunner.query(`DROP TABLE "trade_ins"`);
+        await queryRunner.query(`DROP TYPE "public"."trade_ins_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."trade_ins_condition_enum"`);
+        await queryRunner.query(`DROP TABLE "trade_in_placements"`);
+        await queryRunner.query(`DROP TABLE "wallets"`);
+        await queryRunner.query(`DROP TABLE "wallet_entries"`);
+        await queryRunner.query(`DROP TYPE "public"."wallet_entries_kind_enum"`);
+        await queryRunner.query(`DROP INDEX "public"."UQ_users_email"`);
+        await queryRunner.query(`DROP INDEX "public"."UQ_users_phone_number"`);
+        await queryRunner.query(`DROP TABLE "users"`);
+        await queryRunner.query(`DROP TYPE "public"."user_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."user_role_enum"`);
+    }
+
+}
+
+
+========== C:\Users\User\loobies-backend\src\database\migrations\1795958939500-AddProductDateColumn.ts ==========
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class AddProductDateColumn1795958939500 implements MigrationInterface {
+    name = 'AddProductDateColumn1795958939500'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "products" DROP COLUMN "created_at"`);
+        await queryRunner.query(`ALTER TABLE "products" ADD "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()`);
+        await queryRunner.query(`ALTER TABLE "products" ADD "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()`);
+        await queryRunner.query(`ALTER TABLE "products" ADD "deletedAt" TIMESTAMP WITH TIME ZONE`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "products" DROP COLUMN "deletedAt"`);
+        await queryRunner.query(`ALTER TABLE "products" DROP COLUMN "updatedAt"`);
+        await queryRunner.query(`ALTER TABLE "products" DROP COLUMN "createdAt"`);
+        await queryRunner.query(`ALTER TABLE "products" ADD "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()`);
+    }
+
+}
+
+
+========== C:\Users\User\loobies-backend\src\database\migrations\1795977890464-UpdateProductOutputFields.ts ==========
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class UpdateProductOutputFields1795977890464 implements MigrationInterface {
+    name = 'UpdateProductOutputFields1795977890464'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "products" ADD "seller_id" uuid NOT NULL`);
+        await queryRunner.query(`ALTER TYPE "public"."products_condition_enum" RENAME TO "products_condition_enum_old"`);
+        await queryRunner.query(`CREATE TYPE "public"."products_condition_enum" AS ENUM('NEW', 'USED')`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" DROP DEFAULT`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" TYPE "public"."products_condition_enum" USING "condition"::"text"::"public"."products_condition_enum"`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" SET DEFAULT 'NEW'`);
+        await queryRunner.query(`DROP TYPE "public"."products_condition_enum_old"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP CONSTRAINT "CHK_product_variants_price_points_positive"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP COLUMN "price_points"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD "price_points" integer NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD CONSTRAINT "CHK_product_variants_price_points_positive" CHECK ("price_points" > 0)`);
+        await queryRunner.query(`ALTER TABLE "products" ADD CONSTRAINT "FK_425ee27c69d6b8adc5d6475dcfe" FOREIGN KEY ("seller_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "products" DROP CONSTRAINT "FK_425ee27c69d6b8adc5d6475dcfe"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP CONSTRAINT "CHK_product_variants_price_points_positive"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" DROP COLUMN "price_points"`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD "price_points" bigint NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "product_variants" ADD CONSTRAINT "CHK_product_variants_price_points_positive" CHECK ((price_points > 0))`);
+        await queryRunner.query(`CREATE TYPE "public"."products_condition_enum_old" AS ENUM('NEW', 'LIKE_NEW', 'GOOD', 'FAIR')`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" DROP DEFAULT`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" TYPE "public"."products_condition_enum_old" USING "condition"::"text"::"public"."products_condition_enum_old"`);
+        await queryRunner.query(`ALTER TABLE "products" ALTER COLUMN "condition" SET DEFAULT 'NEW'`);
+        await queryRunner.query(`DROP TYPE "public"."products_condition_enum"`);
+        await queryRunner.query(`ALTER TYPE "public"."products_condition_enum_old" RENAME TO "products_condition_enum"`);
+        await queryRunner.query(`ALTER TABLE "products" DROP COLUMN "seller_id"`);
+    }
+
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\admin\admin.module.ts ==========
+import { Module } from '@nestjs/common';
+
+@Module({})
+export class AdminModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\auth.controller.ts ==========
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\auth.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { SessionEntity } from './entities/session.entity.js';
+import { OtpChallengeEntity } from './entities/otp-challenge.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([SessionEntity, OtpChallengeEntity])],
+})
+export class AuthModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\auth.service.ts ==========
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\entities\index.ts ==========
+export * from './session.entity.js';
+export * from './otp-challenge.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\entities\otp-challenge.entity.ts ==========
+import { Column, CreateDateColumn, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+
+@Entity({ name: 'otp_challenges' })
+export class OtpChallengeEntity extends IdEntity {
+  @Column({ name: 'phone_e164', type: 'text', nullable: false })
+  phoneE164!: string;
+
+  @Column({ name: 'code_digest', type: 'text', nullable: false })
+  codeDigest!: string;
+
+  @Column({ name: 'expires_at', type: TimesTamptz, nullable: false })
+  expiresAt!: Date;
+
+  @Column({ name: 'attempt_count', type: 'integer', nullable: false })
+  attemptCount!: number;
+
+  @Column({ name: 'consumed_at', type: TimesTamptz, nullable: true })
+  consumedAt!: Date | null;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  // Intentionally has no User relation: challenge remains independent until verification succeeds.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\auth\entities\session.entity.ts ==========
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+
+@Entity({ name: 'sessions' })
+export class SessionEntity extends IdEntity {
+  @Column({ name: 'token_digest', type: 'text', unique: true, nullable: false })
+  tokenDigest!: string;
+
+  @Column({ name: 'expires_at', type: TimesTamptz, nullable: false })
+  expiresAt!: Date;
+
+  @Column({ name: 'revoked_at', type: TimesTamptz, nullable: true })
+  revokedAt!: Date | null;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\boxes\boxes.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { BoxItemEntity } from './entities/box-item.entity.js';
+import { BoxEntity } from './entities/box.entity.js';
+import { KeepPurchaseEntity } from './entities/keep-purchase.entity.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([BoxItemEntity, BoxEntity, KeepPurchaseEntity]),
+  ],
+})
+export class BoxesModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\boxes\entities\box-item.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { BoxEntity } from './box.entity.js';
+import { BoxItemStatus } from '../enum/BoxItemStatus.js';
+
+@Entity({ name: 'box_items' })
+export class BoxItemEntity extends IdEntity {
+  @Column({
+    type: 'enum',
+    enum: BoxItemStatus,
+    default: BoxItemStatus.INCLUDED,
+    nullable: false,
+  })
+  status!: BoxItemStatus;
+
+  @ManyToOne('BoxEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'box_id' })
+  box!: Relation<BoxEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\boxes\entities\box.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { SubscriptionCycleEntity } from '../../subscriptions/entities/subscription-cycle.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+import { PickupLocationEntity } from '../../pickup-locations/entities/pickup-location.entity.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { BoxStatus } from '../enum/BoxStatus.enum.js';
+@Entity({ name: 'boxes' })
+export class BoxEntity extends IdEntity {
+  @Column({ name: 'pickup_address_snapshot', type: 'text', nullable: false })
+  pickupAddressSnapshot!: string;
+
+  @Column({
+    type: 'enum',
+    enum: BoxStatus,
+    default: BoxStatus.PREPARING,
+    nullable: false,
+  })
+  status!: BoxStatus;
+
+  @Column({ name: 'ready_at', type: TimesTamptz, nullable: true })
+  readyAt!: Date | null;
+
+  @Column({ name: 'picked_up_at', type: TimesTamptz, nullable: true })
+  pickedUpAt!: Date | null;
+
+  @Column({ name: 'returned_at', type: TimesTamptz, nullable: true })
+  returnedAt!: Date | null;
+
+  @ManyToOne('SubscriptionCycleEntity', {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'subscription_cycle_id' })
+  subscriptionCycle!: Relation<SubscriptionCycleEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'size_id' })
+  size!: Relation<SizeEntity>;
+
+  @ManyToOne('PickupLocationEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'pickup_location_id' })
+  pickupLocation!: Relation<PickupLocationEntity>;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'picked_up_by' })
+  pickedUpBy!: Relation<UserEntity> | null;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'returned_by' })
+  returnedBy!: Relation<UserEntity> | null;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\boxes\entities\index.ts ==========
+export * from './box.entity.js';
+export * from './box-item.entity.js';
+export * from './keep-purchase.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\boxes\entities\keep-purchase.entity.ts ==========
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  OneToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { BoxItemEntity } from './box-item.entity.js';
+
+@Entity({ name: 'keep_purchases' })
+export class KeepPurchaseEntity extends IdEntity {
+  @Column({ name: 'charged_points', type: 'bigint', nullable: false })
+  chargedPoints!: string;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @OneToOne('BoxItemEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'box_item_id' })
+  boxItem!: Relation<BoxItemEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\carts\carts.module.ts ==========
+import { Module } from '@nestjs/common';
+import { CartEntity } from './entities/cart.entity.js';
+import { CartItemEntity } from './entities/cart-item.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({ imports: [TypeOrmModule.forFeature([CartEntity, CartItemEntity])] })
+export class CartsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\carts\entities\cart-item.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { CartEntity } from './cart.entity.js';
+import { ProductVariantEntity } from '../../catalog/entities/product-variant.entity.js';
+
+@Entity({ name: 'cart_items' })
+export class CartItemEntity {
+  @PrimaryColumn({ name: 'cart_id', type: 'uuid' })
+  cartId!: string;
+
+  @PrimaryColumn({ name: 'product_variant_id', type: 'uuid' })
+  productVariantId!: string;
+
+  @Column({ type: 'integer', nullable: false })
+  quantity!: number;
+
+  @ManyToOne('CartEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'cart_id' })
+  cart!: Relation<CartEntity>;
+
+  @ManyToOne('ProductVariantEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_variant_id' })
+  productVariant!: Relation<ProductVariantEntity>;
+
+  // Composite PK is preserved; no synthetic id. FK scalar PK properties intentionally map to the same JoinColumn names.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\carts\entities\cart.entity.ts ==========
+import { Entity, JoinColumn, OneToOne, UpdateDateColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+
+@Entity({ name: 'carts' })
+export class CartEntity extends IdEntity {
+  @UpdateDateColumn({ name: 'updated_at', type: TimesTamptz })
+  updatedAt!: Date;
+
+  @OneToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\carts\entities\index.ts ==========
+export * from './cart.entity.js';
+export * from './cart-item.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\catalog.module.ts ==========
+import { Module } from "@nestjs/common";
+import { ProductEntity } from "./entities/product.entity.js";
+import { ProductImageEntity } from "./entities/product-image.entity.js";
+import { ProductVariantEntity } from "./entities/product-variant.entity.js";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { ProductsService } from "./products.service.js";
+import { ProductsController } from "./prodcuts.controller.js";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { SizeEntity } from "../sizes/entities/size.entity.js";
+import { LocalProductImageStorageService } from "../../common/interface/storage/local-product-image-storage.service.js";
+import { PRODUCT_IMAGE_STORAGE } from "../../common/interface/storage/product-image-storage.port.js";
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      ProductEntity,
+      ProductImageEntity,
+      ProductVariantEntity,
+      SizeEntity,
+      UserEntity,
+    ]),
+  ],
+  controllers: [ProductsController],
+  providers: [
+    ProductsService,
+
+    LocalProductImageStorageService,
+    {
+      provide: PRODUCT_IMAGE_STORAGE,
+      useExisting: LocalProductImageStorageService,
+    },
+  ],
+  exports: [ProductsService],
+})
+export class CatalogModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\prodcuts.controller.ts ==========
+import {
+  Body,
+  Controller,
+  Get,
+  NotImplementedException,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
+} from "@nestjs/common";
+
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
+
+import { FilesInterceptor } from "@nestjs/platform-express";
+
+import { ProductsService } from "./products.service.js";
+import { AdminProductQueryDto } from "./dto/admin-product-query.dto.js";
+import { CreateAdminProductDto } from "./dto/create-admin-product.dto.js";
+import type { UploadedProductImage } from "../../common/interface/storage/product-image-storage.port.js";
+
+@ApiTags("Admin Products")
+@Controller("admin/products")
+export class ProductsController {
+  constructor(private readonly productsService: ProductsService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: "Get admin products",
+    description: "Retrieve products with filtering, sorting, and pagination.",
+  })
+  @ApiBearerAuth("access-token")
+  @ApiResponse({
+    status: 200,
+    description: "Products retrieved successfully.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid query parameters.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Unauthorized.",
+  })
+  @ApiResponse({
+    status: 403,
+    description: "Forbidden.",
+  })
+  async getAdminProducts(@Query() query: AdminProductQueryDto) {
+    return this.productsService.getAdminProducts(query);
+  }
+
+  @Post()
+  @ApiOperation({
+    summary: "Create a product",
+    description:
+      "Create a product with variants and images using multipart/form-data.",
+  })
+  @ApiBearerAuth("access-token")
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["name", "description", "condition", "variants", "images"],
+      properties: {
+        name: {
+          type: "string",
+          example: "Winter Jacket",
+        },
+        description: {
+          type: "string",
+          example: "Warm winter jacket for children.",
+        },
+        condition: {
+          type: "string",
+          enum: ["NEW", "USED"],
+          example: "NEW",
+        },
+        publicationStatus: {
+          type: "string",
+          enum: ["published", "unpublished"],
+          example: "published",
+        },
+        variants: {
+          type: "string",
+          description: "JSON-encoded array of product variants.",
+          example:
+            '[{"sizeId":"550e8400-e29b-41d4-a716-446655440000","price":150,"stock":25,"minAge":6,"maxAge":24,"minHeight":60,"maxHeight":90}]',
+        },
+        images: {
+          type: "array",
+          items: {
+            type: "string",
+            format: "binary",
+          },
+          minItems: 1,
+          maxItems: 5,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: "Product created successfully.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid product data or uploaded images.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Unauthorized.",
+  })
+  @ApiResponse({
+    status: 403,
+    description: "Forbidden.",
+  })
+  @UseInterceptors(
+    FilesInterceptor("images", 5, {
+      limits: {
+        files: 5,
+        fileSize: 5 * 1024 * 1024,
+      },
+    }),
+  )
+  createAdminProduct(
+    @Body() dto: CreateAdminProductDto,
+    @UploadedFiles() files: UploadedProductImage[],
+  ): never {
+    // TODO(AUTH-INTEGRATION):
+    // 1. Apply the project's real AccessToken/Admin authorization guards.
+    // 2. Inject the authenticated admin using the project's real CurrentUser decorator.
+    // 3. Pass authenticatedAdmin.id as sellerId.
+
+    throw new NotImplementedException(
+      "Admin authentication integration is required before enabling product creation.",
+    );
+  }
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\products.service.ts ==========
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
+
+import { InjectRepository } from "@nestjs/typeorm";
+import { ConfigService } from "@nestjs/config";
+
+import { DataSource, In } from "typeorm";
+import type { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
+
+import { randomUUID } from "node:crypto";
+
+import { ProductEntity } from "./entities/product.entity.js";
+import { ProductVariantEntity } from "./entities/product-variant.entity.js";
+import { ProductImageEntity } from "./entities/product-image.entity.js";
+
+import type { AdminProductQueryDto } from "./dto/admin-product-query.dto.js";
+import type { CreateAdminProductDto } from "./dto/create-admin-product.dto.js";
+import type { CreateAdminProductVariantDto } from "./dto/create-admin-product-variant.dto.js";
+
+import { ProductStatus } from "./enum/productStatus.enum.js";
+
+import { PRODUCT_IMAGE_STORAGE } from "../../common/interface/storage/product-image-storage.port.js";
+import type {
+  ProductImageStoragePort,
+  UploadedProductImage,
+} from "../../common/interface/storage/product-image-storage.port.js";
+
+import { UserRole } from "../users/enums/user-role.js";
+import { UserStatus } from "../users/enums/user-status.js";
+
+import { SizeEntity } from "../sizes/entities/size.entity.js";
+import { UserEntity } from "../users/entities/user.entity.js";
+
+const LOW_STOCK_THRESHOLD = 5;
+const DEFAULT_PAGE = 1;
+const DEFAULT_SIZE = 20;
+const MAX_PAGE_SIZE = 100;
+
+type Availability = "in" | "low" | "out";
+
+type ProductSort =
+  | "date-asc"
+  | "date-desc"
+  | "price-asc"
+  | "price-desc"
+  | "stock-asc"
+  | "stock-desc";
+
+export interface ProductStats {
+  total: number;
+  active: number;
+  draft: number;
+  inactive: number;
+  archived: number;
+  inStock: number;
+  lowStock: number;
+  outOfStock: number;
+}
+export interface AdminProductsResult {
+  rows: ProductEntity[];
+  total: number;
+  page: number;
+  pages: number;
+  size: number;
+  stats?: ProductStats;
+}
+
+@Injectable()
+export class ProductsService {
+  private readonly logger = new Logger(ProductsService.name);
+  constructor(
+    @InjectRepository(ProductEntity)
+    private readonly productRepository: Repository<ProductEntity>,
+
+    @InjectRepository(ProductVariantEntity)
+    private readonly variantRepository: Repository<ProductVariantEntity>,
+
+    private readonly dataSource: DataSource,
+
+    private readonly configService: ConfigService,
+
+    @Inject(PRODUCT_IMAGE_STORAGE)
+    private readonly imageStorage: ProductImageStoragePort,
+  ) {}
+
+  async createAdminProduct(
+    dto: CreateAdminProductDto,
+    files: readonly UploadedProductImage[],
+    sellerId: string,
+  ): Promise<AdminCreatedProductResult> {
+    this.validateProductVariants(dto.variants);
+
+    const sizeIds = dto.variants.map((variant) => variant.sizeId);
+
+    // Validate references before uploading external files.
+    await this.loadCreationReferences(
+      this.dataSource.manager,
+      sellerId,
+      sizeIds,
+    );
+
+    const storageKeys = await this.imageStorage.storeProductImages(files);
+
+    try {
+      return this.dataSource.transaction(async (manager) => {
+        // Repeat reference checks inside the transaction.
+        // This prevents relying on potentially stale preflight results.
+        const { seller, sizesById } = await this.loadCreationReferences(
+          manager,
+          sellerId,
+          sizeIds,
+        );
+
+        const productRepository = manager.getRepository(ProductEntity);
+
+        const product = productRepository.create({
+          name: dto.name.trim(),
+          description: dto.description.trim(),
+          condition: dto.condition,
+          status: this.resolveInitialProductStatus(dto.publicationStatus),
+          seller,
+        });
+
+        const savedProduct = await productRepository.save(product);
+
+        const variantRepository = manager.getRepository(ProductVariantEntity);
+
+        const variants = dto.variants.map((input) => {
+          const size = sizesById.get(input.sizeId);
+
+          if (!size) {
+            throw new BadRequestException(
+              `Invalid or inactive size: ${input.sizeId}`,
+            );
+          }
+
+          return variantRepository.create({
+            sku: `SKU-${randomUUID()}`,
+            pricePoints: input.price,
+            availableQty: input.stock,
+
+            minAgeMonths: input.minAge,
+            maxAgeMonths: input.maxAge,
+
+            minHeightCm: input.minHeight,
+            maxHeightCm: input.maxHeight,
+
+            product: savedProduct,
+            size,
+          });
+        });
+
+        const savedVariants = await variantRepository.save(variants);
+
+        const imageRepository = manager.getRepository(ProductImageEntity);
+
+        const images = storageKeys.map((storageKey, index) =>
+          imageRepository.create({
+            storageKey,
+            sortOrder: index,
+            product: savedProduct,
+          }),
+        );
+
+        const savedImages = await imageRepository.save(images);
+
+        return {
+          id: savedProduct.id,
+          sellerId: seller.id,
+          sellerName: seller.name,
+          name: savedProduct.name,
+          description: savedProduct.description,
+          condition: savedProduct.condition,
+          status: savedProduct.status,
+          createdAt: savedProduct.createdAt,
+
+          images: savedImages.map((image) => ({
+            id: image.id,
+            storageKey: image.storageKey,
+            sortOrder: image.sortOrder,
+          })),
+
+          variants: savedVariants.map((variant) => {
+            const size = sizesById.get(variant.size.id);
+
+            if (!size) {
+              throw new Error("Created variant is missing its size relation.");
+            }
+
+            return {
+              id: variant.id,
+              sizeId: size.id,
+              sku: variant.sku,
+              pricePoints: variant.pricePoints,
+              availableQty: variant.availableQty,
+
+              minAgeMonths: variant.minAgeMonths,
+              maxAgeMonths: variant.maxAgeMonths,
+
+              minHeightCm: variant.minHeightCm,
+              maxHeightCm: variant.maxHeightCm,
+
+              size: {
+                id: size.id,
+                code: size.code,
+                label: size.label,
+              },
+            };
+          }),
+        };
+      });
+    } catch (error) {
+      // Database rollback cannot roll back filesystem writes.
+      // Compensate by deleting the images uploaded before the transaction.
+      try {
+        await this.imageStorage.deleteProductImages(storageKeys);
+      } catch (cleanupError) {
+        this.logger.error(
+          "Product creation failed and image cleanup was incomplete.",
+          cleanupError,
+        );
+      }
+
+      throw error;
+    }
+  }
+  async getAdminProducts(
+    params: AdminProductQueryDto,
+  ): Promise<AdminProductsResult> {
+    const page = Math.max(1, Number(params.page ?? DEFAULT_PAGE));
+    const size = Math.min(
+      MAX_PAGE_SIZE,
+      Math.max(1, Number(params.size ?? DEFAULT_SIZE)),
+    );
+
+    const baseQuery = this.productRepository
+      .createQueryBuilder("product")
+      .leftJoin("product.seller", "seller");
+
+    this.applyFilters(baseQuery, params);
+
+    const stats = await this.getProductStats(baseQuery.clone());
+
+    const total = stats.total;
+
+    this.applySorting(baseQuery, params.sort ?? "date-desc");
+
+    const rows = await baseQuery
+      .skip((page - 1) * size)
+      .take(size)
+      .getMany();
+
+    // Load images only for products in the current page.
+    if (rows.length > 0) {
+      const productIds = rows.map((product) => product.id);
+
+      const images = await this.productRepository.manager
+        .getRepository(ProductImageEntity)
+        .createQueryBuilder("image")
+        .innerJoin("image.product", "product")
+        .where("product.id IN (:...productIds)", { productIds })
+        .orderBy("image.sortOrder", "ASC")
+        .addOrderBy("image.id", "ASC")
+        .getMany();
+
+      const imagesByProductId = new Map<string, ProductImageEntity[]>();
+
+      for (const image of images) {
+        const productId = image.product.id;
+        const productImages = imagesByProductId.get(productId) ?? [];
+
+        productImages.push(image);
+        imagesByProductId.set(productId, productImages);
+      }
+
+      for (const product of rows) {
+        product.images = imagesByProductId.get(product.id) ?? [];
+      }
+    }
+
+    return {
+      rows,
+      total,
+      page,
+      pages: Math.ceil(total / size),
+      size,
+      stats,
+    };
+  }
+  private applyFilters(
+    query: SelectQueryBuilder<ProductEntity>,
+    params: AdminProductQueryDto,
+  ): void {
+    if (params.q) {
+      query.andWhere(
+        `(
+          product.name ILIKE :search
+          OR CAST(product.id AS TEXT) ILIKE :search
+        )`,
+        { search: `%${params.q}%` },
+      );
+    }
+
+    if (params.sellerId) {
+      query.andWhere("seller.id = :sellerId", {
+        sellerId: params.sellerId,
+      });
+    }
+
+    if (params.condition) {
+      query.andWhere("product.condition = :condition", {
+        condition: params.condition.toUpperCase(),
+      });
+    }
+
+    if (params.status) {
+      query.andWhere("product.status = :status", {
+        status: params.status,
+      });
+    }
+
+    if (params.dateFrom) {
+      query.andWhere("product.createdAt >= :dateFrom", {
+        dateFrom: params.dateFrom,
+      });
+    }
+
+    if (params.dateTo) {
+      query.andWhere("product.createdAt < :dateToExclusive", {
+        dateToExclusive: this.getNextDay(params.dateTo),
+      });
+    }
+
+    this.applyVariantFilters(query, params);
+    this.applyAvailabilityFilter(query, params.availability);
+  }
+  private validateProductVariants(
+    variants: readonly CreateAdminProductVariantDto[],
+  ): void {
+    if (variants.length === 0) {
+      throw new BadRequestException(
+        "At least one product variant is required.",
+      );
+    }
+
+    const uniqueSizeIds = new Set(variants.map((variant) => variant.sizeId));
+
+    if (uniqueSizeIds.size !== variants.length) {
+      throw new BadRequestException(
+        "Each product variant must have a unique size.",
+      );
+    }
+
+    for (const variant of variants) {
+      if (variant.minAge > variant.maxAge) {
+        throw new BadRequestException("minAge cannot exceed maxAge.");
+      }
+
+      if (variant.minHeight > variant.maxHeight) {
+        throw new BadRequestException("minHeight cannot exceed maxHeight.");
+      }
+    }
+  }
+
+  private async loadCreationReferences(
+    manager: EntityManager,
+    sellerId: string,
+    sizeIds: readonly string[],
+  ): Promise<{
+    seller: UserEntity;
+    sizesById: Map<string, SizeEntity>;
+  }> {
+    const userRepository = manager.getRepository(UserEntity);
+
+    const sizeRepository = manager.getRepository(SizeEntity);
+
+    const [seller, sizes] = await Promise.all([
+      userRepository.findOne({
+        where: { id: sellerId },
+      }),
+
+      sizeRepository.find({
+        where: {
+          id: In([...sizeIds]),
+          isActive: true,
+        },
+      }),
+    ]);
+
+    if (!seller) {
+      throw new NotFoundException(
+        "The authenticated admin account was not found.",
+      );
+    }
+
+    if (seller.role !== UserRole.ADMIN || seller.status !== UserStatus.ACTIVE) {
+      throw new ForbiddenException("An active admin account is required.");
+    }
+
+    if (sizes.length !== sizeIds.length) {
+      throw new BadRequestException(
+        "One or more sizes do not exist or are inactive.",
+      );
+    }
+
+    return {
+      seller,
+      sizesById: new Map(sizes.map((size) => [size.id, size])),
+    };
+  }
+
+  private resolveInitialProductStatus(
+    publicationStatus?: "published" | "unpublished",
+  ): ProductStatus {
+    if (publicationStatus !== "published") {
+      return ProductStatus.DRAFT;
+    }
+
+    const approvalRequired = this.configService.get<boolean>(
+      "MARKETPLACE_APPROVAL_REQUIRED",
+      true,
+    );
+
+    return approvalRequired ? ProductStatus.DRAFT : ProductStatus.ACTIVE;
+  }
+  private applyVariantFilters(
+    query: SelectQueryBuilder<ProductEntity>,
+    params: AdminProductQueryDto,
+  ): void {
+    const hasVariantFilters =
+      params.ageFrom !== undefined ||
+      params.ageTo !== undefined ||
+      params.heightFrom !== undefined ||
+      params.heightTo !== undefined ||
+      params.priceFrom !== undefined ||
+      params.priceTo !== undefined;
+
+    if (!hasVariantFilters) return;
+
+    query.andWhere((qb) => {
+      const subQuery = qb
+        .subQuery()
+        .select("1")
+        .from(ProductVariantEntity, "variant")
+        .where("variant.product_id = product.id");
+
+      if (params.ageFrom !== undefined) {
+        subQuery.andWhere(
+          "(variant.max_age_months IS NULL OR variant.max_age_months >= :ageFrom)",
+          { ageFrom: Number(params.ageFrom) },
+        );
+      }
+
+      if (params.ageTo !== undefined) {
+        subQuery.andWhere(
+          "(variant.min_age_months IS NULL OR variant.min_age_months <= :ageTo)",
+          { ageTo: Number(params.ageTo) },
+        );
+      }
+
+      if (params.heightFrom !== undefined) {
+        subQuery.andWhere(
+          "(variant.max_height_cm IS NULL OR variant.max_height_cm >= :heightFrom)",
+          { heightFrom: Number(params.heightFrom) },
+        );
+      }
+
+      if (params.heightTo !== undefined) {
+        subQuery.andWhere(
+          "(variant.min_height_cm IS NULL OR variant.min_height_cm <= :heightTo)",
+          { heightTo: Number(params.heightTo) },
+        );
+      }
+
+      if (params.priceFrom !== undefined) {
+        subQuery.andWhere("variant.price_points >= :priceFrom", {
+          priceFrom: Number(params.priceFrom),
+        });
+      }
+
+      if (params.priceTo !== undefined) {
+        subQuery.andWhere("variant.price_points <= :priceTo", {
+          priceTo: Number(params.priceTo),
+        });
+      }
+
+      return `EXISTS ${subQuery.getQuery()}`;
+    });
+  }
+
+  private applyAvailabilityFilter(
+    query: SelectQueryBuilder<ProductEntity>,
+    availability?: Availability,
+  ): void {
+    if (!availability) return;
+
+    const stockSubQuery = query
+      .subQuery()
+      .select("COALESCE(SUM(stockVariant.available_qty), 0)")
+      .from(ProductVariantEntity, "stockVariant")
+      .where("stockVariant.product_id = product.id")
+      .getQuery();
+
+    switch (availability) {
+      case "in":
+        query.andWhere(`${stockSubQuery} > :lowStockThreshold`, {
+          lowStockThreshold: LOW_STOCK_THRESHOLD,
+        });
+        break;
+
+      case "low":
+        query.andWhere(`${stockSubQuery} BETWEEN 1 AND :lowStockThreshold`, {
+          lowStockThreshold: LOW_STOCK_THRESHOLD,
+        });
+        break;
+
+      case "out":
+        query.andWhere(`${stockSubQuery} = 0`);
+        break;
+    }
+  }
+
+  private async getProductStats(
+    query: SelectQueryBuilder<ProductEntity>,
+  ): Promise<ProductStats> {
+    const stockSubQuery = query
+      .subQuery()
+      .select("COALESCE(SUM(statsVariant.available_qty), 0)")
+      .from(ProductVariantEntity, "statsVariant")
+      .where("statsVariant.product_id = product.id")
+      .getQuery();
+
+    const result = await query
+      .select("COUNT(*)", "total")
+      .addSelect(
+        `COUNT(*) FILTER (WHERE product.status = :activeStatus)`,
+        "active",
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE product.status = :draftStatus)`,
+        "draft",
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE product.status = :inactiveStatus)`,
+        "inactive",
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE product.status = :archivedStatus)`,
+        "archived",
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE ${stockSubQuery} > :threshold)`,
+        "inStock",
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE ${stockSubQuery} BETWEEN 1 AND :threshold)`,
+        "lowStock",
+      )
+      .addSelect(`COUNT(*) FILTER (WHERE ${stockSubQuery} = 0)`, "outOfStock")
+      .setParameters({
+        activeStatus: ProductStatus.ACTIVE,
+        draftStatus: ProductStatus.DRAFT,
+        inactiveStatus: ProductStatus.INACTIVE,
+        archivedStatus: ProductStatus.ARCHIVED,
+        threshold: LOW_STOCK_THRESHOLD,
+      })
+      .getRawOne<Record<string, string>>();
+
+    return {
+      total: Number(result?.total ?? 0),
+      active: Number(result?.active ?? 0),
+      draft: Number(result?.draft ?? 0),
+      inactive: Number(result?.inactive ?? 0),
+      archived: Number(result?.archived ?? 0),
+      inStock: Number(result?.inStock ?? 0),
+      lowStock: Number(result?.lowStock ?? 0),
+      outOfStock: Number(result?.outOfStock ?? 0),
+    };
+  }
+
+  private applySorting(
+    query: SelectQueryBuilder<ProductEntity>,
+    sort: ProductSort,
+  ): void {
+    switch (sort) {
+      case "date-asc":
+        query.orderBy("product.createdAt", "ASC");
+        break;
+
+      case "date-desc":
+        query.orderBy("product.createdAt", "DESC");
+        break;
+
+      case "price-asc":
+        query
+          .addSelect(
+            (qb) =>
+              qb
+                .select("MIN(sortVariant.price_points)")
+                .from(ProductVariantEntity, "sortVariant")
+                .where("sortVariant.product_id = product.id"),
+            "sort_price",
+          )
+          .orderBy("sort_price", "ASC", "NULLS LAST");
+        break;
+
+      case "price-desc":
+        query
+          .addSelect(
+            (qb) =>
+              qb
+                .select("MAX(sortVariant.price_points)")
+                .from(ProductVariantEntity, "sortVariant")
+                .where("sortVariant.product_id = product.id"),
+            "sort_price",
+          )
+          .orderBy("sort_price", "DESC", "NULLS LAST");
+        break;
+
+      case "stock-asc":
+        query
+          .addSelect(
+            (qb) =>
+              qb
+                .select("COALESCE(SUM(sortVariant.available_qty), 0)")
+                .from(ProductVariantEntity, "sortVariant")
+                .where("sortVariant.product_id = product.id"),
+            "sort_stock",
+          )
+          .orderBy("sort_stock", "ASC");
+        break;
+
+      case "stock-desc":
+        query
+          .addSelect(
+            (qb) =>
+              qb
+                .select("COALESCE(SUM(sortVariant.available_qty), 0)")
+                .from(ProductVariantEntity, "sortVariant")
+                .where("sortVariant.product_id = product.id"),
+            "sort_stock",
+          )
+          .orderBy("sort_stock", "DESC");
+        break;
+    }
+
+    query.addOrderBy("product.id", "ASC");
+  }
+
+  private getNextDay(date: string): string {
+    const nextDay = new Date(`${date}T00:00:00.000Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    return nextDay.toISOString();
+  }
+}
+
+export interface AdminCreatedProductResult {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  name: string;
+  description: string | null;
+  condition: ProductEntity["condition"];
+  status: ProductEntity["status"];
+  createdAt: Date;
+
+  images: Array<{
+    id: string;
+    storageKey: string;
+    sortOrder: number;
+  }>;
+
+  variants: Array<{
+    id: string;
+    sizeId: string;
+    sku: string;
+    pricePoints: number;
+    availableQty: number;
+    minAgeMonths: number | null;
+    maxAgeMonths: number | null;
+    minHeightCm: number | null;
+    maxHeightCm: number | null;
+
+    size: {
+      id: string;
+      code: string;
+      label: string;
+    };
+  }>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\dto\admin-product-query.dto.ts ==========
+import {
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  Validate,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  ValidationArguments,
+} from "class-validator";
+
+import { ProductStatus } from "../enum/productStatus.enum.js";
+import { ApiPropertyOptional } from "@nestjs/swagger";
+
+const NON_NEGATIVE_INTEGER_REGEX = /^\d+$/;
+
+const ISO_DATE_REGEX =
+  /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+
+@ValidatorConstraint({ name: "isValidDateRange", async: false })
+class IsValidDateRange implements ValidatorConstraintInterface {
+  validate(value: unknown, args: ValidationArguments): boolean {
+    if (typeof value !== "string") return true;
+
+    const object = args.object as Record<string, unknown>;
+    const dateTo = object.dateTo;
+
+    if (typeof dateTo !== "string") return true;
+
+    return new Date(value).getTime() <= new Date(dateTo).getTime();
+  }
+
+  defaultMessage(): string {
+    return "dateFrom must be less than or equal to dateTo";
+  }
+}
+
+@ValidatorConstraint({ name: "isValidNumericRange", async: false })
+class IsValidNumericRange implements ValidatorConstraintInterface {
+  validate(value: unknown, args: ValidationArguments): boolean {
+    if (typeof value !== "string") return true;
+
+    const object = args.object as Record<string, unknown>;
+    const upperValue = object[args.constraints[0]];
+
+    if (typeof upperValue !== "string") return true;
+
+    return Number(value) <= Number(upperValue);
+  }
+
+  defaultMessage(args: ValidationArguments): string {
+    return `${args.property} must be less than or equal to ${args.constraints[0]}`;
+  }
+}
+export class AdminProductQueryDto {
+  @ApiPropertyOptional({
+    description: "Search products by name or description.",
+    example: "Winter Jacket",
+    minLength: 1,
+    maxLength: 100,
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  q?: string;
+
+  @ApiPropertyOptional({
+    description: "Filter products by seller UUID.",
+    format: "uuid",
+  })
+  @IsOptional()
+  @IsUUID()
+  sellerId?: string;
+
+  @ApiPropertyOptional({
+    description: "Filter products by condition.",
+    enum: ["new", "used"],
+    example: "new",
+  })
+  @IsOptional()
+  @IsIn(["new", "used"])
+  condition?: "new" | "used";
+
+  @ApiPropertyOptional({
+    description: "Filter products by publication status.",
+    enum: ProductStatus,
+  })
+  @IsOptional()
+  @IsEnum(ProductStatus)
+  status?: ProductStatus;
+
+  @ApiPropertyOptional({
+    description: "Filter products by stock availability.",
+    enum: ["in", "low", "out"],
+  })
+  @IsOptional()
+  @IsIn(["in", "low", "out"])
+  availability?: "in" | "low" | "out";
+
+  @ApiPropertyOptional({
+    description: "Minimum age in months.",
+    example: "6",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  @Validate(IsValidNumericRange, ["ageTo"])
+  ageFrom?: string;
+
+  @ApiPropertyOptional({
+    description: "Maximum age in months.",
+    example: "24",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  ageTo?: string;
+
+  @ApiPropertyOptional({
+    description: "Minimum height in centimeters.",
+    example: "50",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  @Validate(IsValidNumericRange, ["heightTo"])
+  heightFrom?: string;
+
+  @ApiPropertyOptional({
+    description: "Maximum height in centimeters.",
+    example: "100",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  heightTo?: string;
+
+  @ApiPropertyOptional({
+    description: "Minimum price in points.",
+    example: "100",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  @Validate(IsValidNumericRange, ["priceTo"])
+  priceFrom?: string;
+
+  @ApiPropertyOptional({
+    description: "Maximum price in points.",
+    example: "500",
+    pattern: "^\\d+$",
+  })
+  @IsOptional()
+  @Matches(NON_NEGATIVE_INTEGER_REGEX)
+  priceTo?: string;
+
+  @ApiPropertyOptional({
+    description: "Filter products created on or after this date.",
+    example: "2026-01-01T00:00:00.000Z",
+    format: "date-time",
+  })
+  @IsOptional()
+  @Matches(ISO_DATE_REGEX)
+  @Validate(IsValidDateRange)
+  dateFrom?: string;
+
+  @ApiPropertyOptional({
+    description: "Filter products created on or before this date.",
+    example: "2026-12-31T23:59:59.000Z",
+    format: "date-time",
+  })
+  @IsOptional()
+  @Matches(ISO_DATE_REGEX)
+  dateTo?: string;
+
+  @ApiPropertyOptional({
+    description: "Sort products by the selected field and direction.",
+    enum: [
+      "date-asc",
+      "date-desc",
+      "price-asc",
+      "price-desc",
+      "stock-asc",
+      "stock-desc",
+    ],
+    example: "date-desc",
+  })
+  @IsOptional()
+  @IsIn([
+    "date-asc",
+    "date-desc",
+    "price-asc",
+    "price-desc",
+    "stock-asc",
+    "stock-desc",
+  ])
+  sort?:
+    | "date-asc"
+    | "date-desc"
+    | "price-asc"
+    | "price-desc"
+    | "stock-asc"
+    | "stock-desc";
+
+  @ApiPropertyOptional({
+    description: "Page number.",
+    example: "1",
+    default: "1",
+    pattern: "^[1-9]\\d*$",
+  })
+  @IsOptional()
+  @Matches(/^[1-9]\d*$/)
+  @Min(1)
+  page?: string = "1";
+
+  @ApiPropertyOptional({
+    description: "Number of products per page. Maximum: 100.",
+    example: "20",
+    default: "20",
+    maximum: 100,
+  })
+  @IsOptional()
+  @Matches(/^[1-9]\d*$/)
+  @Max(100)
+  size?: string = "20";
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\dto\create-admin-product-variant.dto.ts ==========
+import { ApiProperty } from "@nestjs/swagger";
+import { IsInt, IsUUID, Max, Min } from "class-validator";
+
+export class CreateAdminProductVariantDto {
+  @ApiProperty({
+    description: "UUID of an active product size.",
+    format: "uuid",
+    example: "550e8400-e29b-41d4-a716-446655440000",
+  })
+  @IsUUID()
+  sizeId!: string;
+
+  @ApiProperty({
+    description: "Product price in points.",
+    example: 150,
+    minimum: 1,
+    maximum: 2_147_483_647,
+  })
+  @IsInt()
+  @Min(1)
+  @Max(2_147_483_647)
+  price!: number;
+
+  @ApiProperty({
+    description: "Available stock quantity.",
+    example: 25,
+    minimum: 0,
+    maximum: 2_147_483_647,
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2_147_483_647)
+  stock!: number;
+
+  @ApiProperty({
+    description: "Minimum suitable age in months.",
+    example: 6,
+    minimum: 0,
+    maximum: 2_147_483_647,
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2_147_483_647)
+  minAge!: number;
+
+  @ApiProperty({
+    description: "Maximum suitable age in months.",
+    example: 24,
+    minimum: 0,
+    maximum: 2_147_483_647,
+  })
+  @IsInt()
+  @Min(0)
+  @Max(2_147_483_647)
+  maxAge!: number;
+
+  @ApiProperty({
+    description: "Minimum suitable height in centimeters.",
+    example: 60,
+    minimum: 0,
+    maximum: 32_767,
+  })
+  @IsInt()
+  @Min(0)
+  @Max(32_767)
+  minHeight!: number;
+
+  @ApiProperty({
+    description: "Maximum suitable height in centimeters.",
+    example: 90,
+    minimum: 0,
+    maximum: 32_767,
+  })
+  @IsInt()
+  @Min(0)
+  @Max(32_767)
+  maxHeight!: number;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\dto\create-admin-product.dto.ts ==========
+import { Transform, Type } from "class-transformer";
+
+import {
+  ArrayMinSize,
+  IsArray,
+  IsIn,
+  IsOptional,
+  IsString,
+  MinLength,
+  ValidateNested,
+} from "class-validator";
+
+import { ProductCondition } from "../enum/ProductCondition.enum.js";
+import { CreateAdminProductVariantDto } from "./create-admin-product-variant.dto.js";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+
+const parseJson = (value: unknown): unknown => {
+  if (typeof value !== "string") {
+    return value;
+  }
+
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    // Keep the invalid value so @IsArray rejects it.
+    return value;
+  }
+};
+
+export class CreateAdminProductDto {
+  @ApiProperty({
+    description: "Product name.",
+    example: "Winter Jacket",
+    minLength: 1,
+  })
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  name!: string;
+
+  @ApiProperty({
+    description: "Product description.",
+    example: "Warm winter jacket for children.",
+    minLength: 1,
+  })
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  description!: string;
+
+  @ApiProperty({
+    description: "Product condition.",
+    enum: ProductCondition,
+    example: ProductCondition.NEW,
+  })
+  @Transform(({ value }) =>
+    typeof value === "string" ? value.trim().toUpperCase() : value,
+  )
+  @IsIn([ProductCondition.NEW, ProductCondition.USED])
+  condition!: ProductCondition;
+
+  @ApiPropertyOptional({
+    description: "Requested publication status.",
+    enum: ["published", "unpublished"],
+    example: "published",
+    default: "unpublished",
+  })
+  @IsOptional()
+  @IsIn(["published", "unpublished"])
+  publicationStatus?: "published" | "unpublished";
+
+  @ApiProperty({
+    description:
+      "JSON-encoded array of product variants. Each variant must reference an active size.",
+    type: "string",
+    example:
+      '[{"sizeId":"550e8400-e29b-41d4-a716-446655440000","price":150,"stock":25,"minAge":6,"maxAge":24,"minHeight":60,"maxHeight":90}]',
+  })
+  @Transform(({ value }) => parseJson(value))
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateAdminProductVariantDto)
+  variants!: CreateAdminProductVariantDto[];
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\entities\index.ts ==========
+export * from './product.entity.js';
+export * from './product-variant.entity.js';
+export * from './product-image.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\entities\product-image.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { ProductEntity } from './product.entity.js';
+
+@Entity({ name: 'product_images' })
+export class ProductImageEntity extends IdEntity {
+  @Column({ name: 'storage_key', type: 'text', nullable: false })
+  storageKey!: string;
+
+  @Column({ name: 'sort_order', type: 'integer', nullable: false })
+  sortOrder!: number;
+
+  @ManyToOne('ProductEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_id' })
+  product!: Relation<ProductEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\entities\product-variant.entity.ts ==========
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import type { Relation } from "typeorm";
+import { IdEntity } from "../../../common/base/base-id-entity.js";
+import { ProductEntity } from "./product.entity.js";
+import { SizeEntity } from "../../sizes/entities/size.entity.js";
+
+@Check("CHK_product_variants_price_points_positive", '"price_points" > 0')
+@Check(
+  "CHK_product_variants_available_qty_non_negative",
+  '"available_qty" >= 0',
+)
+@Index("IDX_product_variants_product_id", ["product"])
+@Entity({ name: "product_variants" })
+export class ProductVariantEntity extends IdEntity {
+  @Column({ type: "text", unique: true, nullable: false })
+  sku!: string;
+  @Column({ name: "price_points", type: "integer", nullable: false })
+  pricePoints!: number;
+
+  @Column({ name: "available_qty", type: "integer", nullable: false })
+  availableQty!: number;
+
+  @Column({ name: "min_age_months", type: "integer", nullable: true })
+  minAgeMonths!: number | null;
+
+  @Column({ name: "max_age_months", type: "integer", nullable: true })
+  maxAgeMonths!: number | null;
+
+  @Column({ name: "min_height_cm", type: "smallint", nullable: true })
+  minHeightCm!: number | null;
+
+  @Column({ name: "max_height_cm", type: "smallint", nullable: true })
+  maxHeightCm!: number | null;
+
+  @ManyToOne("ProductEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "product_id" })
+  product!: Relation<ProductEntity>;
+
+  @ManyToOne("SizeEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "size_id" })
+  size!: Relation<SizeEntity>;
+
+  // ERD explicitly requires positive price_points and non-negative available_qty.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\catalog\entities\product.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from "typeorm";
+
+import type { Relation } from "typeorm";
+
+import { ProductStatus } from "../enum/productStatus.enum.js";
+import { ProductCondition } from "../enum/ProductCondition.enum.js";
+import { DateEntity } from "../../../common/base/base-date-entity.js";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { ProductImageEntity } from "./product-image.entity.js";
+import { ProductVariantEntity } from "./index.js";
+
+@Entity({ name: "products" })
+export class ProductEntity extends DateEntity {
+  @Column({ type: "text", nullable: false })
+  name!: string;
+
+  @Column({ type: "text", nullable: true })
+  description!: string | null;
+
+  @Column({
+    type: "enum",
+    enum: ProductCondition,
+    default: ProductCondition.NEW,
+    nullable: false,
+  })
+  condition!: ProductCondition;
+
+  @Column({
+    type: "enum",
+    enum: ProductStatus,
+    default: ProductStatus.DRAFT,
+    nullable: false,
+  })
+  status!: ProductStatus;
+
+  @ManyToOne(() => UserEntity, {
+    nullable: false,
+    onDelete: "RESTRICT",
+  })
+  @JoinColumn({ name: "seller_id" })
+  seller!: Relation<UserEntity>;
+
+  @OneToMany(() => ProductImageEntity, (image) => image.product)
+  images!: Relation<ProductImageEntity[]>;
+
+  @OneToMany("ProductVariantEntity", "product")
+  variants!: Relation<ProductVariantEntity[]>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\checkout\checkout.module.ts ==========
+import { Module } from '@nestjs/common';
+import { OrderQuoteItemEntity } from './entities/order-quote-item.entity.js';
+import { OrderQuoteEntity } from './entities/order-quote.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([OrderQuoteItemEntity, OrderQuoteEntity])],
+})
+export class CheckoutModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\checkout\entities\index.ts ==========
+export * from './order-quote.entity.js';
+export * from './order-quote-item.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\checkout\entities\order-quote-item.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { OrderQuoteEntity } from './order-quote.entity.js';
+import { ProductVariantEntity } from '../../catalog/entities/product-variant.entity.js';
+
+@Entity({ name: 'order_quote_items' })
+export class OrderQuoteItemEntity {
+  @PrimaryColumn({ name: 'quote_id', type: 'uuid' })
+  quoteId!: string;
+
+  @PrimaryColumn({ name: 'product_variant_id', type: 'uuid' })
+  productVariantId!: string;
+
+  @Column({ type: 'integer', nullable: false })
+  quantity!: number;
+
+  @Column({ name: 'unit_price_points', type: 'bigint', nullable: false })
+  unitPricePoints!: string;
+
+  @ManyToOne('OrderQuoteEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'quote_id' })
+  quote!: Relation<OrderQuoteEntity>;
+
+  @ManyToOne('ProductVariantEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_variant_id' })
+  productVariant!: Relation<ProductVariantEntity>;
+
+  // Composite PK is preserved; quote line unit price is historical for the quote.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\checkout\entities\order-quote.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from "typeorm";
+import type { Relation } from "typeorm";
+import { IdEntity } from "../../../common/base/base-id-entity.js";
+import { TimesTamptz } from "../../../common/Const/base-date-const.js";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { OrderQuoteSource } from "../enum/OrderQuoteSource.enum.js";
+
+@Check("CHK_order_quotes_total_points_non_negative", '"total_points" >= 0')
+@Check("CHK_order_quotes_expires_after_created", '"expires_at" > "created_at"')
+@Entity({ name: "order_quotes" })
+export class OrderQuoteEntity extends IdEntity {
+  @Column({
+    type: "enum",
+    enum: OrderQuoteSource,
+    default: OrderQuoteSource.CART,
+    nullable: false,
+  })
+  source!: OrderQuoteSource;
+
+  @Column({ name: "total_points", type: "bigint", nullable: false })
+  totalPoints!: string;
+
+  @Column({ name: "expires_at", type: TimesTamptz, nullable: false })
+  expiresAt!: Date;
+
+  @CreateDateColumn({ name: "created_at", type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne("UserEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "user_id" })
+  user!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\children\children.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ChildEntity } from './entities/child.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([ChildEntity])],
+})
+export class ChildrenModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\children\entities\child.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+@Check('CHK_children_height_cm_positive', '"height_cm" > 0')
+@Check('CHK_children_nickname_not_empty', 'length(trim(nickname)) > 0')
+@Entity({ name: 'children' })
+export class ChildEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  nickname!: string;
+
+  @Column({ name: 'birth_month', type: 'date', nullable: false })
+  birthMonth!: string;
+
+  @Column({ name: 'height_cm', type: 'smallint', nullable: true })
+  heightCm!: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  style!: string | null;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\children\entities\index.ts ==========
+export * from './child.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\contact-us\contact-us.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ContactUsEntity } from './entities/contact-us.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([ContactUsEntity])],
+})
+export class ContactUsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\contact-us\entities\contact-us.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  UpdateDateColumn,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { ContactPlatform } from '../enum/ContactPlatform.enum.js';
+
+@Entity({ name: 'contact_us' })
+@Index('IDX_contact_us_active_order', ['isActive', 'displayOrder'])
+@Check('CHK_contact_us_display_order', '"display_order" >= 0')
+export class ContactUsEntity extends IdEntity {
+  @Column({
+    type: 'enum',
+    enum: ContactPlatform,
+    nullable: false,
+  })
+  platform!: ContactPlatform;
+
+  @Column({
+    type: 'text',
+    nullable: false,
+  })
+  url!: string;
+
+  @Column({
+    name: 'is_active',
+    type: 'boolean',
+    default: true,
+    nullable: false,
+  })
+  isActive!: boolean;
+
+  @Column({
+    name: 'display_order',
+    type: 'smallint',
+    default: 0,
+    nullable: false,
+  })
+  displayOrder!: number;
+
+  @CreateDateColumn({
+    name: 'created_at',
+    type: TimesTamptz,
+  })
+  createdAt!: Date;
+
+  @UpdateDateColumn({
+    name: 'updated_at',
+    type: TimesTamptz,
+  })
+  updatedAt!: Date;
+
+  @ManyToOne('UserEntity', {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'created_by' })
+  createdBy!: Relation<UserEntity>;
+
+  @ManyToOne('UserEntity', {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'updated_by' })
+  updatedBy!: Relation<UserEntity> | null;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\contact-us\entities\index.ts ==========
+export * from './contact-us.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\exchanges\exchanges.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ExchangeEntity } from './entities/exchange.entity.js';
+
+@Module({ imports: [TypeOrmModule.forFeature([ExchangeEntity])] })
+export class ExchangesModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\exchanges\entities\exchange.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+} from "typeorm";
+import type { Relation } from "typeorm";
+import { IdEntity } from "../../../common/base/base-id-entity.js";
+import { TimesTamptz } from "../../../common/Const/base-date-const.js";
+import { BoxEntity } from "../../boxes/entities/box.entity.js";
+import { SizeEntity } from "../../sizes/entities/size.entity.js";
+import { ExchangeStatus } from "../enum/ExchangeStatus.enum.js";
+
+@Check(
+  "CHK_exchanges_completed_at_consistency",
+  `(
+    ("status" = 'COMPLETED' AND "completed_at" IS NOT NULL)
+    OR
+    ("status" <> 'COMPLETED' AND "completed_at" IS NULL)
+  )`,
+)
+@Entity({ name: "exchanges" })
+export class ExchangeEntity extends IdEntity {
+  @Column({
+    type: "enum",
+    enum: ExchangeStatus,
+    default: ExchangeStatus.REQUESTED,
+    nullable: false,
+  })
+  status!: ExchangeStatus;
+
+  @CreateDateColumn({ name: "requested_at", type: TimesTamptz })
+  requestedAt!: Date;
+
+  @Column({ name: "completed_at", type: TimesTamptz, nullable: true })
+  completedAt!: Date | null;
+
+  @ManyToOne("BoxEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "old_box_id" })
+  oldBox!: Relation<BoxEntity>;
+
+  @OneToOne("BoxEntity", { nullable: true, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "replacement_box_id" })
+  replacementBox!: Relation<BoxEntity> | null;
+
+  @ManyToOne("SizeEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "requested_size_id" })
+  requestedSize!: Relation<SizeEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\exchanges\entities\index.ts ==========
+export * from './exchange.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\garment-care\garment-care.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CareEventEntity } from './entities/care-event.entity.js';
+
+@Module({ imports: [TypeOrmModule.forFeature([CareEventEntity])] })
+export class GarmentCareModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\garment-care\entities\care-event.entity.ts ==========
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { GarmentUnitEntity } from '../../inventory/entities/garment-unit.entity.js';
+import { GarmentAllocationEntity } from '../../inventory/entities/garment-allocation.entity.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { CareEventKind } from '../enum/CareEventKind.enum.js';
+
+@Entity({ name: 'care_events' })
+export class CareEventEntity extends IdEntity {
+  @Column({ type: 'enum', enum: CareEventKind, nullable: false })
+  kind!: CareEventKind;
+
+  @Column({ type: 'text', nullable: true })
+  notes!: string | null;
+
+  @Column({ name: 'occurred_at', type: TimesTamptz, nullable: false })
+  occurredAt!: Date;
+
+  @ManyToOne('GarmentUnitEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'garment_unit_id' })
+  garmentUnit!: Relation<GarmentUnitEntity>;
+
+  @ManyToOne('GarmentAllocationEntity', {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'garment_allocation_id' })
+  garmentAllocation!: Relation<GarmentAllocationEntity> | null;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'performed_by' })
+  performedBy!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\garment-care\entities\index.ts ==========
+export * from './care-event.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\inventory\inventory.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { GarmentUnitEntity } from './entities/garment-unit.entity.js';
+import { GarmentAllocationEntity } from './entities/garment-allocation.entity.js';
+import { GarmentModelEntity } from './entities/garment-model.entity.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      GarmentUnitEntity,
+      GarmentModelEntity,
+      GarmentAllocationEntity,
+    ]),
+  ],
+})
+export class InventoryModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\inventory\entities\garment-allocation.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { GarmentUnitEntity } from './garment-unit.entity.js';
+import { BoxItemEntity } from '../../boxes/entities/box-item.entity.js';
+import { RentalEntity } from '../../rentals/entities/rental.entity.js';
+import { GarmentAllocationStatus } from '../enum/GarmentAllocationStatus.enum.js';
+
+@Check(
+  'CHK_garment_allocations_exactly_one_owner',
+  '(CASE WHEN "box_item_id" IS NULL THEN 0 ELSE 1 END + CASE WHEN "rental_id" IS NULL THEN 0 ELSE 1 END) = 1',
+)
+@Entity({ name: 'garment_allocations' })
+export class GarmentAllocationEntity extends IdEntity {
+  @Column({ name: 'reserved_period', type: 'tstzrange', nullable: false })
+  reservedPeriod!: string;
+
+  @Column({
+    type: 'enum',
+    enum: GarmentAllocationStatus,
+    default: GarmentAllocationStatus.RESERVED,
+    nullable: false,
+  })
+  status!: GarmentAllocationStatus;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @Column({ name: 'released_at', type: TimesTamptz, nullable: true })
+  releasedAt!: Date | null;
+
+  @ManyToOne('GarmentUnitEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'garment_unit_id' })
+  garmentUnit!: Relation<GarmentUnitEntity>;
+
+  @OneToOne('BoxItemEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'box_item_id' })
+  boxItem!: Relation<BoxItemEntity> | null;
+
+  @OneToOne('RentalEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'rental_id' })
+  rental!: Relation<RentalEntity> | null;
+
+  // Exactly one allocation owner (box item XOR rental). Overlap prevention is a PostgreSQL EXCLUDE constraint provided separately as SQL because TypeORM decorator support/version cannot be verified without package.json.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\inventory\entities\garment-model.entity.ts ==========
+import { Column, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { GarmentModelStatus } from '../enum/GarmentModelStatus.js';
+
+@Entity({ name: 'garment_models' })
+export class GarmentModelEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  name!: string;
+
+  @Column({ type: 'text', nullable: true })
+  description!: string | null;
+
+  @Column({ name: 'rental_price_points', type: 'bigint', nullable: true })
+  rentalPricePoints!: string | null;
+
+  @Column({
+    type: 'enum',
+    enum: GarmentModelStatus,
+    default: GarmentModelStatus.ACTIVE,
+    nullable: false,
+  })
+  status!: GarmentModelStatus;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\inventory\entities\garment-unit.entity.ts ==========
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { GarmentModelEntity } from './garment-model.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+import { GarmentConditionStatus } from '../enum/GarmentConditionStatus.js';
+import { GarmentModelStatus } from '../enum/GarmentModelStatus.js';
+
+@Entity({ name: 'garment_units' })
+export class GarmentUnitEntity extends IdEntity {
+  @Column({ name: 'asset_code', type: 'text', unique: true, nullable: false })
+  assetCode!: string;
+
+  @Column({
+    name: 'condition_status',
+    type: 'enum',
+    enum: GarmentConditionStatus,
+    default: GarmentConditionStatus.NEEDS_CLEANING,
+    nullable: false,
+  })
+  conditionStatus!: GarmentConditionStatus;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('GarmentModelEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'garment_model_id' })
+  garmentModel!: Relation<GarmentModelEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'size_id' })
+  size!: Relation<SizeEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\inventory\entities\index.ts ==========
+export * from './garment-model.entity.js';
+export * from './garment-unit.entity.js';
+export * from './garment-allocation.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\order-drafts\order-drafts.module.ts ==========
+import { Module } from '@nestjs/common';
+import { OrderDraftItemEntity } from './entities/order-draft-item.entity.js';
+import { OrderDraftEntity } from './entities/order-draft.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([OrderDraftEntity, OrderDraftItemEntity])],
+})
+export class OrderDraftsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\order-drafts\entities\index.ts ==========
+export * from './order-draft.entity.js';
+export * from './order-draft-item.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\order-drafts\entities\order-draft-item.entity.ts ==========
+import {
+  Check,
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { OrderDraftEntity } from './order-draft.entity.js';
+import { ProductVariantEntity } from '../../catalog/entities/product-variant.entity.js';
+@Check('CHK_order_draft_items_quantity_positive', '"quantity" > 0')
+@Entity({ name: 'order_draft_items' })
+export class OrderDraftItemEntity {
+  @PrimaryColumn({ name: 'draft_id', type: 'uuid' })
+  draftId!: string;
+
+  @PrimaryColumn({ name: 'product_variant_id', type: 'uuid' })
+  productVariantId!: string;
+
+  @Column({ type: 'integer', nullable: false })
+  quantity!: number;
+
+  @ManyToOne('OrderDraftEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'draft_id' })
+  draft!: Relation<OrderDraftEntity>;
+
+  @ManyToOne('ProductVariantEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_variant_id' })
+  productVariant!: Relation<ProductVariantEntity>;
+
+  // Composite PK is preserved; no synthetic id.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\order-drafts\entities\order-draft.entity.ts ==========
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  OneToOne,
+  UpdateDateColumn,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { OrderDraftSource } from '../enum/OrderDraftSource.enum.js';
+
+@Entity({ name: 'order_drafts' })
+export class OrderDraftEntity extends IdEntity {
+  @Column({
+    type: 'enum',
+    enum: OrderDraftSource,
+    default: OrderDraftSource.CART,
+    nullable: false,
+  })
+  source!: OrderDraftSource;
+
+  @UpdateDateColumn({ name: 'updated_at', type: TimesTamptz })
+  updatedAt!: Date;
+
+  @OneToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\orders\orders.module.ts ==========
+import { Module } from '@nestjs/common';
+import { OrderItemEntity } from './entities/order-item.entity.js';
+import { OrderEntity } from './entities/order.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({ imports: [TypeOrmModule.forFeature([OrderEntity, OrderItemEntity])] })
+export class OrdersModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\orders\entities\index.ts ==========
+export * from './order.entity.js';
+export * from './order-item.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\orders\entities\order-item.entity.ts ==========
+import { Check, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { OrderEntity } from './order.entity.js';
+import { ProductVariantEntity } from '../../catalog/entities/product-variant.entity.js';
+@Check('CHK_order_items_quantity_positive', '"quantity" > 0')
+@Check('CHK_order_items_unit_price_non_negative', '"unit_price_points" >= 0')
+@Entity({ name: 'order_items' })
+export class OrderItemEntity extends IdEntity {
+  @Column({ name: 'product_name_snapshot', type: 'text', nullable: false })
+  productNameSnapshot!: string;
+
+  @Column({ name: 'size_label_snapshot', type: 'text', nullable: false })
+  sizeLabelSnapshot!: string;
+
+  @Column({ type: 'integer', nullable: false })
+  quantity!: number;
+
+  @Column({ name: 'unit_price_points', type: 'bigint', nullable: false })
+  unitPricePoints!: string;
+
+  @ManyToOne('OrderEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'order_id' })
+  order!: Relation<OrderEntity>;
+
+  @ManyToOne('ProductVariantEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_variant_id' })
+  productVariant!: Relation<ProductVariantEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\orders\entities\order.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+} from "typeorm";
+import type { Relation } from "typeorm";
+import { IdEntity } from "../../../common/base/base-id-entity.js";
+import { TimesTamptz } from "../../../common/Const/base-date-const.js";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { OrderQuoteEntity } from "../../checkout/entities/order-quote.entity.js";
+import { PickupLocationEntity } from "../../pickup-locations/entities/pickup-location.entity.js";
+import { OrderStatus } from "../enums/OrderStatus.enum.js";
+
+@Check("CHK_orders_total_points_non_negative", '"total_points" >= 0')
+@Entity({ name: "orders" })
+export class OrderEntity extends IdEntity {
+  @Column({ name: "idempotency_key", type: "uuid", nullable: false })
+  idempotencyKey!: string;
+
+  @Column({ name: "pickup_address_snapshot", type: "text", nullable: false })
+  pickupAddressSnapshot!: string;
+
+  @Column({
+    type: "enum",
+    enum: OrderStatus,
+    default: OrderStatus.PENDING,
+    nullable: false,
+  })
+  status!: OrderStatus;
+
+  @Column({ name: "total_points", type: "bigint", nullable: false })
+  totalPoints!: string;
+
+  @CreateDateColumn({ name: "created_at", type: TimesTamptz })
+  createdAt!: Date;
+
+  @Column({ name: "ready_at", type: TimesTamptz, nullable: true })
+  readyAt!: Date | null;
+
+  @Column({ name: "picked_up_at", type: TimesTamptz, nullable: true })
+  pickedUpAt!: Date | null;
+
+  @ManyToOne("UserEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "user_id" })
+  user!: Relation<UserEntity>;
+
+  @OneToOne("OrderQuoteEntity", { nullable: true, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "quote_id" })
+  quote!: Relation<OrderQuoteEntity> | null;
+
+  @ManyToOne("PickupLocationEntity", { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "pickup_location_id" })
+  pickupLocation!: Relation<PickupLocationEntity>;
+
+  @ManyToOne("UserEntity", { nullable: true, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "picked_up_by" })
+  pickedUpBy!: Relation<UserEntity> | null;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\orders\enums\OrderStatus.enum.ts ==========
+export enum OrderStatus {
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  PROCESSING = 'PROCESSING',
+  READY_FOR_PICKUP = 'READY_FOR_PICKUP',
+  PICKED_UP = 'PICKED_UP',
+  CANCELLED = 'CANCELLED',
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\pickup-locations\pickup-locations.module.ts ==========
+import { Module } from '@nestjs/common';
+import { PickupLocationEntity } from './entities/pickup-location.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([PickupLocationEntity])],
+})
+export class PickupLocationsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\pickup-locations\entities\index.ts ==========
+export * from './pickup-location.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\pickup-locations\entities\pickup-location.entity.ts ==========
+import { Check, Column, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+
+@Check('CHK_pickup_locations_name_not_empty', 'length(trim("name")) > 0')
+@Check('CHK_pickup_locations_address_not_empty', 'length(trim("address")) > 0')
+@Entity({ name: 'pickup_locations' })
+export class PickupLocationEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  name!: string;
+
+  @Column({ type: 'text', nullable: false })
+  address!: string;
+
+  @Column({ name: 'is_active', type: 'boolean', nullable: false })
+  isActive!: boolean;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\point-topups\point-topups.module.ts ==========
+import { Module } from '@nestjs/common';
+import { PointTopupEntity } from './entities/point-topup.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([PointTopupEntity])],
+})
+export class PointTopupsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\point-topups\entities\index.ts ==========
+export * from './point-topup.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\point-topups\entities\point-topup.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { PointTopupStatus } from '../enum/PointTopupStatus.enum.js';
+@Check(
+  'CHK_point_topups_provider_not_empty',
+  'length(trim("payment_provider")) > 0',
+)
+@Check(
+  'CHK_point_topups_reference_not_empty',
+  'length(trim("payment_reference")) > 0',
+)
+@Check('CHK_point_topups_amount_positive', '"amount_syp" > 0')
+@Check(
+  'CHK_point_topups_credited_points_positive',
+  '"credited_points" IS NULL OR "credited_points" > 0',
+)
+@Entity({ name: 'point_topups' })
+export class PointTopupEntity extends IdEntity {
+  @Column({ name: 'payment_provider', type: 'text', nullable: false })
+  paymentProvider!: string;
+
+  @Column({ name: 'payment_reference', type: 'text', nullable: false })
+  paymentReference!: string;
+
+  @Column({
+    name: 'amount_syp',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    nullable: false,
+  })
+  amountSyp!: string;
+
+  @Column({ type: 'enum', enum: PointTopupStatus, nullable: false })
+  status!: PointTopupStatus;
+
+  @Column({ name: 'credited_points', type: 'bigint', nullable: true })
+  creditedPoints!: string | null;
+
+  @Column({ name: 'reviewed_at', type: TimesTamptz, nullable: true })
+  reviewedAt!: Date | null;
+
+  @Column({ name: 'rejection_reason', type: 'text', nullable: true })
+  rejectionReason!: string | null;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'reviewed_by' })
+  reviewedBy!: Relation<UserEntity> | null;
+
+  // Approval idempotency for a provider/reference pair must be enforced transactionally;
+  // the ERD does not mark the pair as a unique key, so no unverified schema constraint is added here.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\rentals\rentals.module.ts ==========
+import { Module } from '@nestjs/common';
+import { RentalEntity } from './entities/rental.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([RentalEntity])],
+})
+export class RentalsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\rentals\entities\index.ts ==========
+export * from './rental.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\rentals\entities\rental.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { ChildEntity } from '../../children/entities/child.entity.js';
+import { GarmentModelEntity } from '../../inventory/entities/garment-model.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+import { PickupLocationEntity } from '../../pickup-locations/entities/pickup-location.entity.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { RentalStatus } from '../enum/RentalStatus.enum.js';
+
+@Check('CHK_rentals_charged_points_positive', '"charged_points" > 0')
+@Check(
+  'CHK_rentals_picked_up_consistency',
+  `(status <> 'PICKED_UP' OR
+    (picked_up_at IS NOT NULL AND picked_up_by IS NOT NULL))`,
+)
+@Check(
+  'CHK_rentals_returned_consistency',
+  `(status <> 'RETURNED' OR
+    (returned_at IS NOT NULL AND returned_by IS NOT NULL))`,
+)
+@Entity({ name: 'rentals' })
+export class RentalEntity extends IdEntity {
+  @Column({ name: 'idempotency_key', type: 'uuid', nullable: false })
+  idempotencyKey!: string;
+
+  @Column({ name: 'pickup_address_snapshot', type: 'text', nullable: false })
+  pickupAddressSnapshot!: string;
+
+  @Column({ name: 'charged_points', type: 'bigint', nullable: false })
+  chargedPoints!: string;
+
+  @Column({ type: 'enum', enum: RentalStatus, nullable: false })
+  status!: RentalStatus;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @Column({ name: 'ready_at', type: TimesTamptz, nullable: true })
+  readyAt!: Date | null;
+
+  @Column({ name: 'picked_up_at', type: TimesTamptz, nullable: true })
+  pickedUpAt!: Date | null;
+
+  @Column({ name: 'returned_at', type: TimesTamptz, nullable: true })
+  returnedAt!: Date | null;
+
+  @ManyToOne('ChildEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'child_id' })
+  child!: Relation<ChildEntity>;
+
+  @ManyToOne('GarmentModelEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'garment_model_id' })
+  garmentModel!: Relation<GarmentModelEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'size_id' })
+  size!: Relation<SizeEntity>;
+
+  @ManyToOne('PickupLocationEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'pickup_location_id' })
+  pickupLocation!: Relation<PickupLocationEntity>;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'picked_up_by' })
+  pickedUpBy!: Relation<UserEntity> | null;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'returned_by' })
+  returnedBy!: Relation<UserEntity> | null;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\sizes\sizes.module.ts ==========
+import { Module } from '@nestjs/common';
+import { SizeEntity } from './entities/size.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([SizeEntity])],
+})
+export class SizesModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\sizes\entities\index.ts ==========
+export * from './size.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\sizes\entities\size.entity.ts ==========
+import { Check, Column, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+@Check('CHK_sizes_code_not_empty', 'length(trim("code")) > 0')
+@Check('CHK_sizes_label_not_empty', 'length(trim("label")) > 0')
+@Check(
+  'CHK_sizes_min_height_non_negative',
+  '"min_height_cm" IS NULL OR "min_height_cm" >= 0',
+)
+@Check(
+  'CHK_sizes_max_height_non_negative',
+  '"max_height_cm" IS NULL OR "max_height_cm" >= 0',
+)
+@Check(
+  'CHK_sizes_height_range_valid',
+  '"min_height_cm" IS NULL OR "max_height_cm" IS NULL OR "min_height_cm" <= "max_height_cm"',
+)
+@Entity({ name: 'sizes' })
+export class SizeEntity extends IdEntity {
+  @Column({ type: 'text', unique: true, nullable: false })
+  code!: string;
+
+  @Column({ type: 'text', nullable: false })
+  label!: string;
+
+  @Column({ name: 'min_height_cm', type: 'smallint', nullable: true })
+  minHeightCm!: number | null;
+
+  @Column({ name: 'max_height_cm', type: 'smallint', nullable: true })
+  maxHeightCm!: number | null;
+
+  @Column({ name: 'size_rank', type: 'integer', unique: true, nullable: false })
+  sizeRank!: number;
+
+  @Column({ name: 'is_active', type: 'boolean', nullable: false })
+  isActive!: boolean;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\subscriptions.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { PlanSizeEntity } from './entities/plan-size.entity.js';
+import { PlanEntity } from './entities/plan.entity.js';
+import { SubscriptionCycleEntity } from './entities/subscription-cycle.entity.js';
+import { SubscriptionEntity } from './entities/subscription.entity.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      PlanSizeEntity,
+      SubscriptionEntity,
+      SubscriptionCycleEntity,
+      PlanEntity,
+    ]),
+  ],
+})
+export class SubscriptionsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\entities\index.ts ==========
+export * from './plan.entity.js';
+export * from './plan-size.entity.js';
+export * from './subscription.entity.js';
+export * from './subscription-cycle.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\entities\plan-size.entity.ts ==========
+import { Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { PlanEntity } from './plan.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+
+@Entity({ name: 'plan_sizes' })
+export class PlanSizeEntity {
+  @PrimaryColumn({ name: 'plan_id', type: 'uuid' })
+  planId!: string;
+
+  @PrimaryColumn({ name: 'size_id', type: 'uuid' })
+  sizeId!: string;
+
+  @ManyToOne('PlanEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'plan_id' })
+  plan!: Relation<PlanEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'size_id' })
+  size!: Relation<SizeEntity>;
+
+  // Composite PK is preserved; no synthetic id.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\entities\plan.entity.ts ==========
+import { Check, Column, Entity } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { PlanStatus } from '../enum/PlanStatus.enum.js';
+@Check('CHK_plans_name_not_empty', 'length(trim("name")) > 0')
+@Check('CHK_plans_period_price_positive', '"period_price_points" > 0')
+@Check('CHK_plans_item_count_positive', '"item_count" > 0')
+@Entity({ name: 'plans' })
+export class PlanEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  name!: string;
+
+  @Column({ name: 'period_price_points', type: 'bigint', nullable: false })
+  periodPricePoints!: string;
+
+  @Column({ name: 'item_count', type: 'integer', nullable: false })
+  itemCount!: number;
+
+  @Column({ type: 'enum', enum: PlanStatus, nullable: false })
+  status!: PlanStatus;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\entities\subscription-cycle.entity.ts ==========
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { SubscriptionEntity } from './subscription.entity.js';
+import { SubscriptionCycleStatus } from '../enum/SubscriptionCycleStatus.enum.js';
+
+@Index(
+  'UQ_subscription_cycles_subscription_period_start',
+  ['subscription', 'periodStart'],
+  { unique: true },
+)
+@Check(
+  'CHK_subscription_cycles_charged_points_positive',
+  '"charged_points" > 0',
+)
+@Check('CHK_subscription_cycles_period_valid', '"period_start" < "period_end"')
+@Entity({ name: 'subscription_cycles' })
+export class SubscriptionCycleEntity extends IdEntity {
+  @Column({ name: 'period_start', type: 'date', nullable: false })
+  periodStart!: string;
+
+  @Column({ name: 'period_end', type: 'date', nullable: false })
+  periodEnd!: string;
+
+  @Column({ name: 'charged_points', type: 'bigint', nullable: false })
+  chargedPoints!: string;
+
+  @Column({ type: 'enum', enum: SubscriptionCycleStatus, nullable: false })
+  status!: SubscriptionCycleStatus;
+
+  @ManyToOne('SubscriptionEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'subscription_id' })
+  subscription!: Relation<SubscriptionEntity>;
+
+  // Unique subscription + period_start enforces a unique cycle start date inside each subscription.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\subscriptions\entities\subscription.entity.ts ==========
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { ChildEntity } from '../../children/entities/child.entity.js';
+import { PlanEntity } from './plan.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+import { SubscriptionStatus } from '../enum/SubscriptionStatus.enum.js';
+
+@Index('UQ_subscriptions_one_open_per_child', ['child'], {
+  unique: true,
+  where: '"closed_at" IS NULL',
+})
+@Index('UQ_subscriptions_child_idempotency', ['child', 'idempotencyKey'], {
+  unique: true,
+})
+@Check(
+  'CHK_subscriptions_closed_at_consistency',
+  `(status IN ('CLOSED', 'CANCELLED') AND closed_at IS NOT NULL)
+   OR
+   (status NOT IN ('CLOSED', 'CANCELLED') AND closed_at IS NULL)`,
+)
+@Entity({ name: 'subscriptions' })
+export class SubscriptionEntity extends IdEntity {
+  @Column({ name: 'idempotency_key', type: 'uuid', nullable: false })
+  idempotencyKey!: string;
+
+  @Column({ type: 'enum', enum: SubscriptionStatus, nullable: false })
+  status!: SubscriptionStatus;
+
+  @Column({ name: 'started_at', type: TimesTamptz, nullable: false })
+  startedAt!: Date;
+
+  @Column({ name: 'closed_at', type: TimesTamptz, nullable: true })
+  closedAt!: Date | null;
+
+  @ManyToOne('ChildEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'child_id' })
+  child!: Relation<ChildEntity>;
+
+  @ManyToOne('PlanEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'plan_id' })
+  plan!: Relation<PlanEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'requested_size_id' })
+  requestedSize!: Relation<SizeEntity>;
+
+  // Partial unique index enforces one open subscription per child using closed_at IS NULL as the lifecycle marker in the ERD.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\trade-ins\trade-ins.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TradeInEntity } from './entities/trade-in.entity.js';
+import { TradeInPhotoEntity } from './entities/trade-in-photo.entity.js';
+import { TradeInPlacementEntity } from './entities/trade-in-placement.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      TradeInEntity,
+      TradeInPhotoEntity,
+      TradeInPlacementEntity,
+    ]),
+  ],
+})
+export class TradeInsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\trade-ins\entities\index.ts ==========
+export * from './trade-in.entity.js';
+export * from './trade-in-placement.entity.js';
+export * from './trade-in-photo.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\trade-ins\entities\trade-in-photo.entity.ts ==========
+import { Check, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TradeInEntity } from './trade-in.entity.js';
+@Check('CHK_trade_in_photos_sort_order_non_negative', '"sort_order" >= 0')
+@Check(
+  'CHK_trade_in_photos_storage_key_not_empty',
+  'length(trim("storage_key")) > 0',
+)
+@Entity({ name: 'trade_in_photos' })
+export class TradeInPhotoEntity extends IdEntity {
+  @Column({ name: 'storage_key', type: 'text', nullable: false })
+  storageKey!: string;
+
+  @Column({ name: 'sort_order', type: 'integer', nullable: false })
+  sortOrder!: number;
+
+  @ManyToOne('TradeInEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'trade_in_id' })
+  tradeIn!: Relation<TradeInEntity>;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\trade-ins\entities\trade-in-placement.entity.ts ==========
+import {
+  Check,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TradeInEntity } from './trade-in.entity.js';
+import { ProductVariantEntity } from '../../catalog/entities/product-variant.entity.js';
+import { GarmentUnitEntity } from '../../inventory/entities/garment-unit.entity.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+
+@Check(
+  'CHK_trade_in_placements_exactly_one_destination',
+  '(CASE WHEN "product_variant_id" IS NULL THEN 0 ELSE 1 END + CASE WHEN "garment_unit_id" IS NULL THEN 0 ELSE 1 END) = 1',
+)
+@Entity({ name: 'trade_in_placements' })
+export class TradeInPlacementEntity extends IdEntity {
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @OneToOne('TradeInEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'trade_in_id' })
+  tradeIn!: Relation<TradeInEntity>;
+
+  @ManyToOne('ProductVariantEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_variant_id' })
+  productVariant!: Relation<ProductVariantEntity> | null;
+
+  @OneToOne('GarmentUnitEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'garment_unit_id' })
+  garmentUnit!: Relation<GarmentUnitEntity> | null;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'placed_by' })
+  placedBy!: Relation<UserEntity>;
+
+  // Exactly one destination: product variant XOR physical garment unit.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\trade-ins\entities\trade-in.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+import { SizeEntity } from '../../sizes/entities/size.entity.js';
+import { TradeInCondition } from '../enum/TradeInCondition.enum.js';
+import { TradeInStatus } from '../enum/TradeInStatus.js';
+@Check('CHK_trade_ins_description_not_empty', 'length(trim("description")) > 0')
+@Check(
+  'CHK_trade_ins_awarded_points_non_negative',
+  '"awarded_points" IS NULL OR "awarded_points" >= 0',
+)
+@Entity({ name: 'trade_ins' })
+export class TradeInEntity extends IdEntity {
+  @Column({ type: 'text', nullable: false })
+  description!: string;
+
+  @Column({ type: 'enum', enum: TradeInCondition, nullable: false })
+  condition!: TradeInCondition;
+
+  @Column({ type: 'enum', enum: TradeInStatus, nullable: false })
+  status!: TradeInStatus;
+
+  @Column({ name: 'received_at', type: TimesTamptz, nullable: true })
+  receivedAt!: Date | null;
+
+  @Column({ name: 'awarded_points', type: 'bigint', nullable: true })
+  awardedPoints!: string | null;
+
+  @Column({ name: 'reviewed_at', type: TimesTamptz, nullable: true })
+  reviewedAt!: Date | null;
+
+  @Column({ name: 'rejection_reason', type: 'text', nullable: true })
+  rejectionReason!: string | null;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+
+  @ManyToOne('SizeEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'size_id' })
+  size!: Relation<SizeEntity>;
+
+  @ManyToOne('UserEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'reviewed_by' })
+  reviewedBy!: Relation<UserEntity> | null;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\user.controller.ts ==========
+import { Controller } from '@nestjs/common';
+
+@Controller('users')
+export class UserController {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\users.module.ts ==========
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { UserService } from './Repo/user.service.js';
+import { UserRepository } from './Repo/user.repository.js';
+import { UserController } from './user.controller.js';
+import { UserEntity } from './entities/user.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([UserEntity])],
+  providers: [UserRepository, UserService],
+  controllers: [UserController],
+  exports: [],
+})
+export class UsersModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\dto\loginUserByPhonenumer.dto.ts ==========
+import { IsString, IsNotEmpty, MaxLength, Matches } from 'class-validator';
+import { SYRIAN_PHONE_REGEX } from '../../../common/Const/PhoneRegex.js';
+
+export class LoginByPhonenumberDto {
+  @IsNotEmpty()
+  @IsString()
+  @Matches(SYRIAN_PHONE_REGEX, {
+    message: 'Invalid Syrian phone number',
+  })
+  phoneNumber: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  password: string;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\dto\registeruser.dto.ts ==========
+import {
+  IsEmail,
+  IsString,
+  IsStrongPassword,
+  Matches,
+  MaxLength,
+  MinLength,
+  IsOptional,
+} from 'class-validator';
+import {
+  LOCALE_REGEX,
+  SYRIAN_PHONE_REGEX,
+} from '../../../common/Const/PhoneRegex.js';
+
+export class RegisterUserDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name: string;
+
+  @IsEmail()
+  @MaxLength(255)
+  email: string;
+
+  @IsString()
+  @Matches(SYRIAN_PHONE_REGEX, {
+    message: 'Invalid Syrian phone number',
+  })
+  phoneNumber: string;
+
+  @IsStrongPassword({
+    minLength: 8,
+    minLowercase: 1,
+    minUppercase: 1,
+    minNumbers: 1,
+    minSymbols: 1,
+  })
+  password: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(LOCALE_REGEX, {
+    message: 'Invalid locale format',
+  })
+  locale?: string;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\dto\updateuser.dto.ts ==========
+import {
+  IsString,
+  IsOptional,
+  Matches,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
+import {
+  LOCALE_REGEX,
+  SYRIAN_PHONE_REGEX,
+} from '../../../common/Const/PhoneRegex.js';
+
+export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(SYRIAN_PHONE_REGEX, {
+    message: 'Invalid Syrian phone number',
+  })
+  phoneNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(LOCALE_REGEX, {
+    message: 'Invalid locale format',
+  })
+  locale?: string;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\entities\index.ts ==========
+export * from './user.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\entities\user.entity.ts ==========
+import { Entity, Column, Index } from 'typeorm';
+import { DateEntity } from '../../../common/base/base-date-entity.js';
+import { UserRole } from '../enums/user-role.js';
+import { UserStatus } from '../enums/user-status.js';
+
+@Entity('users')
+@Index('UQ_users_email', ['email'], { unique: true })
+@Index('UQ_users_phone_number', ['phoneNumber'], { unique: true })
+export class UserEntity extends DateEntity {
+  @Column({
+    name: 'phone_number',
+    type: 'varchar',
+    length: 20,
+    nullable: false,
+    unique: true,
+  })
+  phoneNumber: string;
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: false,
+  })
+  name: string;
+
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: false,
+  })
+  email: string;
+
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    select: false,
+    nullable: false,
+  })
+  passwordHash: string;
+
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    enumName: 'user_role_enum',
+    default: UserRole.USER,
+  })
+  role: UserRole;
+
+  @Column({
+    type: 'enum',
+    enum: UserStatus,
+    enumName: 'user_status_enum',
+    default: UserStatus.ACTIVE,
+  })
+  status: UserStatus;
+
+  @Column({
+    name: 'locale',
+    type: 'varchar',
+    length: 10,
+    default: 'en',
+  })
+  locale: string;
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\enums\user-role.ts ==========
+export enum UserRole {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\enums\user-status.ts ==========
+export enum UserStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\users\Repo\user.service.ts ==========
+import { Injectable } from '@nestjs/common';
+
+import { UserRepository } from './user.repository.js';
+
+@Injectable()
+export class UserService {
+  constructor(private readonly userrepositoy: UserRepository) {}
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\wallets\wallets.module.ts ==========
+import { Module } from '@nestjs/common';
+import { WalletEntity } from './entities/wallet.entity.js';
+import { WalletEntryEntity } from './entities/wallet-entry.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([WalletEntity, WalletEntryEntity])],
+})
+export class WalletsModule {}
+
+
+========== C:\Users\User\loobies-backend\src\modules\wallets\entities\index.ts ==========
+export * from './wallet.entity.js';
+export * from './wallet-entry.entity.js';
+
+
+========== C:\Users\User\loobies-backend\src\modules\wallets\entities\wallet-entry.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { WalletEntity } from './wallet.entity.js';
+import { PointTopupEntity } from '../../point-topups/entities/point-topup.entity.js';
+import { TradeInEntity } from '../../trade-ins/entities/trade-in.entity.js';
+import { OrderEntity } from '../../orders/entities/order.entity.js';
+import { SubscriptionCycleEntity } from '../../subscriptions/entities/subscription-cycle.entity.js';
+import { KeepPurchaseEntity } from '../../boxes/entities/keep-purchase.entity.js';
+import { RentalEntity } from '../../rentals/entities/rental.entity.js';
+import { WalletEntryKind } from '../enum/WalletEntryKind.enum.js';
+@Check(
+  'CHK_wallet_entries_kind_source',
+  `(
+    ("kind" = 'TOPUP' AND "point_topup_id" IS NOT NULL) OR
+    ("kind" = 'TRADE_IN' AND "trade_in_id" IS NOT NULL) OR
+    ("kind" = 'ORDER_PAYMENT' AND "order_id" IS NOT NULL) OR
+    ("kind" = 'SUBSCRIPTION' AND "subscription_cycle_id" IS NOT NULL) OR
+    ("kind" = 'KEEP_PURCHASE' AND "keep_purchase_id" IS NOT NULL) OR
+    ("kind" = 'RENTAL' AND "rental_id" IS NOT NULL)
+  )`,
+)
+@Check(
+  'CHK_wallet_entries_delta_points_sign',
+  `(
+    ("kind" IN ('TOPUP', 'TRADE_IN') AND "delta_points" > 0) OR
+    ("kind" IN (
+      'ORDER_PAYMENT',
+      'SUBSCRIPTION',
+      'KEEP_PURCHASE',
+      'RENTAL'
+    ) AND "delta_points" < 0)
+  )`,
+)
+@Check(
+  'CHK_wallet_entries_exactly_one_source',
+  'num_nonnulls("point_topup_id", "trade_in_id", "order_id", "subscription_cycle_id", "keep_purchase_id", "rental_id") = 1',
+)
+@Entity({ name: 'wallet_entries' })
+export class WalletEntryEntity extends IdEntity {
+  @Column({ type: 'enum', enum: WalletEntryKind, nullable: false })
+  kind!: WalletEntryKind;
+
+  @Column({ name: 'delta_points', type: 'bigint', nullable: false })
+  deltaPoints!: string;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @ManyToOne('WalletEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'wallet_id' })
+  wallet!: Relation<WalletEntity>;
+
+  @OneToOne('PointTopupEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'point_topup_id' })
+  pointTopup!: Relation<PointTopupEntity> | null;
+
+  @OneToOne('TradeInEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'trade_in_id' })
+  tradeIn!: Relation<TradeInEntity> | null;
+
+  @ManyToOne('OrderEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'order_id' })
+  order!: Relation<OrderEntity> | null;
+
+  @ManyToOne('SubscriptionCycleEntity', {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'subscription_cycle_id' })
+  subscriptionCycle!: Relation<SubscriptionCycleEntity> | null;
+
+  @ManyToOne('KeepPurchaseEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'keep_purchase_id' })
+  keepPurchase!: Relation<KeepPurchaseEntity> | null;
+
+  @ManyToOne('RentalEntity', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'rental_id' })
+  rental!: Relation<RentalEntity> | null;
+
+  // BIGINT stays string; exactly-one-source rule is enforced by PostgreSQL CHECK.
+}
+
+
+========== C:\Users\User\loobies-backend\src\modules\wallets\entities\wallet.entity.ts ==========
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  OneToOne,
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { IdEntity } from '../../../common/base/base-id-entity.js';
+import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import { UserEntity } from '../../users/entities/user.entity.js';
+@Check('CHK_wallets_balance_points_non_negative', '"balance_points" >= 0')
+@Entity({ name: 'wallets' })
+export class WalletEntity extends IdEntity {
+  @Column({
+    name: 'balance_points',
+    type: 'bigint',
+    default: '0',
+    nullable: false,
+  })
+  balancePoints!: string;
+
+  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  createdAt!: Date;
+
+  @OneToOne('UserEntity', { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: Relation<UserEntity>;
+
+  // PostgreSQL bigint is represented as string to avoid JS precision loss.
+}

@@ -13,6 +13,11 @@ import { IS_PUBLIC } from "./public.decorator.js";
 
 export interface AuthRequest extends Request {
   authSession: SessionEntity;
+
+  user: {
+    sub: string;
+    role: UserRole;
+  };
 }
 
 @Injectable()

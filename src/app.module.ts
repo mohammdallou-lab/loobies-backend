@@ -30,11 +30,10 @@ import { RequestIdMiddleware } from "./common/middleware/request-id.middleware.j
 import { RequestLoggerMiddleware } from "./common/middleware/request-logger.middleware.js";
 import { TimingInterceptor } from "./common/interceptors/TimingInterceptor.js";
 import { ContactUsModule } from "./modules/contact-us/contact-us.module.js";
-
 import { APP_GUARD } from "@nestjs/core";
 import { AuthGuard } from "./modules/auth/auth.guard.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
-
+import { SaleRequestsModule } from "./modules/sale-requests/sale-requests.module.js";
 @Module({
   imports: [
     DatabaseModule,
@@ -59,6 +58,7 @@ import { AuthModule } from "./modules/auth/auth.module.js";
     RentalsModule,
     AdminModule,
     ContactUsModule,
+    SaleRequestsModule,
   ],
   controllers: [AppController],
   providers: [
