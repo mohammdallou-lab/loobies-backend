@@ -24,7 +24,9 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "test:auth": "npm run build && node --test test/auth.integration.mjs"
+    "test:auth": "npm run build && node --test test/auth.integration.mjs",
+    "test:api": "npm run build && node --test test/api.integration.mjs",
+    "test:migrations": "npm run build && node test/check-migrations.mjs"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",

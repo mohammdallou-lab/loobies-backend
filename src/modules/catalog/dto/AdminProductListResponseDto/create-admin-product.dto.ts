@@ -1,5 +1,6 @@
 import {
   ArrayMinSize,
+  ArrayMaxSize,
   IsArray,
   IsEnum,
   IsNotEmpty,
@@ -7,7 +8,7 @@ import {
   IsString,
   ValidateNested,
 } from "class-validator";
-import { Type } from "class-transformer";
+import { Type, Transform, plainToInstance } from "class-transformer";
 
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
@@ -58,6 +59,17 @@ export class CreateAdminProductDto {
   })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @Transform(({ value }) => {
+    try {
+      const rows = typeof value === "string" ? JSON.parse(value) : value;
+      return Array.isArray(rows)
+        ? rows.map((row) => plainToInstance(CreateProductVariantDto, row))
+        : rows;
+    } catch {
+      return value;
+    }
+  })
   @ValidateNested({ each: true })
   @Type(() => CreateProductVariantDto)
   variants!: CreateProductVariantDto[];

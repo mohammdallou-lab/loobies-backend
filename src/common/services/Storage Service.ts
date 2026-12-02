@@ -1,7 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
-import { extname, join, resolve, sep } from "node:path";
+import { join, resolve, sep } from "node:path";
+import { imageExtension } from "../image-content.js";
 
 @Injectable()
 export class StorageService {
@@ -14,10 +15,12 @@ export class StorageService {
 
     await fs.mkdir(uploadDir, { recursive: true });
 
-    const extension = extname(file.originalname).toLowerCase();
-    const storageKey = `${randomUUID()}${extension}`;
+    const extension = imageExtension(file.buffer);
+    const storageKey = `${randomUUID()}.${extension}`;
 
-    await fs.writeFile(join(uploadDir, storageKey), file.buffer);
+    await fs.writeFile(join(uploadDir, storageKey), file.buffer, {
+      flag: "wx",
+    });
 
     return `${folder}/${storageKey}`;
   }
@@ -30,6 +33,16 @@ export class StorageService {
         throw error;
       }
     });
+  }
+
+  async read(storageKey: string) {
+    try {
+      return await fs.readFile(this.resolveStoragePath(storageKey));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT")
+        throw new NotFoundException("Image not found");
+      throw error;
+    }
   }
 
   private validateFolder(folder: string): void {

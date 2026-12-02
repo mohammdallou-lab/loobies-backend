@@ -12,7 +12,7 @@ import { BoxItemEntity } from './box-item.entity.js';
 
 @Entity({ name: 'keep_purchases' })
 export class KeepPurchaseEntity extends IdEntity {
-  @Column({ name: 'charged_points', type: 'bigint', nullable: false })
+  @Column({ name: 'charged_points', type: 'numeric', nullable: false })
   chargedPoints!: string;
 
   @CreateDateColumn({ name: 'created_at', type: TimesTamptz })

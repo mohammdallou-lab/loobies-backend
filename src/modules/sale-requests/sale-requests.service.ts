@@ -1,3 +1,5 @@
+import { UserService } from "../users/Repo/user.service.js";
+import { points, comparePoints } from "../../common/decimal.js";
 import {
   BadRequestException,
   ConflictException,
@@ -7,8 +9,7 @@ import {
 } from "@nestjs/common";
 
 import { DataSource, ILike } from "typeorm";
-import { UserEntity } from "../users/entities/user.entity.js";
-import { UserStatus } from "../users/enums/user-status.js";
+import type { UserEntity } from "../users/entities/user.entity.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { SaleRequestImageEntity } from "./entities/sale-request-image.entity.js";
 import { SaleRequestStatus } from "./enums/sale-request-status.enum.js";
@@ -16,8 +17,6 @@ import { SaleRequestCondition } from "./enums/sale-request-condition.enum.js";
 import { CreateSaleRequestDto } from "./dto/create-sale-request.dto.js";
 import { StorageService } from "../../common/services/Storage Service.js";
 import { AdminSaleRequestsQueryDto } from "./dto/admin-sale-requests-query.dto.js";
-import { WalletEntity } from "../wallets/entities/wallet.entity.js";
-import { WalletEntryEntity } from "../wallets/entities/wallet-entry.entity.js";
 import { UpdateAdminSaleRequestDto } from "./dto/update-admin-sale-request.dto.js";
 import {
   ALLOWED_IMAGE_TYPES,
@@ -27,15 +26,106 @@ import {
 import { ApproveSaleRequestDto } from "./dto/approve-sale-request.dto.js";
 import { RejectSaleRequestDto } from "./dto/reject-sale-request.dto.js";
 import { SubmitSaleDeliveryDto } from "./dto/submit-sale-delivery.dto.js";
+import { WalletsService } from "../wallets/wallets.service.js";
+import { CatalogStockService } from "../catalog/catalog-stock.service.js";
+import type { PublishSaleRequestDto } from "./dto/receive-sale-request.dto.js";
 
 @Injectable()
 export class SaleRequestsService {
   private readonly logger = new Logger(SaleRequestsService.name);
 
   constructor(
+    private readonly users: UserService,
+    private readonly wallets: WalletsService,
+    private readonly stock: CatalogStockService,
     private readonly dataSource: DataSource,
     private readonly storageService: StorageService,
   ) {}
+  async image(id: string, image: string, user: string, admin: boolean) {
+    const [row] = await this.dataSource.query(
+      `SELECT i.storage_key FROM sale_request_images i JOIN sale_requests s ON s.id=i.sale_request_id WHERE i.id=$1 AND s.id=$2 AND s."deletedAt" IS NULL AND ($3::boolean OR s.seller_id=$4)`,
+      [image, id, admin, user],
+    );
+    if (!row) throw new NotFoundException("Image not found");
+    return this.storageService.read(row.storage_key);
+  }
+
+  async receive(id: string, actor: string, finalPoints: string) {
+    const amount = points(finalPoints);
+    return this.dataSource.transaction(async (m) => {
+      const [sale] = await m.query(
+        `SELECT * FROM sale_requests WHERE id=$1 AND "deletedAt" IS NULL FOR UPDATE`,
+        [id],
+      );
+      if (!sale) throw new NotFoundException("Sale request not found");
+      if (sale.status === "RECEIVED" || sale.status === "PUBLISHED") {
+        if (comparePoints(sale.final_points, amount) !== 0)
+          throw new ConflictException("Reward has already been fixed");
+        return { id, status: sale.status, finalPoints: sale.final_points };
+      }
+      if (sale.status !== "AWAITING_RECEIPT")
+        throw new ConflictException(
+          "The owner must accept the estimate and hand over the item first",
+        );
+      if (
+        comparePoints(amount, sale.estimate_min_points) < 0 ||
+        comparePoints(amount, sale.estimate_max_points) > 0
+      )
+        throw new BadRequestException(
+          "Final reward must be inside the accepted estimate",
+        );
+      await m.query(
+        `UPDATE sale_requests SET status='RECEIVED',final_points=$2,received_at=now(),reviewed_by=$3,"updatedAt"=now() WHERE id=$1`,
+        [id, amount, actor],
+      );
+      await this.wallets.change(
+        m,
+        sale.seller_id,
+        "sale_request_id",
+        id,
+        amount,
+        true,
+      );
+      return { id, status: "RECEIVED", finalPoints: amount };
+    });
+  }
+  async publish(id: string, actor: string, d: PublishSaleRequestDto) {
+    const price = points(d.pricePoints);
+    return this.dataSource.transaction(async (m) => {
+      const [sale] = await m.query(
+        `SELECT * FROM sale_requests WHERE id=$1 AND "deletedAt" IS NULL FOR UPDATE`,
+        [id],
+      );
+      if (!sale) throw new NotFoundException("Sale request not found");
+      if (sale.status === "PUBLISHED") {
+        if (comparePoints(sale.price_points, price) !== 0)
+          throw new ConflictException(
+            "Item has already been published with another price",
+          );
+        return {
+          id,
+          productId: sale.published_product_id,
+          status: "PUBLISHED",
+        };
+      }
+      if (sale.status !== "RECEIVED")
+        throw new ConflictException(
+          "Receive and inspect the item before preparing it for publication",
+        );
+      const product = await this.stock.publishReceived(
+        m,
+        actor,
+        sale,
+        d.sizeId,
+        price,
+      );
+      await m.query(
+        `UPDATE sale_requests SET status='PUBLISHED',price_points=$2,published_product_id=$3,"updatedAt"=now() WHERE id=$1`,
+        [id, price, product],
+      );
+      return { id, productId: product, status: "PUBLISHED" };
+    });
+  }
 
   async create(
     sellerId: string,
@@ -217,25 +307,8 @@ export class SaleRequestsService {
   // --------------------------------------------------
 
   private async validateSeller(sellerId: string): Promise<void> {
-    const seller = await this.dataSource.getRepository(UserEntity).findOne({
-      where: {
-        id: sellerId,
-      },
-      select: {
-        id: true,
-        status: true,
-      },
-    });
-
-    if (!seller) {
-      throw new NotFoundException("Seller not found.");
-    }
-
-    if (seller.status !== UserStatus.ACTIVE) {
-      throw new BadRequestException(
-        "Inactive users cannot create sale requests.",
-      );
-    }
+    if (!(await this.users.active(this.dataSource.manager, sellerId)))
+      throw new NotFoundException("Active seller not found");
   }
 
   // --------------------------------------------------
@@ -264,66 +337,23 @@ export class SaleRequestsService {
   // ==================================================
 
   async getMySaleRequests(sellerId: string) {
-    const saleRequestRepository =
-      this.dataSource.getRepository(SaleRequestEntity);
-
-    const walletRepository = this.dataSource.getRepository(WalletEntity);
-
-    const walletEntryRepository =
-      this.dataSource.getRepository(WalletEntryEntity);
-
-    // 1. Fetch only sale requests belonging to this seller.
-    const requests = await saleRequestRepository.find({
-      where: {
-        seller: {
-          id: sellerId,
-        },
-      },
-      relations: {
-        images: true,
-      },
-      order: {
-        createdAt: "DESC",
-        images: {
-          sortOrder: "ASC",
-        },
-      },
+    const requests = await this.dataSource
+      .getRepository(SaleRequestEntity)
+      .find({
+        where: { seller: { id: sellerId } },
+        relations: { images: true },
+        order: { createdAt: "DESC", images: { sortOrder: "ASC" } },
+        take: 100,
+      });
+    const wallet = await this.wallets.balance(sellerId);
+    const history = await this.wallets.transactions(sellerId, {
+      page: 1,
+      size: 100,
     });
-
-    // 2. Find the authenticated user's wallet.
-    const wallet = await walletRepository.findOne({
-      where: {
-        user: {
-          id: sellerId,
-        },
-      },
-      select: {
-        id: true,
-        balancePoints: true,
-      },
-    });
-
-    // 3. Fetch wallet entries.
-    const transactions = wallet
-      ? await walletEntryRepository.find({
-          where: {
-            wallet: {
-              id: wallet.id,
-            },
-          },
-          order: {
-            createdAt: "DESC",
-          },
-        })
-      : [];
-
-    // 4. Preserve PostgreSQL BIGINT precision.
-    const balance = wallet?.balancePoints ?? "0";
-
     return {
       requests,
-      transactions,
-      balance,
+      transactions: history.rows,
+      balance: wallet.balancePoints,
     };
   }
 
@@ -432,7 +462,7 @@ export class SaleRequestsService {
           .createQueryBuilder("saleRequest")
           .leftJoinAndSelect("saleRequest.images", "image")
           .where("saleRequest.id = :id", { id })
-          .setLock("pessimistic_write")
+          .setLock("pessimistic_write", undefined, ['"saleRequest"'])
           .getOne();
 
         if (!saleRequest) {
@@ -512,7 +542,7 @@ export class SaleRequestsService {
         .createQueryBuilder("saleRequest")
         .leftJoinAndSelect("saleRequest.images", "image")
         .where("saleRequest.id = :id", { id })
-        .setLock("pessimistic_write")
+        .setLock("pessimistic_write", undefined, ['"saleRequest"'])
         .getOne();
 
       if (!saleRequest) {
@@ -573,13 +603,7 @@ export class SaleRequestsService {
     id: string,
     data: ApproveSaleRequestDto,
   ): Promise<SaleRequestEntity> {
-    if (
-      !Number.isSafeInteger(data.minPoints) ||
-      !Number.isSafeInteger(data.maxPoints) ||
-      data.minPoints <= 0 ||
-      data.maxPoints <= 0 ||
-      data.minPoints > data.maxPoints
-    ) {
+    if (comparePoints(points(data.minPoints), points(data.maxPoints)) > 0) {
       throw new BadRequestException("Invalid estimate range.");
     }
 
@@ -590,7 +614,7 @@ export class SaleRequestsService {
         .createQueryBuilder("saleRequest")
         .leftJoinAndSelect("saleRequest.images", "image")
         .where("saleRequest.id = :id", { id })
-        .setLock("pessimistic_write")
+        .setLock("pessimistic_write", undefined, ['"saleRequest"'])
         .getOne();
 
       if (!saleRequest) {
@@ -639,7 +663,7 @@ export class SaleRequestsService {
       const saleRequest = await repository
         .createQueryBuilder("saleRequest")
         .where("saleRequest.id = :id", { id })
-        .setLock("pessimistic_write")
+        .setLock("pessimistic_write", undefined, ['"saleRequest"'])
         .getOne();
 
       if (!saleRequest) {
@@ -676,8 +700,8 @@ export class SaleRequestsService {
       const saleRequest = await repository
         .createQueryBuilder("saleRequest")
         .where("saleRequest.id = :id", { id })
-        .andWhere("saleRequest.sellerId = :sellerId", { sellerId })
-        .setLock("pessimistic_write")
+        .andWhere("saleRequest.seller_id = :sellerId", { sellerId })
+        .setLock("pessimistic_write", undefined, ['"saleRequest"'])
         .getOne();
 
       if (!saleRequest) {

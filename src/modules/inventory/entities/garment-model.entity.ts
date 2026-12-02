@@ -10,7 +10,7 @@ export class GarmentModelEntity extends IdEntity {
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
-  @Column({ name: 'rental_price_points', type: 'bigint', nullable: true })
+  @Column({ name: 'rental_price_points', type: 'numeric', nullable: true })
   rentalPricePoints!: string | null;
 
   @Column({

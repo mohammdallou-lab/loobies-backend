@@ -10,7 +10,7 @@ export class ProductVariantResponseDto {
     example: 150,
     description: "Price in points",
   })
-  pricePoints!: number;
+  pricePoints!: string;
 
   @ApiProperty({
     example: 10,

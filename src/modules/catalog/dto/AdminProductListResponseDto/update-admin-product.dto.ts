@@ -1,3 +1,4 @@
+import { IsPoints } from "../../../../common/decimal.js";
 import { Transform, Type } from "class-transformer";
 import {
   ArrayMaxSize,
@@ -42,10 +43,8 @@ export class UpdateAdminProductDto {
   condition?: UpdateProductCondition;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  price?: number;
+  @IsPoints()
+  price?: string;
 
   @IsOptional()
   @Type(() => Number)

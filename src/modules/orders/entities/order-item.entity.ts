@@ -16,7 +16,7 @@ export class OrderItemEntity extends IdEntity {
   @Column({ type: 'integer', nullable: false })
   quantity!: number;
 
-  @Column({ name: 'unit_price_points', type: 'bigint', nullable: false })
+  @Column({ name: 'unit_price_points', type: 'numeric', nullable: false })
   unitPricePoints!: string;
 
   @ManyToOne('OrderEntity', { nullable: false, onDelete: 'RESTRICT' })

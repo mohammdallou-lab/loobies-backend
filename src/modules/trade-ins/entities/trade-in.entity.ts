@@ -32,7 +32,7 @@ export class TradeInEntity extends IdEntity {
   @Column({ name: 'received_at', type: TimesTamptz, nullable: true })
   receivedAt!: Date | null;
 
-  @Column({ name: 'awarded_points', type: 'bigint', nullable: true })
+  @Column({ name: 'awarded_points', type: 'numeric', nullable: true })
   awardedPoints!: string | null;
 
   @Column({ name: 'reviewed_at', type: TimesTamptz, nullable: true })

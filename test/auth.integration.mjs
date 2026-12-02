@@ -244,7 +244,11 @@ await test("password then channel-bound OTP, JWT rotation and independent device
     for (const product of fixtureProducts) {
       await db.query(
         "INSERT INTO product_images (storage_key,sort_order,product_id) VALUES ($1,1,$3),($2,0,$3)",
-        [`products/${product.id}-second.png`, `products/${product.id}-first.png`, product.id],
+        [
+          `products/${product.id}-second.png`,
+          `products/${product.id}-first.png`,
+          product.id,
+        ],
       );
     }
     const observedProductIds = new Set();
@@ -258,7 +262,7 @@ await test("password then channel-bound OTP, JWT rotation and independent device
       assert.equal(catalog.body.rows.length, 1);
       const product = catalog.body.rows[0];
       observedProductIds.add(product.id);
-      assert.deepEqual(product.images.map((image) => image.storageKey), [
+      assert.deepEqual(product.images, [
         `products/${product.id}-first.png`,
         `products/${product.id}-second.png`,
       ]);

@@ -1,12 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ProductStatsDto } from "../ProductStatsDto/product-stats.dto.js";
-import { ProductResponseDto } from "../responses/product-response.dto.js";
+import { ProductModelResponseDto } from "../responses/product-model-response.dto.js";
 
 export class AdminProductListResponseDto {
   @ApiProperty({
-    type: () => [ProductResponseDto],
+    type: () => [ProductModelResponseDto],
   })
-  rows!: ProductResponseDto[];
+  rows!: ProductModelResponseDto[];
 
   @ApiProperty({ example: 120 })
   total!: number;

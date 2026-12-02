@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Delete,
   ForbiddenException,
@@ -10,13 +9,11 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Query,
   Req,
   UnauthorizedException,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
-  ValidationPipe,
 } from "@nestjs/common";
 
 import {
@@ -44,10 +41,15 @@ import { ApproveSaleRequestDto } from "./dto/approve-sale-request.dto.js";
 import { RejectSaleRequestDto } from "./dto/reject-sale-request.dto.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { AdminAuthGuard } from "../auth/auth.guard.js";
+import type { AuthRequest } from "../auth/auth.guard.js";
+import {
+  ReceiveSaleRequestDto,
+  PublishSaleRequestDto,
+} from "./dto/receive-sale-request.dto.js";
 
 interface AuthenticatedRequest extends Request {
   user: {
-    sub: "f47d5d3f-a0e7-4085-b502-99990c4b3c71";
+    sub: string;
     role: UserRole;
   };
 }
@@ -56,6 +58,24 @@ interface AuthenticatedRequest extends Request {
 @Controller("admin/sale-requests")
 export class AdminSaleRequestsController {
   constructor(private readonly saleRequestsService: SaleRequestsService) {}
+  @Post(":id/confirm-receipt") receive(
+    @Param("id", ParseUUIDPipe) id: string,
+    @StrictBody() d: ReceiveSaleRequestDto,
+    @Req() r: AuthRequest,
+  ) {
+    return this.saleRequestsService.receive(
+      id,
+      r.authSession.user.id,
+      d.finalPoints,
+    );
+  }
+  @Post(":id/publish") publish(
+    @Param("id", ParseUUIDPipe) id: string,
+    @StrictBody() d: PublishSaleRequestDto,
+    @Req() r: AuthRequest,
+  ) {
+    return this.saleRequestsService.publish(id, r.authSession.user.id, d);
+  }
 
   // ===================================================
   // 1. List All Sale Requests

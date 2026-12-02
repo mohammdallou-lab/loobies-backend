@@ -15,7 +15,7 @@ import { UserEntity } from '../../users/entities/user.entity.js';
 export class WalletEntity extends IdEntity {
   @Column({
     name: 'balance_points',
-    type: 'bigint',
+    type: 'numeric',
     default: '0',
     nullable: false,
   })

@@ -24,7 +24,7 @@ export class OrderQuoteEntity extends IdEntity {
   })
   source!: OrderQuoteSource;
 
-  @Column({ name: "total_points", type: "bigint", nullable: false })
+  @Column({ name: "total_points", type: "numeric", nullable: false })
   totalPoints!: string;
 
   @Column({ name: "expires_at", type: TimesTamptz, nullable: false })

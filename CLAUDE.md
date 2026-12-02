@@ -39,7 +39,7 @@ The shared `AGENTS.md` lists known gaps involving the rental-to-child relation, 
 - Explain the conflict and the smallest safe options.
 - Ask for a business decision only when the missing decision blocks safe implementation. For work that can proceed independently, continue without blocking.
 
-The children-specific concept "الفكرة 5 — ما كبرت" is outside current Loobies scope. Do not implement child profiles, children subscriptions, clothing boxes, or size exchange as product requirements. Existing code in those areas must be preserved unless a separate, approved removal/migration task exists.
+The project owner's approved scope in SYSTEM-DESIGN.md includes child profiles for rental/subscription checkout, subscription cycles and exchanges, and a separate sale-bundle resource. Follow that current decision log. Pickup is at Loobies; order cancellation and a delivery-worker flow are outside the MVP. The implemented endpoint scope and remaining subscription REST work are recorded in docs/api-implementation-review-2026-12-02.md.
 
 ## Database safety
 
@@ -48,7 +48,7 @@ The children-specific concept "الفكرة 5 — ما كبرت" is outside curr
 - Inspect migration SQL and both directions before handing off.
 - Do not run migrations against production or shared remote databases.
 - Do not perform destructive SQL or data migrations without explicit approval and a recovery plan.
-- Preserve PostgreSQL `bigint` precision; normally represent it as a TypeScript string.
+- Money and points use exact PostgreSQL NUMERIC values and decimal strings, with SYP-to-points 1:1 and no rounding. Preserve historical BIGINT values when migrating; never coerce amounts to JavaScript Number.
 
 ## Testing and verification
 

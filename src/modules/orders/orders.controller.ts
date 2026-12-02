@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Controller,
-  Delete,
   Get,
   Headers as HeadersParam,
   HttpCode,
@@ -10,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Req,
   UseGuards,
 } from "@nestjs/common";
 
@@ -20,7 +20,6 @@ import {
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiHeader,
-  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -42,8 +41,9 @@ import { CreateAdminOrderDto } from "./dto/create/create-admin-order.dto.js";
 import { AdminOrderProductOptionResponseDto } from "./dto/create/admin-order-product-option-response.dto.js";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
 import { StrictQuery } from "../../common/decorators/strict-query.decorator.js";
-import { Admin } from "typeorm";
+
 import { AdminAuthGuard } from "../auth/auth.guard.js";
+import type { AuthRequest } from "../auth/auth.guard.js";
 
 @ApiTags("Admin Orders")
 @ApiBearerAuth()
@@ -54,8 +54,7 @@ import { AdminAuthGuard } from "../auth/auth.guard.js";
   description: "You do not have permission to access this resource.",
 })
 @Controller("admin/orders")
-// TODO: Apply the admin auth guard once it is available, e.g.:
-// @UseGuards(YourActualAdminAuthGuard)
+@UseGuards(AdminAuthGuard)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
@@ -76,7 +75,6 @@ export class OrdersController {
   @ApiBadRequestResponse({
     description: "Invalid query parameters.",
   })
-  @UseGuards(AdminAuthGuard)
   async getAdminOrders(
     @StrictQuery() params: AdminOrdersQueryDto,
   ): Promise<AdminOrdersResponseDto> {
@@ -131,7 +129,6 @@ export class OrdersController {
   @ApiNotFoundResponse({
     description: "Order not found.",
   })
-  @UseGuards(AdminAuthGuard)
   async getAdminOrderById(
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<AdminOrderDetailsResponseDto> {
@@ -168,10 +165,10 @@ export class OrdersController {
   @ApiConflictResponse({
     description: "Idempotency key conflicts with an existing request.",
   })
-  @UseGuards(AdminAuthGuard)
   async createAdminOrder(
     @HeadersParam("idempotency-key") idempotencyKey: string | undefined,
     @StrictBody() data: CreateAdminOrderDto,
+    @Req() request: AuthRequest,
   ): Promise<AdminOrderDetailsResponseDto> {
     if (!idempotencyKey || !isUUID(idempotencyKey.trim())) {
       throw new BadRequestException({
@@ -181,7 +178,11 @@ export class OrdersController {
       });
     }
 
-    return this.ordersService.createAdminOrder(data, idempotencyKey.trim());
+    return this.ordersService.createAdminOrder(
+      data,
+      idempotencyKey.trim(),
+      request.authSession.user.id,
+    );
   }
 
   // ===================================================
@@ -216,48 +217,15 @@ export class OrdersController {
     description:
       "Order cannot be updated because of a business rule or concurrent modification.",
   })
-  @UseGuards(AdminAuthGuard)
   async updateAdminOrder(
     @Param("id", ParseUUIDPipe) id: string,
     @StrictBody() data: UpdateAdminOrderStatusDto,
+    @Req() request: AuthRequest,
   ): Promise<AdminOrderDetailsResponseDto> {
-    return this.ordersService.updateAdminOrder(id, data);
-  }
-
-  // ===================================================
-  // 6. DELETE /admin/orders/:id
-  // ===================================================
-
-  @Delete(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: "Delete admin order",
-    description:
-      "Delete an order according to the order deletion business rules.",
-  })
-  @ApiParam({
-    name: "id",
-    description: "Order UUID.",
-    type: String,
-    format: "uuid",
-  })
-  @ApiNoContentResponse({
-    description: "Order deleted successfully.",
-  })
-  @ApiBadRequestResponse({
-    description: "Invalid order UUID.",
-  })
-  @ApiNotFoundResponse({
-    description: "Order not found.",
-  })
-  @ApiConflictResponse({
-    description:
-      "Order cannot be deleted because of its current state or related business constraints.",
-  })
-  @UseGuards(AdminAuthGuard)
-  async deleteAdminOrder(
-    @Param("id", ParseUUIDPipe) id: string,
-  ): Promise<void> {
-    return this.ordersService.deleteAdminOrder(id);
+    return this.ordersService.updateAdminOrder(
+      id,
+      data,
+      request.authSession.user.id,
+    );
   }
 }

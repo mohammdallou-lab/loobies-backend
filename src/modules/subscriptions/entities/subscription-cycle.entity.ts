@@ -22,7 +22,7 @@ export class SubscriptionCycleEntity extends IdEntity {
   @Column({ name: 'period_end', type: 'date', nullable: false })
   periodEnd!: string;
 
-  @Column({ name: 'charged_points', type: 'bigint', nullable: false })
+  @Column({ name: 'charged_points', type: 'numeric', nullable: false })
   chargedPoints!: string;
 
   @Column({ type: 'enum', enum: SubscriptionCycleStatus, nullable: false })

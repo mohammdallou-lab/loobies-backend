@@ -5,6 +5,6 @@ export const strictValidationPipe = new ValidationPipe({
   whitelist: true,
   forbidNonWhitelisted: true,
   transformOptions: {
-    enableImplicitConversion: true,
+    enableImplicitConversion: false,
   },
 });

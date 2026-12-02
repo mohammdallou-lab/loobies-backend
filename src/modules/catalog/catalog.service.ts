@@ -1,3 +1,4 @@
+import { minPoints, points } from "../../common/decimal.js";
 import {
   BadRequestException,
   ConflictException,
@@ -27,7 +28,7 @@ import { StorageService } from "../../common/services/Storage Service.js";
 const LOW_STOCK_THRESHOLD = 5;
 
 export interface AdminProductsResult {
-  rows: ProductEntity[];
+  rows: ProductModelResponseDto[];
   total: number;
   page: number;
   pages: number;
@@ -62,49 +63,49 @@ export class CatalogAdminService {
     params: GetAdminProductsQueryDto = {},
     options: { includeStats?: boolean } = {},
   ): Promise<AdminProductsResult> {
-    const page = params.page ?? 1;
-    const size = params.size ?? 10;
-    const skip = (page - 1) * size;
-
+    const page = params.page ?? 1,
+      size = params.size ?? 10;
     const query = this.productRepository.createQueryBuilder("product");
-
     this.applyFilters(query, params);
-
-    // Count products after filtering, before pagination.
     const total = await query.getCount();
-
-    // Load relations needed by the response.
-    const rowsQuery = query
-      .clone()
-      .leftJoinAndSelect("product.images", "image")
-      .leftJoinAndSelect("product.variants", "variant");
-
-    this.applySorting(rowsQuery, params.sort);
-
-    const [rows] = await rowsQuery.skip(skip).take(size).getManyAndCount();
-
-    const result: AdminProductsResult = {
+    const pageQuery = query.clone();
+    this.applySorting(pageQuery, params.sort);
+    const pageRows = await pageQuery
+      .skip((page - 1) * size)
+      .take(size)
+      .getMany();
+    let rows: ProductModelResponseDto[] = [];
+    if (pageRows.length) {
+      const loaded = await this.productRepository
+        .createQueryBuilder("product")
+        .leftJoinAndSelect("product.seller", "seller")
+        .leftJoinAndSelect("product.images", "image")
+        .leftJoinAndSelect("product.variants", "variant")
+        .leftJoinAndSelect("variant.size", "size")
+        .where("product.id IN (:...ids)", { ids: pageRows.map((p) => p.id) })
+        .getMany();
+      const byId = new Map(loaded.map((p) => [p.id, p]));
+      rows = pageRows.map((p) => this.toModel(byId.get(p.id)!));
+    }
+    return {
       rows,
       total,
       page,
       pages: Math.ceil(total / size),
       size,
+      ...(options.includeStats
+        ? { stats: await this.getProductStats(query) }
+        : {}),
     };
-
-    if (options.includeStats) {
-      result.stats = await this.getProductStats(query);
-    }
-
-    return result;
   }
 
   async getAdminProductById(id: string): Promise<ProductModelResponseDto> {
     const product = await this.productRepository
       .createQueryBuilder("product")
-      .withDeleted()
       .leftJoinAndSelect("product.seller", "seller")
       .leftJoinAndSelect("product.images", "image")
       .leftJoinAndSelect("product.variants", "variant")
+      .leftJoinAndSelect("variant.size", "size")
       .where("product.id = :id", { id })
       .orderBy("image.sortOrder", "ASC")
       .getOne();
@@ -117,6 +118,9 @@ export class CatalogAdminService {
       throw new NotFoundException("Product not found.");
     }
 
+    return this.toModel(product);
+  }
+  private toModel(product: ProductEntity): ProductModelResponseDto {
     const variants = product.variants ?? [];
 
     const totalStock = variants.reduce(
@@ -149,7 +153,7 @@ export class CatalogAdminService {
 
       condition: product.condition === ProductCondition.NEW ? "new" : "used",
 
-      price: prices.length > 0 ? Math.min(...prices) : null,
+      price: minPoints(prices),
 
       stock: totalStock,
       availableStock: totalStock,
@@ -164,6 +168,17 @@ export class CatalogAdminService {
 
       status: product.status,
 
+      variants: (product.variants ?? []).map((v) => ({
+        id: v.id,
+        sizeId: v.size?.id,
+        pricePoints: v.pricePoints,
+        availableQty: v.availableQty,
+      })),
+      imageDetails: (product.images ?? []).map((image) => ({
+        id: image.id,
+        storageKey: image.storageKey,
+        sortOrder: image.sortOrder,
+      })),
       images: [...(product.images ?? [])]
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map((image) => image.storageKey),
@@ -175,18 +190,28 @@ export class CatalogAdminService {
   async exportAdminProducts(
     params: GetAdminProductsQueryDto = {},
   ): Promise<string> {
-    const query = this.productRepository
-      .createQueryBuilder("product")
-      .leftJoinAndSelect("product.seller", "seller")
-      .leftJoinAndSelect("product.images", "image")
-      .leftJoinAndSelect("product.variants", "variant")
-      .leftJoinAndSelect("variant.size", "size");
-
-    this.applyFilters(query, params);
-    this.applySorting(query, params.sort);
-
-    // Export all matching products without pagination.
-    const products = await query.getMany();
+    const page = this.productRepository.createQueryBuilder("product");
+    this.applyFilters(page, params);
+    this.applySorting(page, params.sort);
+    const selected = await page.take(501).getMany();
+    if (selected.length > 500)
+      throw new BadRequestException(
+        "Narrow the export filters to at most 500 products",
+      );
+    const loaded = selected.length
+      ? await this.productRepository
+          .createQueryBuilder("product")
+          .leftJoinAndSelect("product.seller", "seller")
+          .leftJoinAndSelect("product.images", "image")
+          .leftJoinAndSelect("product.variants", "variant")
+          .leftJoinAndSelect("variant.size", "size")
+          .where("product.id IN (:...ids)", {
+            ids: selected.map((product) => product.id),
+          })
+          .getMany()
+      : [];
+    const byId = new Map(loaded.map((product) => [product.id, product]));
+    const products = selected.map((product) => byId.get(product.id)!);
 
     const headers = [
       "id",
@@ -243,7 +268,16 @@ export class CatalogAdminService {
   }
 
   private escapeCsvCell(value: unknown): string {
-    let text = value == null ? "" : String(value);
+    let text = "";
+    if (typeof value === "string") text = value;
+    else if (
+      typeof value === "number" ||
+      typeof value === "boolean" ||
+      typeof value === "bigint"
+    )
+      text = value.toString();
+    else if (value != null)
+      throw new BadRequestException("CSV cells must contain scalar values");
 
     // Prevent CSV formula injection for user-controlled text.
     if (typeof value === "string" && /^[\t\r\n ]*[=+\-@]/.test(text)) {
@@ -355,7 +389,7 @@ export class CatalogAdminService {
 
     if (hasVariantFilters) {
       const conditions: string[] = [];
-      const parameters: Record<string, number> = {};
+      const parameters: Record<string, number | string> = {};
 
       if (params.ageFrom !== undefined) {
         conditions.push(
@@ -570,7 +604,7 @@ export class CatalogAdminService {
     dto: CreateAdminProductDto,
     files: Express.Multer.File[],
     sellerId: string,
-  ): Promise<ProductEntity> {
+  ): Promise<ProductModelResponseDto> {
     // 1. Validate images
     if (!files || files.length < 1 || files.length > 5) {
       throw new BadRequestException(
@@ -582,6 +616,16 @@ export class CatalogAdminService {
     if (!dto.variants || dto.variants.length < 1) {
       throw new BadRequestException("Product must have at least one variant.");
     }
+
+    const sizeIds = [...new Set(dto.variants.map((variant) => variant.sizeId))];
+    const sizes = await this.dataSource.query(
+      `SELECT id FROM sizes WHERE id=ANY($1::uuid[]) AND is_active`,
+      [sizeIds],
+    );
+    if (sizes.length !== sizeIds.length)
+      throw new BadRequestException("Choose existing active sizes");
+    if (!dto.name.trim() || !dto.description.trim())
+      throw new BadRequestException("Name and description cannot be blank");
 
     for (const variant of dto.variants) {
       if (variant.minAgeMonths > variant.maxAgeMonths) {
@@ -602,12 +646,12 @@ export class CatalogAdminService {
         : ProductStatus.DRAFT;
 
     // 4. Upload images first (outside the DB transaction)
-    let uploadedKeys: string[] = [];
+    const uploadedKeys: string[] = [];
+    let committed = false;
 
     try {
-      uploadedKeys = await Promise.all(
-        files.map((file) => this.storageService.upload(file, "products")),
-      );
+      for (const file of files)
+        uploadedKeys.push(await this.storageService.upload(file, "products"));
 
       // 5. Persist everything in one transaction
       const productId = await this.dataSource.transaction(async (manager) => {
@@ -630,7 +674,7 @@ export class CatalogAdminService {
         const variants = dto.variants.map((variant) =>
           variantRepository.create({
             sku: this.generateSku(),
-            pricePoints: variant.pricePoints,
+            pricePoints: points(variant.pricePoints),
             availableQty: variant.availableQty,
             minAgeMonths: variant.minAgeMonths,
             maxAgeMonths: variant.maxAgeMonths,
@@ -657,6 +701,7 @@ export class CatalogAdminService {
         return savedProduct.id;
       });
 
+      committed = true;
       // 6. Return product with its relations
       const createdProduct = await this.dataSource
         .getRepository(ProductEntity)
@@ -675,12 +720,13 @@ export class CatalogAdminService {
         throw new NotFoundException("Created product not found.");
       }
 
-      return createdProduct;
+      return this.toModel(createdProduct);
     } catch (error) {
       // Clean up uploaded files if anything failed after upload
-      await Promise.all(
-        uploadedKeys.map((key) => this.storageService.delete(key)),
-      );
+      if (!committed)
+        await Promise.allSettled(
+          uploadedKeys.map((key) => this.storageService.delete(key)),
+        );
       throw error;
     }
   }
@@ -693,171 +739,128 @@ export class CatalogAdminService {
     id: string,
     dto: UpdateAdminProductDto,
     newFiles: Express.Multer.File[] = [],
-  ): Promise<ProductEntity> {
-    // 1. Load the product with its images and variants
-    const product = await this.dataSource.getRepository(ProductEntity).findOne({
-      where: { id },
-      relations: { images: true, variants: true },
-    });
-
-    if (!product) {
-      throw new NotFoundException("Product not found.");
-    }
-
-    // 2. Resolve retained and removed images
-    // إذا لم يُرسل retainedImages نحتفظ بكل الصور الحالية
-    const existingImages = product.images ?? [];
-    const retainedIds =
-      dto.retainedImages ?? existingImages.map((img) => img.id);
-
-    const existingById = new Map(existingImages.map((img) => [img.id, img]));
-    const unknownIds = retainedIds.filter((imgId) => !existingById.has(imgId));
-
-    if (unknownIds.length > 0) {
-      throw new BadRequestException(
-        "retainedImages contains ids that do not belong to this product.",
-      );
-    }
-
-    const retainedImages = retainedIds.map((imgId) => existingById.get(imgId)!);
-    const retainedSet = new Set(retainedIds);
-    const removedImages = existingImages.filter(
-      (img) => !retainedSet.has(img.id),
-    );
-
-    // 3. Validate total image count after update (1 to 5)
-    const totalImages = retainedImages.length + newFiles.length;
-    if (totalImages < 1 || totalImages > 5) {
-      throw new BadRequestException(
-        "Product must have between 1 and 5 images after update.",
-      );
-    }
-
-    // 4. Validate ranges using the incoming values
-    if (
-      dto.minAge !== undefined &&
-      dto.maxAge !== undefined &&
-      dto.minAge > dto.maxAge
-    ) {
-      throw new BadRequestException("minAge cannot exceed maxAge.");
-    }
-
-    if (
-      dto.minHeight !== undefined &&
-      dto.maxHeight !== undefined &&
-      dto.minHeight > dto.maxHeight
-    ) {
-      throw new BadRequestException("minHeight cannot exceed maxHeight.");
-    }
-
-    // 5. Upload new images, then persist changes in one transaction
-    const uploadedKeys: string[] = [];
-
+  ): Promise<ProductModelResponseDto> {
+    const uploadedKeys: string[] = [],
+      removedKeys: string[] = [];
     try {
-      for (const file of newFiles) {
+      for (const file of newFiles)
         uploadedKeys.push(await this.storageService.upload(file, "products"));
-      }
-
       await this.dataSource.transaction(async (manager) => {
-        const productRepository = manager.getRepository(ProductEntity);
-        const variantRepository = manager.getRepository(ProductVariantEntity);
-        const imageRepository = manager.getRepository(ProductImageEntity);
-
-        // Product fields (seller is never changed from the body)
-        const productUpdate: Partial<ProductEntity> = {};
-
-        if (dto.name !== undefined) productUpdate.name = dto.name;
-        if (dto.description !== undefined)
-          productUpdate.description = dto.description;
-        if (dto.condition !== undefined) {
-          productUpdate.condition =
-            dto.condition.toUpperCase() as ProductEntity["condition"];
+        const products = manager.getRepository(ProductEntity),
+          images = manager.getRepository(ProductImageEntity),
+          variants = manager.getRepository(ProductVariantEntity);
+        const product = await products.findOne({
+          where: { id },
+          lock: { mode: "pessimistic_write" },
+        });
+        if (!product) throw new NotFoundException("Product not found");
+        const existingImages = await images.find({
+          where: { product: { id } },
+          order: { sortOrder: "ASC", id: "ASC" },
+        });
+        const existingVariants = await variants.find({
+          where: { product: { id } },
+        });
+        const retainedIds =
+          dto.retainedImages ?? existingImages.map((image) => image.id);
+        if (new Set(retainedIds).size !== retainedIds.length)
+          throw new BadRequestException("Duplicate retained image");
+        const byId = new Map(existingImages.map((image) => [image.id, image]));
+        if (retainedIds.some((image) => !byId.has(image)))
+          throw new BadRequestException(
+            "Image does not belong to this product",
+          );
+        if (
+          retainedIds.length + uploadedKeys.length < 1 ||
+          retainedIds.length + uploadedKeys.length > 5
+        )
+          throw new BadRequestException("Keep between one and five images");
+        if (dto.name !== undefined && !dto.name.trim())
+          throw new BadRequestException("Name cannot be empty");
+        for (const v of existingVariants) {
+          const minAge = dto.minAge ?? v.minAgeMonths,
+            maxAge = dto.maxAge ?? v.maxAgeMonths,
+            minHeight = dto.minHeight ?? v.minHeightCm,
+            maxHeight = dto.maxHeight ?? v.maxHeightCm;
+          if (
+            (minAge !== null && maxAge !== null && minAge > maxAge) ||
+            (minHeight !== null && maxHeight !== null && minHeight > maxHeight)
+          )
+            throw new BadRequestException("Invalid merged variant range");
         }
-        if (dto.publicationStatus !== undefined) {
-          productUpdate.status =
+        if (dto.stock !== undefined) {
+          const [tracked] = await manager.query(
+            `SELECT 1 FROM garment_units WHERE product_variant_id=ANY($1::uuid[]) LIMIT 1`,
+            [existingVariants.map((v) => v.id)],
+          );
+          if (tracked)
+            throw new ConflictException(
+              "Manage tracked stock through physical units and care, rather than overriding its quantity",
+            );
+        }
+        const changes: Partial<ProductEntity> = {};
+        if (dto.name !== undefined) changes.name = dto.name.trim();
+        if (dto.description !== undefined)
+          changes.description = dto.description;
+        if (dto.condition !== undefined)
+          changes.condition =
+            dto.condition.toUpperCase() as ProductEntity["condition"];
+        if (dto.publicationStatus !== undefined)
+          changes.status =
             dto.publicationStatus === "published"
               ? ProductStatus.ACTIVE
               : ProductStatus.DRAFT;
-        }
-
-        if (Object.keys(productUpdate).length > 0) {
-          await productRepository.update(id, productUpdate);
-        }
-
-        // Variant fields (applied to every variant of this product)
-        const variantUpdate: Partial<ProductVariantEntity> = {};
-
-        if (dto.price !== undefined) variantUpdate.pricePoints = dto.price;
-        if (dto.stock !== undefined) variantUpdate.availableQty = dto.stock;
-        if (dto.minAge !== undefined) variantUpdate.minAgeMonths = dto.minAge;
-        if (dto.maxAge !== undefined) variantUpdate.maxAgeMonths = dto.maxAge;
+        if (Object.keys(changes).length) await products.update(id, changes);
+        const variantChanges: Partial<ProductVariantEntity> = {};
+        if (dto.price !== undefined)
+          variantChanges.pricePoints = points(dto.price);
+        if (dto.stock !== undefined) variantChanges.availableQty = dto.stock;
+        if (dto.minAge !== undefined) variantChanges.minAgeMonths = dto.minAge;
+        if (dto.maxAge !== undefined) variantChanges.maxAgeMonths = dto.maxAge;
         if (dto.minHeight !== undefined)
-          variantUpdate.minHeightCm = dto.minHeight;
+          variantChanges.minHeightCm = dto.minHeight;
         if (dto.maxHeight !== undefined)
-          variantUpdate.maxHeightCm = dto.maxHeight;
-
-        if (Object.keys(variantUpdate).length > 0) {
-          for (const variant of product.variants ?? []) {
-            await variantRepository.update(variant.id, variantUpdate);
-          }
-        }
-
-        // Remove images that were not retained
-        if (removedImages.length > 0) {
-          await imageRepository.delete(removedImages.map((img) => img.id));
-        }
-
-        // Keep retained images in their new order
-        for (let index = 0; index < retainedImages.length; index++) {
-          if (retainedImages[index].sortOrder !== index) {
-            await imageRepository.update(retainedImages[index].id, {
-              sortOrder: index,
-            });
-          }
-        }
-
-        // Insert new images after the retained ones
-        const newImageRows = uploadedKeys.map((storageKey, index) =>
-          imageRepository.create({
-            storageKey,
-            sortOrder: retainedImages.length + index,
-            product: { id },
-          }),
+          variantChanges.maxHeightCm = dto.maxHeight;
+        if (Object.keys(variantChanges).length)
+          for (const variant of existingVariants)
+            await variants.update(variant.id, variantChanges);
+        const removed = existingImages.filter(
+          (image) => !retainedIds.includes(image.id),
         );
-
-        if (newImageRows.length > 0) {
-          await imageRepository.save(newImageRows);
-        }
+        removedKeys.push(...removed.map((image) => image.storageKey));
+        if (removed.length)
+          await images.delete(removed.map((image) => image.id));
+        // Move retained sort positions out of the target range before reordering.
+        for (let i = 0; i < retainedIds.length; i++)
+          await images.update(retainedIds[i], { sortOrder: 1000 + i });
+        for (let i = 0; i < retainedIds.length; i++)
+          await images.update(retainedIds[i], { sortOrder: i });
+        if (uploadedKeys.length)
+          await images.save(
+            uploadedKeys.map((storageKey, index) =>
+              images.create({
+                storageKey,
+                sortOrder: retainedIds.length + index,
+                product: { id },
+              }),
+            ),
+          );
       });
     } catch (error) {
-      // Transaction or upload failed: remove the files uploaded in this request
-      await Promise.all(
+      await Promise.allSettled(
         uploadedKeys.map((key) => this.storageService.delete(key)),
       );
       throw error;
     }
-
-    // 6. Only after a successful commit, delete the removed images from storage
-    await Promise.all(
-      removedImages.map((img) => this.storageService.delete(img.storageKey)),
+    const cleanup = await Promise.allSettled(
+      removedKeys
+        .filter((key) => key.startsWith("products/"))
+        .map((key) => this.storageService.delete(key)),
     );
-
-    // 7. Return the updated product with its relations
-    const updatedProduct = await this.dataSource
-      .getRepository(ProductEntity)
-      .findOne({
-        where: { id },
-        relations: {
-          seller: true,
-          images: true,
-          variants: { size: true },
-        },
-      });
-
-    if (!updatedProduct) {
-      throw new NotFoundException("Updated product not found.");
-    }
-
-    return updatedProduct;
+    if (cleanup.some((result) => result.status === "rejected"))
+      new Logger(CatalogAdminService.name).warn(
+        "Obsolete image cleanup needs a retry",
+      );
+    return this.getAdminProductById(id);
   }
 }

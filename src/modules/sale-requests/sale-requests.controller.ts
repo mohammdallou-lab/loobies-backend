@@ -1,7 +1,8 @@
 import {
   BadRequestException,
-  Body,
   Controller,
+  Get,
+  Header,
   ForbiddenException,
   Param,
   ParseUUIDPipe,
@@ -10,7 +11,6 @@ import {
   Req,
   UploadedFiles,
   UseInterceptors,
-  ValidationPipe,
 } from "@nestjs/common";
 
 import {
@@ -26,10 +26,6 @@ import {
 
 import { FilesInterceptor } from "@nestjs/platform-express";
 
-import { memoryStorage } from "multer";
-
-import type { Request } from "express";
-
 import { SaleRequestsService } from "./sale-requests.service.js";
 
 import { CreateSaleRequestDto } from "./dto/create-sale-request.dto.js";
@@ -43,11 +39,34 @@ import { SubmitSaleDeliveryDto } from "./dto/submit-sale-delivery.dto.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
 import type { AuthRequest } from "../auth/auth.guard.js";
+import { imageResponse } from "../../common/image-response.js";
 
 @ApiTags("Sale Requests")
 @Controller("me/sale-requests")
 export class SaleRequestsController {
   constructor(private readonly saleRequestsService: SaleRequestsService) {}
+  @Get() mine(@Req() request: AuthRequest) {
+    return this.saleRequestsService.getMySaleRequests(
+      request.authSession.user.id,
+    );
+  }
+  @Get(":id/images/:image")
+  @Header("Cache-Control", "no-store")
+  @Header("X-Content-Type-Options", "nosniff")
+  async image(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("image", ParseUUIDPipe) image: string,
+    @Req() r: AuthRequest,
+  ) {
+    return imageResponse(
+      await this.saleRequestsService.image(
+        id,
+        image,
+        r.authSession.user.id,
+        r.authSession.user.role === "ADMIN",
+      ),
+    );
+  }
 
   // ===================================================
   // 1. Create Sale Request
@@ -194,7 +213,7 @@ by the administrative workflow.
     }
 
     return this.saleRequestsService.create(
-      "f47d5d3f-a0e7-4085-b502-99990c4b3c71",
+      request.authSession.user.id,
       dto,
       files,
     );

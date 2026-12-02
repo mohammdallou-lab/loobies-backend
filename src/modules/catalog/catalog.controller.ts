@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Res,
+  Req,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
@@ -44,8 +45,8 @@ import {
   MAX_IMAGES,
 } from "../../common/Const/PRODUCT_LOW_STOCK_THRESHOLD.js";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
-import { CurrentUser } from "@nestjs/authentication";
 import { AdminAuthGuard } from "../auth/auth.guard.js";
+import type { AuthRequest } from "../auth/auth.guard.js";
 
 interface ProductUploadedFiles {
   images?: Express.Multer.File[];
@@ -58,6 +59,7 @@ interface ProductUploadedFiles {
 
 @ApiTags("Admin Products")
 @Controller("admin/products")
+@UseGuards(AdminAuthGuard)
 export class CatalogController {
   constructor(private readonly productsAdminService: CatalogAdminService) {}
 
@@ -73,7 +75,6 @@ export class CatalogController {
   })
   @ApiOkResponse({ type: AdminProductListResponseDto })
   @ApiBadRequestResponse({ description: "Invalid query parameters." })
-  @UseGuards(AdminAuthGuard)
   getAdminProducts(@StrictQuery() params: GetAdminProductsQueryDto) {
     return this.productsAdminService.getAdminProducts(params, {
       includeStats: true,
@@ -95,7 +96,6 @@ export class CatalogController {
     description: "CSV file containing matching products.",
     schema: { type: "string", format: "binary" },
   })
-  @UseGuards(AdminAuthGuard)
   async exportAdminProducts(
     @StrictQuery() params: GetAdminProductsQueryDto,
     @Res({ passthrough: true }) response: Response,
@@ -123,7 +123,6 @@ export class CatalogController {
   @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiOkResponse({ type: ProductModelResponseDto })
   @ApiBadRequestResponse({ description: "Invalid product UUID." })
-  @UseGuards(AdminAuthGuard)
   async getAdminProductById(
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<ProductModelResponseDto> {
@@ -157,7 +156,7 @@ export class CatalogController {
           example: JSON.stringify([
             {
               sizeId: "550e8400-e29b-41d4-a716-446655440000",
-              pricePoints: 100,
+              pricePoints: "100.75",
               availableQty: 5,
               minAgeMonths: 12,
               maxAgeMonths: 24,
@@ -179,26 +178,28 @@ export class CatalogController {
     type: ProductModelResponseDto,
   })
   @ApiBadRequestResponse({ description: "Invalid product data or images." })
-  @UseGuards(AdminAuthGuard)
   @UseInterceptors(
     FileFieldsInterceptor(
       [{ name: "images", maxCount: MAX_IMAGES }],
       imageUploadOptions,
     ),
   )
-  @UseGuards(AdminAuthGuard)
   async createAdminProduct(
     @StrictBody() dto: CreateAdminProductDto,
     @UploadedFiles() files: ProductUploadedFiles,
-    @CurrentUser() user: { id: string },
+    @Req() request: AuthRequest,
   ) {
-    const images = files.images ?? [];
+    const images = files?.images ?? [];
 
     if (images.length === 0) {
       throw new BadRequestException("At least one product image is required.");
     }
 
-    return this.productsAdminService.createAdminProduct(dto, images, user.id);
+    return this.productsAdminService.createAdminProduct(
+      dto,
+      images,
+      request.authSession.user.id,
+    );
   }
 
   // ===================================================
@@ -211,7 +212,7 @@ export class CatalogController {
     description:
       "Update product information, retain or remove existing images, and upload new images.",
   })
-  @ApiConsumes("multipart/form-data")
+  @ApiConsumes("application/json", "multipart/form-data")
   @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiBody({
     schema: {
@@ -220,7 +221,7 @@ export class CatalogController {
         name: { type: "string" },
         description: { type: "string" },
         condition: { type: "string", enum: ["new", "used"] },
-        price: { type: "integer" },
+        price: { type: "string", example: "100.75" },
         stock: { type: "integer" },
         minAge: { type: "integer" },
         maxAge: { type: "integer" },
@@ -253,7 +254,6 @@ export class CatalogController {
       imageUploadOptions,
     ),
   )
-  @UseGuards(AdminAuthGuard)
   async updateAdminProduct(
     @Param("id", ParseUUIDPipe) id: string,
     @StrictBody() dto: UpdateAdminProductDto,
@@ -262,7 +262,7 @@ export class CatalogController {
     return this.productsAdminService.updateAdminProduct(
       id,
       dto,
-      files.newImages ?? [],
+      files?.newImages ?? [],
     );
   }
 
@@ -285,7 +285,6 @@ export class CatalogController {
   @ApiBadRequestResponse({
     description: "Invalid action or unsupported product status transition.",
   })
-  @UseGuards(AdminAuthGuard)
   async performProductAction(
     @Param("id", ParseUUIDPipe) id: string,
     @StrictBody() dto: ProductActionDto,

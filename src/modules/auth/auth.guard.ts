@@ -39,6 +39,10 @@ export class AuthGuard implements CanActivate {
     request.authSession = await this.auth.authenticate(
       request.headers.authorization,
     );
+    request.user = {
+      sub: request.authSession.user.id,
+      role: request.authSession.user.role,
+    };
     return true;
   }
 }

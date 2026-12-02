@@ -1,13 +1,13 @@
+import { IsPoints } from "../../../../common/decimal.js";
 import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsString, Min } from "class-validator";
+import { IsInt, Min, IsUUID, Max } from "class-validator";
 
 export class CreateProductVariantDto {
   @ApiProperty({
     example: "550e8400-e29b-41d4-a716-446655440000",
     description: "Size ID",
   })
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   sizeId!: string;
 
   @ApiProperty({
@@ -15,9 +15,8 @@ export class CreateProductVariantDto {
     description: "Variant price in points",
     minimum: 1,
   })
-  @IsInt()
-  @Min(1)
-  pricePoints!: number;
+  @IsPoints()
+  pricePoints!: string;
 
   @ApiProperty({
     example: 5,
@@ -26,6 +25,7 @@ export class CreateProductVariantDto {
   })
   @IsInt()
   @Min(0)
+  @Max(2147483647)
   availableQty!: number;
 
   @ApiProperty({

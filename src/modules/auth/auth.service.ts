@@ -1,7 +1,10 @@
+import { UserService } from "../users/Repo/user.service.js";
+import { WalletsService } from "../wallets/wallets.service.js";
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
+  BadRequestException,
 } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import type { EntityManager } from "typeorm";
@@ -10,11 +13,9 @@ import { JwtService } from "@nestjs/jwt";
 import type { ConfigType } from "@nestjs/config";
 import { authConfig } from "./auth.config.js";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { UserEntity } from "../users/entities/user.entity.js";
+import type { UserEntity } from "../users/entities/user.entity.js";
 import { UserStatus } from "../users/enums/user-status.js";
-import { UserRole } from "../users/enums/user-role.js";
 import type { RegisterUserDto } from "../users/dto/registeruser.dto.js";
-import { WalletEntity } from "../wallets/entities/wallet.entity.js";
 import { SessionEntity } from "./entities/session.entity.js";
 
 function derive(password: string, salt: string, length: number) {
@@ -37,6 +38,8 @@ function phoneKey(phone: string) {
 @Injectable()
 export class AuthService {
   constructor(
+    private readonly users: UserService,
+    private readonly wallets: WalletsService,
     private readonly db: DataSource,
     private readonly jwt: JwtService,
     @Inject(authConfig.KEY)
@@ -51,27 +54,20 @@ export class AuthService {
   async register(dto: RegisterUserDto) {
     const salt = randomBytes(16).toString("hex");
     const hash = (await derive(dto.password, salt, 64)).toString("hex");
-    const phoneNumber = phoneKey(dto.phoneNumber);
-    const email = dto.email.trim().toLowerCase();
+    const phoneNumber = dto.phoneNumber ? phoneKey(dto.phoneNumber) : null;
+    const email = dto.email?.trim().toLowerCase() ?? null;
+    if (!phoneNumber && !email)
+      throw new BadRequestException("An email or phone number is required");
     try {
       return await this.db.transaction(async (manager) => {
-        const users = manager.getRepository(UserEntity);
-        if (await users.existsBy({ phoneNumber: "0" + phoneNumber.slice(4) })) {
-          throw new ConflictException("Account already exists");
-        }
-        const user = await users.save(
-          users.create({
-            name: dto.name.trim(),
-            email,
-            phoneNumber,
-            passwordHash: salt + ":" + hash,
-            role: UserRole.USER,
-            ...(dto.locale ? { locale: dto.locale } : {}),
-          }),
-        );
-        await manager
-          .getRepository(WalletEntity)
-          .save({ user, balancePoints: "0" });
+        const user = await this.users.createAccount(manager, {
+          name: dto.name.trim(),
+          email,
+          phoneNumber,
+          passwordHash: salt + ":" + hash,
+          ...(dto.locale ? { locale: dto.locale } : {}),
+        });
+        await this.wallets.open(manager, user.id);
         return this.profile(user);
       });
     } catch (error) {
@@ -91,22 +87,7 @@ export class AuthService {
     password: string,
     identifier: { email: string } | { phoneNumber: string },
   ) {
-    const query = this.db
-      .getRepository(UserEntity)
-      .createQueryBuilder("user")
-      .addSelect("user.passwordHash");
-    if ("email" in identifier) {
-      query.where("LOWER(user.email) = :email", {
-        email: identifier.email.trim().toLowerCase(),
-      });
-    } else {
-      const phone = phoneKey(identifier.phoneNumber);
-      query.where("user.phoneNumber IN (:...phones)", {
-        phones: [phone, "0" + phone.slice(4)],
-      });
-    }
-    const users = await query.take(2).getMany();
-    const user = users.length === 1 ? users[0] : undefined;
+    const user = await this.users.credentials(identifier);
     const [salt, hash] = user?.passwordHash?.split(":") ?? [];
     const expected = Buffer.from(
       hash && /^[a-f0-9]{128}$/.test(hash) ? hash : "00".repeat(64),

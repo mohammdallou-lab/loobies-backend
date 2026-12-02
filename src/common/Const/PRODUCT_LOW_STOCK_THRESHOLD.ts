@@ -1,4 +1,4 @@
-import { BadRequestException, ValidationPipe } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { memoryStorage } from "multer";
 
 export const MAX_IMAGES = 5;

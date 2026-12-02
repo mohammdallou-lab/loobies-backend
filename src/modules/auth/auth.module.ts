@@ -11,12 +11,16 @@ import { AuthController } from "./auth.controller.js";
 import { OtpService } from "./otp.service.js";
 import { OtpDeliveryService } from "./otp-delivery.service.js";
 import { AuthService } from "./auth.service.js";
+import { UsersModule } from "../users/users.module.js";
+import { WalletsModule } from "../wallets/wallets.module.js";
 
 @Module({
   controllers: [AuthController],
   providers: [AuthService, OtpService, OtpDeliveryService, ThrottlerGuard],
   exports: [AuthService],
   imports: [
+    UsersModule,
+    WalletsModule,
     ConfigModule.forFeature(authConfig),
     JwtModule.register({}),
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 30 }] }),

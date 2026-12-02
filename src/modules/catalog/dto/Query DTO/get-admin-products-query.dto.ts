@@ -1,3 +1,4 @@
+import { IsPoints } from "../../../../common/decimal.js";
 import { Transform, Type } from "class-transformer";
 import {
   IsDateString,
@@ -62,16 +63,12 @@ export class GetAdminProductsQueryDto {
   heightTo?: number;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  priceFrom?: number;
+  @IsPoints()
+  priceFrom?: string;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  priceTo?: number;
+  @IsPoints()
+  priceTo?: string;
 
   @IsOptional()
   @IsDateString()
@@ -102,6 +99,7 @@ export class GetAdminProductsQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000)
   page?: number;
 
   @IsOptional()

@@ -1,28 +1,13 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { configureApp } from "./app.setup.js";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { SwaggerModule } from "@nestjs/swagger";
+import { buildOpenApiDocument } from "./openapi.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle("Loobies Backend API")
-    .setDescription("API documentation for Loobies Backend")
-    .setVersion("1.0.0")
-    .addBearerAuth(
-      {
-        type: "http",
-        scheme: "bearer",
-        bearerFormat: "JWT",
-        in: "header",
-        name: "Authorization",
-      },
-      "access-token",
-    )
-    .build();
-
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  const swaggerDocument = buildOpenApiDocument(app);
 
   SwaggerModule.setup("api/docs", app, swaggerDocument, {
     jsonDocumentUrl: "api/docs-json",

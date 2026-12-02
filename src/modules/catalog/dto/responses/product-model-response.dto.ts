@@ -1,7 +1,21 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { ProductStatus } from "../../enum/productStatus.enum.js";
+import { ProductImageResponseDto } from "./product-image-response.dto.js";
+export class ProductImageDetailsDto extends ProductImageResponseDto {
+  @ApiProperty({ format: "uuid" }) id!: string;
+}
+export class ProductVariantSummaryDto {
+  @ApiProperty({ format: "uuid" }) id!: string;
+  @ApiProperty({ format: "uuid", required: false }) sizeId?: string;
+  @ApiProperty({ type: String, example: "10.75" }) pricePoints!: string;
+  @ApiProperty({ type: Number }) availableQty!: number;
+}
 
 export class ProductModelResponseDto {
+  @ApiProperty({ type: () => [ProductImageDetailsDto], required: false })
+  imageDetails?: ProductImageDetailsDto[];
+  @ApiProperty({ type: () => [ProductVariantSummaryDto], required: false })
+  variants?: ProductVariantSummaryDto[];
   @ApiProperty()
   id!: string;
 
@@ -20,8 +34,8 @@ export class ProductModelResponseDto {
   @ApiProperty({ enum: ["new", "used"] })
   condition!: "new" | "used";
 
-  @ApiProperty({ nullable: true, type: Number })
-  price!: number | null;
+  @ApiProperty({ nullable: true, type: String })
+  price!: string | null;
 
   @ApiProperty()
   stock!: number;

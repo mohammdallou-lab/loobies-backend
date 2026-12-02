@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToOne,
+  Index,
 } from "typeorm";
 import type { Relation } from "typeorm";
 import { IdEntity } from "../../../common/base/base-id-entity.js";
@@ -14,10 +15,23 @@ import { UserEntity } from "../../users/entities/user.entity.js";
 import { OrderQuoteEntity } from "../../checkout/entities/order-quote.entity.js";
 import { PickupLocationEntity } from "../../pickup-locations/entities/pickup-location.entity.js";
 import { OrderStatus } from "../enums/OrderStatus.enum.js";
+import type { SaleBundleEntity } from "../../boxes/entities/sale-bundle.entity.js";
 
 @Check("CHK_orders_total_points_non_negative", '"total_points" >= 0')
 @Entity({ name: "orders" })
+@Index("orders_user_key", ["user", "idempotencyKey"], { unique: true })
 export class OrderEntity extends IdEntity {
+  @Column({ name: "request_hash", type: "text", nullable: true }) requestHash!:
+    string | null;
+  @ManyToOne("SaleBundleEntity", { nullable: true })
+  @JoinColumn({ name: "bundle_id" })
+  bundle!: Relation<SaleBundleEntity> | null;
+  @Column({ name: "bundle_id", type: "uuid", nullable: true }) bundleId!:
+    string | null;
+  @Column({ name: "bundle_name_snapshot", type: "text", nullable: true })
+  bundleNameSnapshot!: string | null;
+  @Column({ name: "bundle_price_snapshot", type: "numeric", nullable: true })
+  bundlePriceSnapshot!: string | null;
   @Column({ name: "idempotency_key", type: "uuid", nullable: false })
   idempotencyKey!: string;
 
@@ -32,7 +46,7 @@ export class OrderEntity extends IdEntity {
   })
   status!: OrderStatus;
 
-  @Column({ name: "total_points", type: "bigint", nullable: false })
+  @Column({ name: "total_points", type: "numeric", nullable: false })
   totalPoints!: string;
 
   @CreateDateColumn({ name: "created_at", type: TimesTamptz })

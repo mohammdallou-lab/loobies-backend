@@ -9,7 +9,7 @@ export class PlanEntity extends IdEntity {
   @Column({ type: 'text', nullable: false })
   name!: string;
 
-  @Column({ name: 'period_price_points', type: 'bigint', nullable: false })
+  @Column({ name: 'period_price_points', type: 'numeric', nullable: false })
   periodPricePoints!: string;
 
   @Column({ name: 'item_count', type: 'integer', nullable: false })

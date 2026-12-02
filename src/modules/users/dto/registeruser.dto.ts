@@ -20,17 +20,19 @@ export class RegisterUserDto {
   @MaxLength(100)
   name: string;
 
-  @ApiProperty({ format: "email", example: "parent@example.com" })
+  @ApiPropertyOptional({ format: "email", example: "parent@example.com" })
+  @IsOptional()
   @IsEmail()
   @MaxLength(255)
-  email: string;
+  email?: string;
 
+  @IsOptional()
   @IsString()
-  @ApiProperty({ example: "+963912345678" })
+  @ApiPropertyOptional({ example: "+963912345678" })
   @Matches(SYRIAN_PHONE_REGEX, {
     message: "Invalid Syrian phone number",
   })
-  phoneNumber: string;
+  phoneNumber?: string;
 
   @ApiProperty({ minLength: 8, maxLength: 128, format: "password" })
   @MaxLength(128)

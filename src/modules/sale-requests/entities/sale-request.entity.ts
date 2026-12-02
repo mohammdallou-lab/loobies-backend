@@ -17,6 +17,7 @@ import { SaleRequestCondition } from "../enums/sale-request-condition.enum.js";
 
 import { SaleRequestStatus } from "../enums/sale-request-status.enum.js";
 import { SaleRequestImageEntity } from "./sale-request-image.entity.js";
+import type { ProductEntity } from "../../catalog/entities/product.entity.js";
 
 @Check("CHK_sale_requests_stock_positive", '"stock" > 0')
 @Check(
@@ -46,6 +47,14 @@ import { SaleRequestImageEntity } from "./sale-request-image.entity.js";
 @Index("IDX_sale_requests_status_created_at", ["status", "createdAt"])
 @Entity({ name: "sale_requests" })
 export class SaleRequestEntity extends DateEntity {
+  @Column({ name: "received_at", type: "timestamptz", nullable: true })
+  receivedAt!: Date | null;
+  @ManyToOne("UserEntity", { nullable: true })
+  @JoinColumn({ name: "reviewed_by" })
+  reviewedBy!: Relation<UserEntity> | null;
+  @ManyToOne("ProductEntity", { nullable: true })
+  @JoinColumn({ name: "published_product_id" })
+  publishedProduct!: Relation<ProductEntity> | null;
   @Column({ type: "varchar", length: 255, nullable: false })
   name!: string;
 
@@ -77,17 +86,17 @@ export class SaleRequestEntity extends DateEntity {
 
   @Column({
     name: "price_points",
-    type: "integer",
+    type: "numeric",
     nullable: true,
   })
-  pricePoints!: number | null;
+  pricePoints!: string | null;
 
   @Column({
     name: "final_points",
-    type: "integer",
+    type: "numeric",
     nullable: true,
   })
-  finalPoints!: number | null;
+  finalPoints!: string | null;
 
   @Column({
     type: "enum",
@@ -110,17 +119,17 @@ export class SaleRequestEntity extends DateEntity {
 
   @Column({
     name: "estimate_min_points",
-    type: "integer",
+    type: "numeric",
     nullable: true,
   })
-  estimateMinPoints!: number | null;
+  estimateMinPoints!: string | null;
 
   @Column({
     name: "estimate_max_points",
-    type: "integer",
+    type: "numeric",
     nullable: true,
   })
-  estimateMaxPoints!: number | null;
+  estimateMaxPoints!: string | null;
 
   @Column({
     name: "rejection_reason",

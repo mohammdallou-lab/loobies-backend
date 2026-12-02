@@ -1,9 +1,5 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  NotImplementedException,
-} from "@nestjs/common";
+import { multiplyPoints } from "../../common/decimal.js";
+import { Injectable, NotFoundException } from "@nestjs/common";
 
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -20,10 +16,12 @@ import { AdminOrderItemResponseDto } from "./dto/admin/admin-order-item-response
 import { CreateAdminOrderDto } from "./dto/create/create-admin-order.dto.js";
 import { UpdateAdminOrderStatusDto } from "./dto/create/update-admin-order-status.dto.js";
 import { AdminOrderProductOptionResponseDto } from "./dto/create/admin-order-product-option-response.dto.js";
+import { OrderCheckoutService } from "./order-checkout.service.js";
 
 @Injectable()
 export class OrdersService {
   constructor(
+    private readonly checkout: OrderCheckoutService,
     @InjectRepository(OrderEntity)
     private readonly orderRepository: Repository<OrderEntity>,
 
@@ -38,7 +36,7 @@ export class OrdersService {
   async getAdminOrders(
     params: AdminOrdersQueryDto,
   ): Promise<AdminOrdersResponseDto> {
-    const { q, status, page = 1, size = 20 } = params;
+    const { q, status, page, size } = params;
 
     const query = this.orderRepository
       .createQueryBuilder("order")
@@ -111,7 +109,7 @@ export class OrdersService {
       .createQueryBuilder("item")
       .innerJoin("item.order", "itemOrder")
       .select("itemOrder.id", "orderId")
-      .addSelect("COUNT(item.id)", "itemCount")
+      .addSelect("SUM(item.quantity)", "itemCount")
       .where("itemOrder.id IN (:...orderIds)", {
         orderIds,
       })
@@ -201,10 +199,6 @@ export class OrdersService {
     // ==========================================
 
     const items: AdminOrderItemResponseDto[] = orderItems.map((item) => {
-      const unitPrice = BigInt(item.unitPricePoints);
-
-      const quantity = BigInt(item.quantity);
-
       return {
         id: item.id,
 
@@ -218,7 +212,7 @@ export class OrdersService {
 
         unitPricePoints: item.unitPricePoints,
 
-        subtotalPoints: (unitPrice * quantity).toString(),
+        subtotalPoints: multiplyPoints(item.unitPricePoints, item.quantity),
       };
     });
 
@@ -260,6 +254,13 @@ export class OrdersService {
         : null,
 
       quoteId: order.quote?.id ?? null,
+      bundle: order.bundleId
+        ? {
+            id: order.bundleId,
+            name: order.bundleNameSnapshot!,
+            chargedPoints: order.bundlePriceSnapshot!,
+          }
+        : null,
 
       items,
     };
@@ -274,9 +275,7 @@ export class OrdersService {
   async getOrderProductOptions(): Promise<
     AdminOrderProductOptionResponseDto[]
   > {
-    throw new NotImplementedException(
-      "Product options require the catalog and inventory repositories",
-    );
+    return this.checkout.options();
   }
 
   // ==========================================
@@ -286,9 +285,10 @@ export class OrdersService {
   async createAdminOrder(
     _data: CreateAdminOrderDto,
     _idempotencyKey: string,
+    actor: string,
   ): Promise<AdminOrderDetailsResponseDto> {
-    throw new NotImplementedException(
-      "Admin order creation requires customer resolution, product variant selection, inventory validation, and idempotency transaction handling",
+    return this.getAdminOrderById(
+      await this.checkout.create(_data, _idempotencyKey, actor),
     );
   }
 
@@ -299,35 +299,13 @@ export class OrdersService {
   async updateAdminOrder(
     _id: string,
     _data: UpdateAdminOrderStatusDto,
+    actor: string,
   ): Promise<AdminOrderDetailsResponseDto> {
-    throw new NotImplementedException(
-      "Order status transitions require inventory validation and transactional business rules",
-    );
+    await this.checkout.transition(_id, _data.status, actor);
+    return this.getAdminOrderById(_id);
   }
 
   // ==========================================
   // DELETE ADMIN ORDER
   // ==========================================
-
-  async deleteAdminOrder(id: string): Promise<void> {
-    const order = await this.orderRepository.findOne({
-      where: { id },
-
-      select: {
-        id: true,
-        status: true,
-      },
-    });
-
-    if (!order) {
-      throw new NotFoundException(`Order with ID "${id}" was not found`);
-    }
-
-    // Preserve financial and audit history.
-    // Physical deletion of orders is not permitted.
-
-    throw new ConflictException(
-      "Orders cannot be deleted. Cancel the order instead.",
-    );
-  }
 }

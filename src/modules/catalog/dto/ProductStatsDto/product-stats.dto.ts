@@ -1,5 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { ProductStatus } from "../../enum/productStatus.enum.js";
 
 export class ProductStatsDto {
   @ApiProperty({ example: 120 })

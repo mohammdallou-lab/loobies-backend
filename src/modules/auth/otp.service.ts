@@ -1,3 +1,4 @@
+import { UserService } from "../users/Repo/user.service.js";
 import {
   HttpException,
   HttpStatus,
@@ -19,12 +20,12 @@ import { AuthService } from "./auth.service.js";
 import { OtpChallengeEntity } from "./entities/otp-challenge.entity.js";
 import type { OtpChannel } from "./entities/otp-challenge.entity.js";
 import { OtpDeliveryService } from "./otp-delivery.service.js";
-import { UserEntity } from "../users/entities/user.entity.js";
-import { UserStatus } from "../users/enums/user-status.js";
+import type { UserEntity } from "../users/entities/user.entity.js";
 
 @Injectable()
 export class OtpService {
   constructor(
+    private readonly users: UserService,
     private readonly db: DataSource,
     private readonly auth: AuthService,
     private readonly delivery: OtpDeliveryService,
@@ -33,7 +34,17 @@ export class OtpService {
   ) {}
 
   private destination(user: UserEntity, channel: OtpChannel) {
-    if (channel === "email") return user.email.trim().toLowerCase();
+    if (channel === "email") {
+      if (!user.email)
+        throw new UnauthorizedException(
+          "Email is not available for this account",
+        );
+      return user.email.trim().toLowerCase();
+    }
+    if (!user.phoneNumber)
+      throw new UnauthorizedException(
+        "Phone is not available for this account",
+      );
     return user.phoneNumber.startsWith("0")
       ? "+963" + user.phoneNumber.slice(1)
       : user.phoneNumber;
@@ -69,9 +80,7 @@ export class OtpService {
     const code = String(randomInt(100000, 1000000));
     const challenge = await this.db.transaction(async (manager) => {
       await this.lockAccount(manager, userId, channel);
-      const user = await manager
-        .getRepository(UserEntity)
-        .findOneBy({ id: userId, status: UserStatus.ACTIVE });
+      const user = await this.users.active(manager, userId);
       if (!user) throw new UnauthorizedException("Invalid credentials");
       const destination = this.destination(user, channel);
       const repository = manager.getRepository(OtpChallengeEntity);
@@ -107,7 +116,9 @@ export class OtpService {
           userId,
           channel,
           destination,
-          phoneE164: this.destination(user, "whatsapp"),
+          phoneE164: user.phoneNumber
+            ? this.destination(user, "whatsapp")
+            : null,
           codeDigest: this.codeDigest(id, userId, channel, destination, code),
           expiresAt: new Date(
             now.getTime() + this.config.otpLifetimeSeconds * 1000,
@@ -190,10 +201,7 @@ export class OtpService {
         await repository.save(challenge);
         return null;
       }
-      const user = await manager.getRepository(UserEntity).findOneBy({
-        id: challenge.userId,
-        status: UserStatus.ACTIVE,
-      });
+      const user = await this.users.active(manager, challenge.userId);
       challenge.consumedAt = new Date();
       await repository.save(challenge);
       if (

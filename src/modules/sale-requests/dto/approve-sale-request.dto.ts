@@ -1,14 +1,9 @@
-import { Type } from "class-transformer";
-import { IsInt, Min } from "class-validator";
+import { IsPoints } from "../../../common/decimal.js";
 
 export class ApproveSaleRequestDto {
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  minPoints!: number;
+  @IsPoints()
+  minPoints!: string;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  maxPoints!: number;
+  @IsPoints()
+  maxPoints!: string;
 }

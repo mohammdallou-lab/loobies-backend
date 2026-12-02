@@ -1,0 +1,6730 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "App"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/login/email": {
+      "post": {
+        "operationId": "AuthController_loginEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginByEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/login/phone": {
+      "post": {
+        "operationId": "AuthController_loginPhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginByPhonenumberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/otp/resend": {
+      "post": {
+        "operationId": "AuthController_resendOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "AuthController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "operationId": "AdminUsersController_list",
+        "parameters": [
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "admin"
+              ]
+            }
+          },
+          {
+            "name": "seller",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Users"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/users/admins": {
+      "post": {
+        "operationId": "AdminUsersController_provision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionAdminDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Users"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/users/{id}": {
+      "get": {
+        "operationId": "AdminUsersController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Users"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "AdminUsersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Users"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "AdminUsersController_deactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Users"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/settings": {
+      "get": {
+        "operationId": "SettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Settings"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/settings/{section}": {
+      "put": {
+        "operationId": "SettingsController_update",
+        "parameters": [
+          {
+            "name": "section",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "general",
+                "marketplace",
+                "points",
+                "sizes",
+                "pickup",
+                "delivery"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Settings"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "description": "Body is determined by section: general → GeneralSettingsDto; marketplace → MarketSettingsDto; points → PointsSettingsDto; sizes → SizeSettingsItemDto[]; pickup/delivery → PickupSettingsItemDto[]. delivery is a compatibility name for Loobies pickup locations, not home delivery. Existing locations and sizes are disabled rather than deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GeneralSettingsDto"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MarketSettingsDto"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PointsSettingsDto"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SizeSettingsItemDto"
+                    }
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/PickupSettingsItemDto"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/overview": {
+      "get": {
+        "operationId": "AdminDashboardController_overview",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": 30,
+              "type": "object",
+              "enum": [
+                7,
+                30,
+                90
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Overview"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/tasks": {
+      "get": {
+        "operationId": "AdminDashboardController_tasks",
+        "parameters": [
+          {
+            "name": "read",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "completed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminTaskDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Overview"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/notifications": {
+      "get": {
+        "operationId": "AdminDashboardController_notifications",
+        "parameters": [
+          {
+            "name": "read",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "completed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNotificationsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Overview"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/notifications/read": {
+      "post": {
+        "operationId": "AdminDashboardController_read",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Overview"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/sizes": {
+      "get": {
+        "operationId": "SizesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sizes"
+        ],
+        "security": []
+      }
+    },
+    "/pickup-locations": {
+      "get": {
+        "operationId": "PickupLocationsController_locations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pickup Locations"
+        ],
+        "security": []
+      }
+    },
+    "/wallet": {
+      "get": {
+        "operationId": "WalletsController_balance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletBalanceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Wallet"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/wallet/transactions": {
+      "get": {
+        "operationId": "WalletsController_entries",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTransactionsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Wallet"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/me/children": {
+      "get": {
+        "operationId": "ChildrenController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChildViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChildrenController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChildInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/products": {
+      "get": {
+        "description": "Retrieve paginated admin products with filtering, sorting, and statistics.",
+        "operationId": "CatalogController_getAdminProducts",
+        "parameters": [
+          {
+            "name": "priceFrom",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTo",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sellerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "used"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "INACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "low",
+                "out"
+              ]
+            }
+          },
+          {
+            "name": "ageFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ageTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-asc",
+                "date-desc",
+                "price-asc",
+                "price-desc",
+                "stock-asc",
+                "stock-desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters."
+          }
+        },
+        "summary": "Get admin products",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "description": "Create a product with variants and multiple images.",
+        "operationId": "CatalogController_createAdminProduct",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "description",
+                  "condition",
+                  "variants",
+                  "images"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "NEW",
+                      "USED"
+                    ]
+                  },
+                  "publicationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "published",
+                      "unpublished"
+                    ]
+                  },
+                  "variants": {
+                    "type": "string",
+                    "example": "[{\"sizeId\":\"550e8400-e29b-41d4-a716-446655440000\",\"pricePoints\":\"100.75\",\"availableQty\":5,\"minAgeMonths\":12,\"maxAgeMonths\":24,\"minHeightCm\":75,\"maxHeightCm\":90}]"
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid product data or images."
+          }
+        },
+        "summary": "Create admin product",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/products/export": {
+      "get": {
+        "description": "Export products matching the supplied filters and sorting criteria.",
+        "operationId": "CatalogController_exportAdminProducts",
+        "parameters": [
+          {
+            "name": "priceFrom",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTo",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sellerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "used"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "INACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "low",
+                "out"
+              ]
+            }
+          },
+          {
+            "name": "ageFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ageTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-asc",
+                "date-desc",
+                "price-asc",
+                "price-desc",
+                "stock-asc",
+                "stock-desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file containing matching products.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Export admin products as CSV",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/products/{id}": {
+      "get": {
+        "description": "Retrieve a single product using the Product Model response.",
+        "operationId": "CatalogController_getAdminProductById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid product UUID."
+          }
+        },
+        "summary": "Get admin product by ID",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "Update product information, retain or remove existing images, and upload new images.",
+        "operationId": "CatalogController_updateAdminProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "used"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "example": "100.75"
+                  },
+                  "stock": {
+                    "type": "integer"
+                  },
+                  "minAge": {
+                    "type": "integer"
+                  },
+                  "maxAge": {
+                    "type": "integer"
+                  },
+                  "minHeight": {
+                    "type": "integer"
+                  },
+                  "maxHeight": {
+                    "type": "integer"
+                  },
+                  "publicationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "published",
+                      "unpublished"
+                    ]
+                  },
+                  "retainedImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "newImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "used"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "example": "100.75"
+                  },
+                  "stock": {
+                    "type": "integer"
+                  },
+                  "minAge": {
+                    "type": "integer"
+                  },
+                  "maxAge": {
+                    "type": "integer"
+                  },
+                  "minHeight": {
+                    "type": "integer"
+                  },
+                  "maxHeight": {
+                    "type": "integer"
+                  },
+                  "publicationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "published",
+                      "unpublished"
+                    ]
+                  },
+                  "retainedImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "newImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid product data or images."
+          }
+        },
+        "summary": "Update admin product",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/products/{id}/actions": {
+      "post": {
+        "description": "Execute an allowed product status transition.",
+        "operationId": "CatalogController_performProductAction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product action performed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid action or unsupported product status transition."
+          }
+        },
+        "summary": "Perform product action",
+        "tags": [
+          "Admin Products"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "PublicCatalogController_list",
+        "parameters": [
+          {
+            "name": "priceFrom",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTo",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sellerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "used"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "INACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "low",
+                "out"
+              ]
+            }
+          },
+          {
+            "name": "ageFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ageTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-asc",
+                "date-desc",
+                "price-asc",
+                "price-desc",
+                "stock-asc",
+                "stock-desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ],
+        "security": []
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "PublicCatalogController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ],
+        "security": []
+      }
+    },
+    "/media/{collection}/{filename}": {
+      "get": {
+        "operationId": "CatalogMediaController_publicImage",
+        "parameters": [
+          {
+            "name": "collection",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filename",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CatalogMedia"
+        ],
+        "security": []
+      }
+    },
+    "/admin/products/{id}/images/{image}": {
+      "get": {
+        "operationId": "CatalogMediaController_adminImage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "image",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CatalogMedia"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/orders": {
+      "get": {
+        "description": "Retrieve paginated orders with filtering and sorting.",
+        "operationId": "OrdersController_getAdminOrders",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "PROCESSING",
+                "READY_FOR_PICKUP",
+                "PICKED_UP",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Orders retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrdersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "You do not have permission to access this resource."
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Get admin orders",
+        "tags": [
+          "Admin Orders"
+        ]
+      },
+      "post": {
+        "description": "Create a new order using the supplied customer and product information. Supports idempotent requests.",
+        "operationId": "OrdersController_createAdminOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique UUID used to prevent duplicate order creation when a request is retried.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or missing/invalid Idempotency-Key."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "You do not have permission to access this resource."
+          },
+          "409": {
+            "description": "Idempotency key conflicts with an existing request."
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Create admin order",
+        "tags": [
+          "Admin Orders"
+        ]
+      }
+    },
+    "/admin/orders/product-options": {
+      "get": {
+        "description": "Retrieve available product options for creating admin orders.",
+        "operationId": "OrdersController_getOrderProductOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Product options retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOrderProductOptionResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "You do not have permission to access this resource."
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Get order product options",
+        "tags": [
+          "Admin Orders"
+        ]
+      }
+    },
+    "/admin/orders/{id}": {
+      "get": {
+        "description": "Retrieve complete order details using its UUID.",
+        "operationId": "OrdersController_getAdminOrderById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order UUID.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order UUID."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "You do not have permission to access this resource."
+          },
+          "404": {
+            "description": "Order not found."
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Get admin order by ID",
+        "tags": [
+          "Admin Orders"
+        ]
+      },
+      "patch": {
+        "description": "Update an order status according to the allowed business state transitions.",
+        "operationId": "OrdersController_updateAdminOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order UUID.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdminOrderStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order status updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order UUID, request body, or unsupported status transition."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "You do not have permission to access this resource."
+          },
+          "404": {
+            "description": "Order not found."
+          },
+          "409": {
+            "description": "Order cannot be updated because of a business rule or concurrent modification."
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Update admin order status",
+        "tags": [
+          "Admin Orders"
+        ]
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "CustomerOrdersController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "description": "Reuse the same UUID for a retry of the same checkout payload.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "CustomerOrdersController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOrdersDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "operationId": "CustomerOrdersController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/boxes": {
+      "get": {
+        "operationId": "AdminSaleBundlesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "ageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "audience",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "girls",
+                "boys",
+                "unisex"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Bundles"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AdminSaleBundlesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Bundles"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/boxes/options": {
+      "get": {
+        "operationId": "AdminSaleBundlesController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Sale Bundles"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/boxes/{id}": {
+      "get": {
+        "operationId": "AdminSaleBundlesController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Bundles"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "AdminSaleBundlesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBundleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Bundles"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/bundles": {
+      "get": {
+        "operationId": "SaleBundlesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "ageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "audience",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "girls",
+                "boys",
+                "unisex"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sale Bundles"
+        ],
+        "security": []
+      }
+    },
+    "/bundles/{id}": {
+      "get": {
+        "operationId": "SaleBundlesController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleBundleViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sale Bundles"
+        ],
+        "security": []
+      }
+    },
+    "/point-topups/options": {
+      "get": {
+        "operationId": "PointTopupsController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Point Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/point-topups": {
+      "get": {
+        "operationId": "PointTopupsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Point Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PointTopupsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amountSyp"
+                ],
+                "properties": {
+                  "amountSyp": {
+                    "type": "string",
+                    "example": "100.75"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "proof": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "reference"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proof"
+                    ]
+                  }
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amountSyp"
+                ],
+                "properties": {
+                  "amountSyp": {
+                    "type": "string",
+                    "example": "100.75"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "proof": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "reference"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proof"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupCreatedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Point Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/point-topups/{id}/proof": {
+      "get": {
+        "operationId": "PointTopupsController_proof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Point Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/point-topups": {
+      "get": {
+        "operationId": "AdminPointTopupsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/point-topups/{id}/approve": {
+      "post": {
+        "operationId": "AdminPointTopupsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewTopupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupApprovedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/point-topups/{id}/reject": {
+      "post": {
+        "operationId": "AdminPointTopupsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectTopupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupRejectedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Top-ups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/rentals/catalog": {
+      "get": {
+        "operationId": "RentalsController_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RentalCatalogItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rentals"
+        ],
+        "security": []
+      }
+    },
+    "/rentals": {
+      "get": {
+        "operationId": "RentalsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "PROCESSING",
+                "READY_FOR_PICKUP",
+                "PICKED_UP",
+                "INSPECTION",
+                "RETURNED",
+                "PURCHASED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "RentalsController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "description": "Reuse the same UUID for a retry of the same rental payload.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/rentals/{id}": {
+      "get": {
+        "operationId": "RentalsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/rentals/{id}/purchase": {
+      "post": {
+        "operationId": "RentalsController_purchase",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals": {
+      "get": {
+        "operationId": "AdminRentalsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "PROCESSING",
+                "READY_FOR_PICKUP",
+                "PICKED_UP",
+                "INSPECTION",
+                "RETURNED",
+                "PURCHASED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/models": {
+      "get": {
+        "operationId": "AdminRentalsController_models",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AdminRentalsController_model",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalModelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/options": {
+      "get": {
+        "operationId": "AdminRentalsController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AdminRentalsController_option",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalOptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/units": {
+      "get": {
+        "operationId": "AdminRentalsController_units",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AdminRentalsController_unit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/units/{id}/care": {
+      "post": {
+        "operationId": "AdminRentalsController_care",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCareDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/{id}": {
+      "get": {
+        "operationId": "AdminRentalsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "AdminRentalsController_transition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalTransitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/me/sale-requests": {
+      "get": {
+        "operationId": "SaleRequestsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "description": "\nSubmit a new product sale request for administrative review.\n\nThe authenticated user's ID is extracted from the access token.\nThe seller ID must not be provided in the request body.\n\nThe request accepts product information and up to 5 images\nusing multipart/form-data.\n\nNew requests are created with the PENDING_REVIEW status.\nProduct pricing and publication status are determined later\nby the administrative workflow.\n    ",
+        "operationId": "SaleRequestsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Sale request information and product images.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "condition",
+                  "stock",
+                  "minAge",
+                  "maxAge",
+                  "minHeight",
+                  "maxHeight",
+                  "images"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Children's winter jacket"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "example": "A warm winter jacket in excellent condition."
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "used"
+                    ],
+                    "example": "new"
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000,
+                    "example": 10
+                  },
+                  "minAge": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 600,
+                    "example": 12
+                  },
+                  "maxAge": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 600,
+                    "example": 36
+                  },
+                  "minHeight": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 300,
+                    "example": 75
+                  },
+                  "maxHeight": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 300,
+                    "example": 100
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sale request created successfully and submitted for review."
+          },
+          "400": {
+            "description": "Invalid sale request data, missing images, unsupported image format, or image size limit exceeded."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "Only users with the USER role can create sale requests."
+          }
+        },
+        "summary": "Create sale request",
+        "tags": [
+          "Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/me/sale-requests/{id}/images/{image}": {
+      "get": {
+        "operationId": "SaleRequestsController_image",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "image",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/me/sale-requests/{id}/delivery": {
+      "put": {
+        "operationId": "SaleRequestsController_submitSaleDelivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitSaleDeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleRequestEntity"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests/{id}/confirm-receipt": {
+      "post": {
+        "operationId": "AdminSaleRequestsController_receive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveSaleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests/{id}/publish": {
+      "post": {
+        "operationId": "AdminSaleRequestsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishSaleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests": {
+      "get": {
+        "description": "\nRetrieve sale requests for administrative review.\n\nSupports:\n- Search by sale request name.\n- Filter by request status.\n- Pagination.\n    ",
+        "operationId": "AdminSaleRequestsController_getAdminSaleRequests",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "example": "winter jacket",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING_REVIEW",
+                "APPROVED",
+                "AWAITING_RECEIPT",
+                "PUBLISHED",
+                "REJECTED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sale requests retrieved successfully."
+          },
+          "400": {
+            "description": "Invalid query parameters."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "Only administrators can access this endpoint."
+          }
+        },
+        "summary": "List all sale requests",
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests/{id}": {
+      "get": {
+        "description": "Retrieve a sale request with its seller and images for administrative review.",
+        "operationId": "AdminSaleRequestsController_getAdminSaleRequestById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sale request details retrieved successfully."
+          },
+          "401": {
+            "description": "Authentication is required."
+          },
+          "403": {
+            "description": "Only administrators can access this endpoint."
+          }
+        },
+        "summary": "Get sale request details",
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "AdminSaleRequestsController_updateAdminSaleRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdminSaleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "AdminSaleRequestsController_deleteAdminSaleRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests/{id}/approve": {
+      "post": {
+        "operationId": "AdminSaleRequestsController_approveSaleRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveSaleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleRequestEntity"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/sale-requests/{id}/reject": {
+      "post": {
+        "operationId": "AdminSaleRequestsController_rejectSaleRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectSaleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleRequestEntity"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Sale Requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Loobies Backend API",
+    "description": "Frontend integration preview. Money and points are exact decimal STRINGS, never rounded; 1 SYP = 1 point. Pickup at Loobies only. Rental durations are months and start on physical pickup. API workflows have passed isolated integration checks; apply the new migration before connecting a development frontend. Production email delivery is not activated yet.",
+    "version": "0.2.0-integration-preview",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Default local backend; replace with the deployed backend URL"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "access-token": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterUserDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email",
+            "example": "parent@example.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "+963912345678"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "format": "password"
+          },
+          "locale": {
+            "type": "string",
+            "example": "ar"
+          }
+        },
+        "required": [
+          "name",
+          "password"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "email"
+            ]
+          },
+          {
+            "required": [
+              "phoneNumber"
+            ]
+          }
+        ]
+      },
+      "LoginByEmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "parent@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginByPhonenumberDto": {
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": "string",
+            "example": "+963912345678"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "phoneNumber",
+          "password"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "pattern": "^r1\\.[A-Za-z0-9_-]{43}$",
+            "description": "Refresh token returned by login or refresh"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "ResendOtpDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "challengeId"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "description": "Six-digit code received for this challenge"
+          }
+        },
+        "required": [
+          "challengeId",
+          "code"
+        ]
+      },
+      "AdminUserViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "admin"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isSeller": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phoneNumber",
+          "city",
+          "status",
+          "role",
+          "createdAt",
+          "isSeller"
+        ]
+      },
+      "UserSummaryDto": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "number"
+          },
+          "admins": {
+            "type": "number"
+          },
+          "sellers": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "accounts",
+          "admins",
+          "sellers"
+        ]
+      },
+      "AdminUserListDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUserViewDto"
+            }
+          },
+          "userSummary": {
+            "$ref": "#/components/schemas/UserSummaryDto"
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "userSummary",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "ProvisionAdminDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "AdminUserUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "AdminTaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "reference",
+          "type",
+          "completed",
+          "timestamp",
+          "href",
+          "description"
+        ]
+      },
+      "AdminNotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "read": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "reference",
+          "type",
+          "completed",
+          "timestamp",
+          "href",
+          "description",
+          "read"
+        ]
+      },
+      "AdminNotificationsDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminNotificationDto"
+            }
+          },
+          "unreadCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "unreadCount"
+        ]
+      },
+      "MarkReadDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(order|sale|rental|box|care):[a-f0-9-]{36}$"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "WalletBalanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "balancePoints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "balancePoints"
+        ]
+      },
+      "WalletTransactionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "deltaPoints": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "referenceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "deltaPoints",
+          "createdAt",
+          "referenceId"
+        ]
+      },
+      "WalletTransactionsDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletTransactionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "ChildViewDto": {
+        "type": "object",
+        "properties": {
+          "birthMonth": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-01-01"
+          },
+          "id": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true
+          },
+          "style": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "birthMonth",
+          "id",
+          "nickname",
+          "heightCm",
+          "style"
+        ]
+      },
+      "ChildInputDto": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "birthMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-01$"
+          },
+          "heightCm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "style": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "nickname",
+          "birthMonth"
+        ]
+      },
+      "ProductImageDetailsDto": {
+        "type": "object",
+        "properties": {
+          "storageKey": {
+            "type": "string",
+            "example": "products/uuid/image-1.webp",
+            "description": "Image storage key"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "description": "Image display order"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "storageKey",
+          "sortOrder",
+          "id"
+        ]
+      },
+      "ProductVariantSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pricePoints": {
+            "type": "string",
+            "example": "10.75"
+          },
+          "availableQty": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "pricePoints",
+          "availableQty"
+        ]
+      },
+      "ProductModelResponseDto": {
+        "type": "object",
+        "properties": {
+          "imageDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDetailsDto"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductVariantSummaryDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "sellerId": {
+            "type": "string"
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "condition": {
+            "enum": [
+              "new",
+              "used"
+            ],
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "nullable": true
+          },
+          "stock": {
+            "type": "number"
+          },
+          "availableStock": {
+            "type": "number"
+          },
+          "minAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "minHeight": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxHeight": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sellerId",
+          "sellerName",
+          "name",
+          "description",
+          "condition",
+          "price",
+          "stock",
+          "availableStock",
+          "minAge",
+          "maxAge",
+          "minHeight",
+          "maxHeight",
+          "status",
+          "images",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProductStatsDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 120
+          },
+          "active": {
+            "type": "number",
+            "example": 80
+          },
+          "inactive": {
+            "type": "number",
+            "example": 15
+          },
+          "draft": {
+            "type": "number",
+            "example": 20
+          },
+          "archived": {
+            "type": "number",
+            "example": 5
+          },
+          "inStock": {
+            "type": "number",
+            "example": 75
+          },
+          "lowStock": {
+            "type": "number",
+            "example": 30
+          },
+          "outOfStock": {
+            "type": "number",
+            "example": 15
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "inactive",
+          "draft",
+          "archived",
+          "inStock",
+          "lowStock",
+          "outOfStock"
+        ]
+      },
+      "AdminProductListResponseDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductModelResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 120
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pages": {
+            "type": "number",
+            "example": 12
+          },
+          "size": {
+            "type": "number",
+            "example": 10
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ProductStatsDto"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "ProductActionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "hide",
+              "publish",
+              "archive",
+              "restore"
+            ],
+            "type": "string",
+            "example": "approve"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "PublicProductDto": {
+        "type": "object",
+        "properties": {
+          "imageDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDetailsDto"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductVariantSummaryDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "condition": {
+            "enum": [
+              "new",
+              "used"
+            ],
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "nullable": true
+          },
+          "stock": {
+            "type": "number"
+          },
+          "availableStock": {
+            "type": "number"
+          },
+          "minAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "minHeight": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxHeight": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "condition",
+          "price",
+          "stock",
+          "availableStock",
+          "minAge",
+          "maxAge",
+          "minHeight",
+          "maxHeight",
+          "status",
+          "images",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PublicProductsDto": {
+        "type": "object",
+        "properties": {
+          "stats": {
+            "$ref": "#/components/schemas/ProductStatsDto"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProductDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "AdminOrderListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "PROCESSING",
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "totalPoints": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              },
+              "phoneNumber": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email",
+              "phoneNumber"
+            ]
+          },
+          "pickupLocationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "totalPoints",
+          "createdAt",
+          "itemCount",
+          "customer",
+          "pickupLocationId"
+        ]
+      },
+      "AdminOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderListItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "AdminOrderProductOptionResponseDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "sizeLabel": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pricePoints": {
+            "type": "string"
+          },
+          "availableStock": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "productId",
+          "variantId",
+          "sizeLabel",
+          "name",
+          "pricePoints",
+          "availableStock"
+        ]
+      },
+      "OrderBundleSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "chargedPoints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "chargedPoints"
+        ]
+      },
+      "OrderPickupActorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminOrderItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productVariantId": {
+            "type": "string"
+          },
+          "productNameSnapshot": {
+            "type": "string"
+          },
+          "sizeLabelSnapshot": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPricePoints": {
+            "type": "string"
+          },
+          "subtotalPoints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productVariantId",
+          "productNameSnapshot",
+          "sizeLabelSnapshot",
+          "quantity",
+          "unitPricePoints",
+          "subtotalPoints"
+        ]
+      },
+      "AdminOrderDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderBundleSnapshotDto"
+              }
+            ]
+          },
+          "pickedUpBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderPickupActorDto"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "PROCESSING",
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "totalPoints": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "readyAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "pickedUpAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "pickupAddressSnapshot": {
+            "type": "string"
+          },
+          "pickupLocationId": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              },
+              "phoneNumber": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email",
+              "phoneNumber"
+            ]
+          },
+          "quoteId": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pickedUpBy",
+          "id",
+          "status",
+          "totalPoints",
+          "createdAt",
+          "readyAt",
+          "pickedUpAt",
+          "idempotencyKey",
+          "pickupAddressSnapshot",
+          "pickupLocationId",
+          "customer",
+          "quoteId",
+          "items"
+        ]
+      },
+      "CreateAdminOrderCustomerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?(?=(?:\\D*\\d){7,15}\\D*$)[0-9\\s().-]+$"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "CreateAdminOrderItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "CreateAdminOrderDto": {
+        "type": "object",
+        "properties": {
+          "pointsSpent": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bundleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CreateAdminOrderCustomerDto"
+          },
+          "items": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateAdminOrderItemDto"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "PROCESSING",
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          }
+        }
+      },
+      "UpdateAdminOrderStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "CONFIRMED",
+              "PROCESSING",
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "COMPLETED"
+            ],
+            "type": "string",
+            "description": "Follow the confirmation → processing → ready → pickup flow. COMPLETED is a legacy alias for PICKED_UP. Cancellation is not enabled."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CustomerOrderDto": {
+        "type": "object",
+        "properties": {
+          "pickupLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bundleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateAdminOrderItemDto"
+            }
+          }
+        },
+        "required": [
+          "pickupLocationId"
+        ]
+      },
+      "CustomerOrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalPoints": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "totalPoints",
+          "createdAt"
+        ]
+      },
+      "CustomerOrdersDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerOrderSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "SaleBundleViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "ageId": {
+            "type": "string"
+          },
+          "audience": {
+            "enum": [
+              "girls",
+              "boys",
+              "unisex"
+            ],
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "finalPrice": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "variantIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "productIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "discount",
+          "height",
+          "ageId",
+          "audience",
+          "image",
+          "endsAt",
+          "active",
+          "finalPrice",
+          "available",
+          "variantIds",
+          "productIds"
+        ]
+      },
+      "SaleBundleListDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleBundleViewDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "BundleInputDto": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "discount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8760
+          },
+          "height": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "ageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "girls",
+              "boys",
+              "unisex"
+            ]
+          },
+          "productIds": {
+            "uniqueItems": true,
+            "minItems": 3,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "variantIds": {
+            "uniqueItems": true,
+            "minItems": 3,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "price",
+          "name",
+          "discount",
+          "hours",
+          "height",
+          "ageId",
+          "audience",
+          "productIds"
+        ]
+      },
+      "UpdateBundleDto": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "discount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8760
+          },
+          "height": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "ageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "audience": {
+            "enum": [
+              "girls",
+              "boys",
+              "unisex"
+            ],
+            "type": "string"
+          },
+          "productIds": {
+            "uniqueItems": true,
+            "minItems": 3,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "variantIds": {
+            "uniqueItems": true,
+            "minItems": 3,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TopupOptionsDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SYP"
+            ]
+          },
+          "valuePerPoint": {
+            "type": "string",
+            "enum": [
+              "1"
+            ]
+          },
+          "minimumTopup": {
+            "type": "string"
+          },
+          "shamCashQrUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "currency",
+          "valuePerPoint",
+          "minimumTopup",
+          "shamCashQrUrl"
+        ]
+      },
+      "TopupViewDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "creditedPoints": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasProof": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amountSyp": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "reference",
+          "creditedPoints",
+          "reviewedAt",
+          "rejectionReason",
+          "hasProof",
+          "id",
+          "status",
+          "amountSyp",
+          "createdAt"
+        ]
+      },
+      "TopupListDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopupViewDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "TopupCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amountSyp": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "amountSyp",
+          "createdAt"
+        ]
+      },
+      "ReviewTopupDto": {
+        "type": "object",
+        "properties": {
+          "amountSyp": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        }
+      },
+      "TopupApprovedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "creditedPoints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "creditedPoints"
+        ]
+      },
+      "RejectTopupDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "TopupRejectedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "RentalOptionViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "months": {
+            "type": "number"
+          },
+          "pricePoints": {
+            "type": "string"
+          },
+          "conversionPricePoints": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "months",
+          "pricePoints",
+          "conversionPricePoints"
+        ]
+      },
+      "RentalCatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "sizeLabel": {
+            "type": "string"
+          },
+          "availableStock": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalOptionViewDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sizeId",
+          "sizeLabel",
+          "availableStock",
+          "options"
+        ]
+      },
+      "RentalViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "string"
+          },
+          "childId": {
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "priceOptionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "months": {
+            "type": "number",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string"
+          },
+          "conversionPricePoints": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "pickedUpAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "inspectionAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "returnedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "purchasedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "pickupLocationId": {
+            "type": "string"
+          },
+          "pickupAddressSnapshot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "productId",
+          "productName",
+          "customer",
+          "childId",
+          "sizeId",
+          "priceOptionId",
+          "months",
+          "amount",
+          "conversionPricePoints",
+          "status",
+          "createdAt",
+          "pickedUpAt",
+          "dueAt",
+          "inspectionAt",
+          "returnedAt",
+          "purchasedAt",
+          "pickupLocationId",
+          "pickupAddressSnapshot"
+        ]
+      },
+      "RentalListDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalViewDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "RentalInputDto": {
+        "type": "object",
+        "properties": {
+          "priceOptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupLocationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "priceOptionId",
+          "sizeId",
+          "childId",
+          "pickupLocationId"
+        ]
+      },
+      "RentalModelDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "RentalOptionDto": {
+        "type": "object",
+        "properties": {
+          "pricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "conversionPricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "garmentModelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "months": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pricePoints",
+          "garmentModelId",
+          "months"
+        ]
+      },
+      "RentalUnitDto": {
+        "type": "object",
+        "properties": {
+          "garmentModelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "productVariantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "GOOD"
+            ]
+          }
+        },
+        "required": [
+          "garmentModelId",
+          "sizeId",
+          "assetCode"
+        ]
+      },
+      "UnitCareDto": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "GOOD",
+              "NEEDS_CLEANING",
+              "NEEDS_REPAIR",
+              "DAMAGED"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WASHED",
+              "DRY_CLEANED",
+              "IRONED",
+              "REPAIRED",
+              "INSPECTED",
+              "SANITIZED"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "condition",
+          "kind"
+        ]
+      },
+      "RentalTransitionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROCESSING",
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "INSPECTION",
+              "RETURNED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SubmitSaleDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "dropoff"
+            ]
+          },
+          "information": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "method",
+          "information"
+        ]
+      },
+      "SaleRequestEntity": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReceiveSaleRequestDto": {
+        "type": "object",
+        "properties": {
+          "finalPoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          }
+        },
+        "required": [
+          "finalPoints"
+        ]
+      },
+      "PublishSaleRequestDto": {
+        "type": "object",
+        "properties": {
+          "pricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pricePoints",
+          "sizeId"
+        ]
+      },
+      "UpdateAdminSaleRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "USED"
+            ]
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 1
+          },
+          "minAge": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxAge": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minHeight": {
+            "type": "number",
+            "minimum": 1
+          },
+          "maxHeight": {
+            "type": "number",
+            "minimum": 1
+          }
+        }
+      },
+      "ApproveSaleRequestDto": {
+        "type": "object",
+        "properties": {
+          "minPoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "maxPoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          }
+        },
+        "required": [
+          "minPoints",
+          "maxPoints"
+        ]
+      },
+      "RejectSaleRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "GeneralSettingsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 30
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "language"
+        ]
+      },
+      "MarketSettingsDto": {
+        "type": "object",
+        "properties": {
+          "approval": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "approval"
+        ]
+      },
+      "PointsSettingsDto": {
+        "type": "object",
+        "properties": {
+          "minimumTopup": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "SYP"
+            ]
+          },
+          "valuePerPoint": {
+            "type": "string",
+            "enum": [
+              "1"
+            ]
+          },
+          "shamCashQrUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "minimumTopup",
+          "currency",
+          "valuePerPoint"
+        ]
+      },
+      "SizeSettingsItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 216
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 216
+          },
+          "minHeight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "maxHeight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "min",
+          "max",
+          "enabled"
+        ]
+      },
+      "PickupSettingsItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "enabled"
+        ]
+      }
+    }
+  }
+}

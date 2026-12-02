@@ -14,8 +14,8 @@ import { SizeEntity } from "../../sizes/entities/size.entity.js";
 export class ProductVariantEntity extends IdEntity {
   @Column({ type: "text", unique: true, nullable: false })
   sku!: string;
-  @Column({ name: "price_points", type: "integer", nullable: false })
-  pricePoints!: number;
+  @Column({ name: "price_points", type: "numeric", nullable: false })
+  pricePoints!: string;
 
   @Column({ name: "available_qty", type: "integer", nullable: false })
   availableQty!: number;
