@@ -264,6 +264,7 @@ export class ProductsService {
         .getRepository(ProductImageEntity)
         .createQueryBuilder("image")
         .innerJoin("image.product", "product")
+        .addSelect("product.id")
         .where("product.id IN (:...productIds)", { productIds })
         .orderBy("image.sortOrder", "ASC")
         .addOrderBy("image.id", "ASC")

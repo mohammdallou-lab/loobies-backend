@@ -60,7 +60,7 @@
 
 | المسار | الحالة |
 | --- | --- |
-| GET `/admin/products` | موجود؛ query page/size وq وsellerId وcondition وstatus وavailability وفلاتر العمر والطول والسعر والتاريخ وsort. يفشل حالياً عند وجود صور؛ F01 |
+| GET `/admin/products` | موجود؛ query page/size وq وsellerId وcondition وstatus وavailability وفلاتر العمر والطول والسعر والتاريخ وsort. عولج عطل الصور F01 على `feature/complete-api` باختبار تكامل للصور وpagination؛ توحيد DTO ما زال مطلوباً |
 | POST `/admin/products` | موجود؛ multipart: name,description,condition,publicationStatus?,variants JSON,images1–5 حتى5MB للصورة |
 | GET `/admin/products/:id` | مقترح، غير موجود |
 | PATCH `/admin/products/:id` | مقترح، غير موجود |

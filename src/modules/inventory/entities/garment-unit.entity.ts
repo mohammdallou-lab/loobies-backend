@@ -11,7 +11,6 @@ import { TimesTamptz } from '../../../common/Const/base-date-const.js';
 import { GarmentModelEntity } from './garment-model.entity.js';
 import { SizeEntity } from '../../sizes/entities/size.entity.js';
 import { GarmentConditionStatus } from '../enum/GarmentConditionStatus.js';
-import { GarmentModelStatus } from '../enum/GarmentModelStatus.js';
 
 @Entity({ name: 'garment_units' })
 export class GarmentUnitEntity extends IdEntity {

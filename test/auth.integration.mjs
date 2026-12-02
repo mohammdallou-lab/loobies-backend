@@ -236,6 +236,34 @@ await test("password then channel-bound OTP, JWT rotation and independent device
       "ADMIN",
       deviceB.user.id,
     ]);
+    const catalogPrefix = "Catalog image regression " + randomUUID();
+    const fixtureProducts = await db.query(
+      "INSERT INTO products (name, seller_id) VALUES ($1,$3),($2,$3) RETURNING id",
+      [catalogPrefix + " A", catalogPrefix + " B", deviceB.user.id],
+    );
+    for (const product of fixtureProducts) {
+      await db.query(
+        "INSERT INTO product_images (storage_key,sort_order,product_id) VALUES ($1,1,$3),($2,0,$3)",
+        [`products/${product.id}-second.png`, `products/${product.id}-first.png`, product.id],
+      );
+    }
+    const observedProductIds = new Set();
+    for (const page of [1, 2]) {
+      const catalog = await client
+        .get("/admin/products")
+        .query({ q: catalogPrefix, page, size: 1 })
+        .set("Authorization", "Bearer " + deviceB.accessToken)
+        .expect(200);
+      assert.equal(catalog.body.total, 2);
+      assert.equal(catalog.body.rows.length, 1);
+      const product = catalog.body.rows[0];
+      observedProductIds.add(product.id);
+      assert.deepEqual(product.images.map((image) => image.storageKey), [
+        `products/${product.id}-first.png`,
+        `products/${product.id}-second.png`,
+      ]);
+    }
+    assert.equal(observedProductIds.size, 2);
     await client
       .get("/admin/products")
       .set("Authorization", "Bearer " + deviceB.accessToken)
