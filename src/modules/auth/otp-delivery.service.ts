@@ -36,6 +36,8 @@ export class OtpDeliveryService {
       this.config.brevoApiKey &&
       this.config.emailFrom
     ) {
+      let providerStatus: number | undefined;
+      let failureReason = "network";
       try {
         const response = await fetch("https://api.brevo.com/v3/smtp/email", {
           method: "POST",
@@ -51,9 +53,24 @@ export class OtpDeliveryService {
             htmlContent: `<div dir="rtl"><p>رمز تسجيل الدخول إلى لوبي</p><p><strong>${code}</strong></p><p>تنتهي صلاحيته بعد ٥ دقائق.</p></div>`,
           }),
         });
+        providerStatus = response.status;
+        failureReason = response.ok ? "invalid_response" : "provider_rejection";
         if (!response.ok) throw new Error("Provider rejected OTP delivery");
+        const result: { messageId?: unknown } = await response.json();
+        if (typeof result?.messageId !== "string" || !result.messageId.trim()) {
+          throw new Error("Brevo did not acknowledge the message");
+        }
         return;
-      } catch {
+      } catch (error) {
+        this.logger.warn({
+          event: "otp_delivery_failed",
+          provider: "brevo",
+          httpStatus: providerStatus ?? null,
+          reason:
+            error instanceof Error && error.name === "TimeoutError"
+              ? "timeout"
+              : failureReason,
+        });
         throw new ServiceUnavailableException(
           "OTP delivery failed. Try again later.",
         );

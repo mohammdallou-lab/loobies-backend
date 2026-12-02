@@ -1,7 +1,13 @@
 import { OtpDeliveryService } from "./otp-delivery.service.js";
 import { authConfig } from "./auth.config.js";
+import { Logger } from "@nestjs/common";
+import type { MockInstance } from "vitest";
 
 describe("OTP delivery", () => {
+  let warning: MockInstance;
+  beforeEach(() => {
+    warning = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => {});
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -30,24 +36,64 @@ describe("OTP delivery", () => {
     expect(payload.sender.email).toBe("sender@example.com");
   });
 
-  it("returns a generic failure when the provider rejects the message", async () => {
+  it.each([
+    [400, "private sender error"],
+    [401, "private API key error"],
+    [403, "private account activation error"],
+    [429, "private quota error"],
+    [503, "private provider error"],
+    [200, '{"error":"not accepted"}'],
+    [201, '{"messageId":""}'],
+    [200, "invalid JSON response"],
+  ])(
+    "rejects Brevo failure %s without exposing provider details",
+    async (status, body) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response(body, { status })),
+      );
+      const service = new OtpDeliveryService({
+        ...authConfig(),
+        emailDriver: "brevo",
+        brevoApiKey: "test-key",
+        emailFrom: "sender@example.com",
+      });
+      await expect(
+        service.send("email", "parent@example.com", "123456"),
+      ).rejects.toThrow("OTP delivery failed. Try again later.");
+      expect(warning).toHaveBeenCalledWith({
+        event: "otp_delivery_failed",
+        provider: "brevo",
+        httpStatus: status,
+        reason: status < 300 ? "invalid_response" : "provider_rejection",
+      });
+    },
+  );
+
+  it("handles a Brevo timeout without leaking recipient, code or credentials", async () => {
     vi.stubGlobal(
       "fetch",
       vi
         .fn()
-        .mockResolvedValue(
-          new Response("private provider detail", { status: 401 }),
+        .mockRejectedValue(
+          new DOMException("private transport detail", "TimeoutError"),
         ),
     );
     const service = new OtpDeliveryService({
       ...authConfig(),
       emailDriver: "brevo",
-      brevoApiKey: "test-key",
+      brevoApiKey: "private-key",
       emailFrom: "sender@example.com",
     });
     await expect(
       service.send("email", "parent@example.com", "123456"),
     ).rejects.toThrow("OTP delivery failed. Try again later.");
+    expect(warning).toHaveBeenCalledWith({
+      event: "otp_delivery_failed",
+      provider: "brevo",
+      httpStatus: null,
+      reason: "timeout",
+    });
   });
 
   it("rejects the development logger in production", async () => {
