@@ -49,11 +49,11 @@ Restart/redeploy the service, check `/instance/connectionState/loobies` with the
 
 ## 4. Deploy NestJS
 
-Use root `render.yaml`. Set database, CORS_ORIGIN to the actual frontend origin, Brevo fields, S3 fields and Evolution URL/key. Render injects PORT; app binds 0.0.0.0. Keep frontend secrets absent. The free setup sets EVOLUTION_TIMEOUT_MS=90000 to allow a cold service to wake; the frontend needs a matching login-request timeout and should avoid duplicate clicks. The OTP response's expiresAt remains authoritative.
+The root `render.yaml` is an optional Render configuration. Set the database, CORS origin, private storage and Evolution settings in the backend environment. For Gmail SMTP set `OTP_EMAIL_DRIVER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` on a host with outbound access to `smtp.gmail.com:465`. Render Free blocks this port and needs an email provider using HTTPS before it can send email OTP.
 
 For the first deployment, run `npm ci && npm run build`, then `npm run migration:run:prod` from a trusted environment with MIGRATION_DATABASE_URL set to the **direct** Neon app connection. The command serializes migration runners with a session advisory lock. Back up existing data and inspect duplicate-case emails/approved transfer references/open allocations before applying unique constraints. The command is not run in application startup. Never reuse the Evolution database URL here.
 
-Verify `/health/live`, `/health`, `/version`, `/products`, `/api/docs-json`, public media, and protected topup proofs. Set Brevo authorized outbound IPs according to Render's actual outbound addresses if account restrictions are enabled. No outbound SMTP port is required: Brevo uses HTTPS.
+Verify `/health/live`, `/health`, `/version`, `/products`, `/api/docs-json`, public media, protected topup proofs and real Gmail receipt from the host.
 
 ## CI/CD and rollback
 
@@ -63,4 +63,4 @@ Render Free lacks the paid pre-deploy job facility; migration is explicitly a se
 
 ## Actual status
 
-Files and local tests are prepared. No Neon/Render/Upstash project, bucket or live deployment has been provisioned in this continuation; account access and credentials are still required. No cloud restart/recovery or remote CI run is claimed. Brevo currently rejects sending with SMTP account activation pending. See [provider status](delivery/provider-status.md).
+The repository contains a tested deployment image and a manual Render workflow. The live host configuration, provider credentials, migrations and OTP delivery are deployment checks. Gmail was verified locally. See [provider status](delivery/provider-status.md).

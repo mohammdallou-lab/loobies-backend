@@ -14,6 +14,7 @@ import { InventoryModule } from "../inventory/inventory.module.js";
 import { CatalogStockService } from "./catalog-stock.service.js";
 import { PublicCatalogController } from "./public-catalog.controller.js";
 import { CatalogMediaController } from "./catalog-media.controller.js";
+import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { CatalogMediaController } from "./catalog-media.controller.js";
   ],
   providers: [
     CatalogStockService,
+    StorageCleanupWorker,
     {
       provide: PRODUCT_IMAGE_STORAGE,
       useClass: LocalProductImageStorageService,

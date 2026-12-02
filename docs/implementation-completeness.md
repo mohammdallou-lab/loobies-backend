@@ -4,7 +4,7 @@
 
 Auth with password, channel OTP, multiple sessions, password recovery and verified identity changes; own profile and child records; product catalogue, private images and contact links; saved cart/favourites and mixed checkout; exact points, manual topups and audit ledger; garment submissions, inspection and publication; orders, sale bundles, monthly rentals, subscriptions, box curation, exchange and keep; administrator settings, users, notifications and task views.
 
-The integration suite checks user ownership, identity changes and session revocation, child edits/archiving, contact-link permissions, box selection and rollback, wallet debit/idempotency, competing stock and mixed checkout rollback. A disposable UTF-8 PostgreSQL database was used, not the project database. Ten migrations, downgrade safeguards, four auth tests, thirteen API scenarios and the existing E2E pass; 37 unit tests and lint pass.
+The integration suite checks ownership and account changes, box selection and rollback, exact wallet debits, competing stock, mixed checkout and durable image cleanup. A disposable UTF-8 PostgreSQL database was used. Eleven migrations, downgrade safeguards, four auth tests, fourteen API workflows, a cleanup worker integration test and E2E passed. All 40 unit tests and lint passed.
 
 ## Still required for an end-to-end delivery
 
@@ -14,6 +14,6 @@ The integration suite checks user ownership, identity changes and session revoca
 - WhatsApp cloud Evolution deployment, pairing and restart recovery require separate real verification.
 - User account password recovery currently uses a generic response for both existing and non-existing accounts; verify UI does not reveal account existence.
 - Existing draft/quote tables have no public endpoints; current checkout reprices at confirmation. The approved MVP does not require worker/delivery or order cancellation routes.
-- npm audit reports three moderate advisories involving TypeORM's glob/minimatch dependency chain; its suggested fix is a major TypeORM upgrade, which requires separate compatibility and migration testing.
+- TypeORM 1.1.3 replaced the dependency chain behind the three earlier advisories. Migration and integration checks passed, and npm audit reported zero known vulnerabilities at verification time.
 
 This status describes verified backend behaviour and explicitly does not assert complete production readiness or frontend acceptance.

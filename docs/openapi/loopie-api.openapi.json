@@ -15,6 +15,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -30,6 +33,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -45,6 +51,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -60,6 +69,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -85,6 +97,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -110,6 +125,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -135,6 +153,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -160,6 +181,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -185,6 +209,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -210,6 +237,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -225,6 +255,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -252,6 +285,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -271,6 +307,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -300,6 +339,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -325,6 +367,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -350,6 +395,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -379,6 +427,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -408,6 +459,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -437,6 +491,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -466,6 +523,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -544,6 +604,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -580,6 +643,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -615,6 +681,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -658,6 +727,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -684,6 +756,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -710,6 +785,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -753,6 +831,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -827,6 +908,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -873,6 +957,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -916,6 +1003,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -945,6 +1035,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -971,6 +1064,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -993,6 +1089,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1015,6 +1114,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1073,6 +1175,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1118,6 +1223,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1144,6 +1252,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1173,6 +1284,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1207,6 +1321,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -1404,6 +1521,9 @@
           },
           "400": {
             "description": "Invalid query parameters."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Get admin products",
@@ -1484,6 +1604,9 @@
           },
           "400": {
             "description": "Invalid product data or images."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Create admin product",
@@ -1680,6 +1803,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Export admin products as CSV",
@@ -1721,6 +1847,9 @@
           },
           "400": {
             "description": "Invalid product UUID."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Get admin product by ID",
@@ -1798,7 +1927,8 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    }
+                    },
+                    "description": "IDs of the existing images to keep. Omit to keep all. For multipart, send repeated values or a JSON array string. Send [] with replacement images to keep none."
                   },
                   "newImages": {
                     "type": "array",
@@ -1859,7 +1989,8 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    }
+                    },
+                    "description": "IDs of the existing images to keep. Omit to keep all. For multipart, send repeated values or a JSON array string. Send [] with replacement images to keep none."
                   },
                   "newImages": {
                     "type": "array",
@@ -1887,6 +2018,9 @@
           },
           "400": {
             "description": "Invalid product data or images."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Update admin product",
@@ -1938,6 +2072,9 @@
           },
           "400": {
             "description": "Invalid action or unsupported product status transition."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Perform product action",
@@ -2132,6 +2269,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2163,6 +2303,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2195,6 +2338,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2227,6 +2373,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2253,6 +2402,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2270,6 +2422,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2306,6 +2461,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2351,6 +2509,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2377,6 +2538,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2416,6 +2580,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2442,6 +2609,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2470,6 +2640,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2496,6 +2669,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2576,6 +2752,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2610,6 +2789,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2629,6 +2811,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2664,6 +2849,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2707,6 +2895,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2787,6 +2978,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2818,6 +3012,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2860,6 +3057,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2895,6 +3095,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -2980,6 +3183,9 @@
           },
           "403": {
             "description": "You do not have permission to access this resource."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -3039,6 +3245,9 @@
           },
           "409": {
             "description": "Idempotency key conflicts with an existing request."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -3076,6 +3285,9 @@
           },
           "403": {
             "description": "You do not have permission to access this resource."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -3127,6 +3339,9 @@
           },
           "404": {
             "description": "Order not found."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -3189,6 +3404,9 @@
           },
           "409": {
             "description": "Order cannot be updated because of a business rule or concurrent modification."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "security": [
@@ -3237,6 +3455,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3293,6 +3514,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3328,6 +3552,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3357,6 +3584,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3429,6 +3659,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3474,6 +3707,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3509,6 +3745,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3544,6 +3783,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3582,6 +3824,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3658,6 +3903,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3684,6 +3932,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3718,6 +3969,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3744,6 +3998,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3778,6 +4035,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3804,6 +4064,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3838,6 +4101,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3876,6 +4142,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3911,6 +4180,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3954,6 +4226,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -3983,6 +4258,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4037,6 +4315,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4081,6 +4362,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4116,6 +4400,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4170,6 +4457,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4205,6 +4495,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4248,6 +4541,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4293,6 +4589,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4322,6 +4621,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4356,6 +4658,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4401,6 +4706,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4459,6 +4767,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4494,6 +4805,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4539,6 +4853,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4584,6 +4901,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4629,6 +4949,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4655,6 +4978,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4726,6 +5052,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4823,6 +5152,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4877,6 +5209,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4948,6 +5283,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -4993,6 +5331,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5038,6 +5379,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5067,6 +5411,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5092,6 +5439,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5126,6 +5476,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5171,6 +5524,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5197,6 +5553,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5216,6 +5575,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5323,6 +5685,9 @@
           },
           "403": {
             "description": "Only users with the USER role can create sale requests."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Create sale request",
@@ -5360,6 +5725,9 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5405,6 +5773,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5443,6 +5814,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5481,6 +5855,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5559,6 +5936,9 @@
           },
           "403": {
             "description": "Only administrators can access this endpoint."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "List all sale requests",
@@ -5595,6 +5975,9 @@
           },
           "403": {
             "description": "Only administrators can access this endpoint."
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "summary": "Get sale request details",
@@ -5639,6 +6022,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5665,6 +6051,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5710,6 +6099,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5755,6 +6147,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
           }
         },
         "tags": [
@@ -5770,12 +6165,16 @@
   },
   "info": {
     "title": "Loobies Backend API",
-    "description": "Frontend integration preview. Money and points are exact decimal STRINGS, never rounded; 1 SYP = 1 point. Pickup at Loobies only. Rental durations are months and start on physical pickup. API workflows have passed isolated integration checks; apply the new migration before connecting a development frontend. Production email delivery is not activated yet.",
-    "version": "0.2.0-integration-preview",
+    "description": "Money and points are exact decimal strings. One Syrian pound equals one point. Orders are picked up at Loobies. Rental durations are measured in months from physical pickup. Authentication uses the /api/v1 prefix. Other domains use the paths shown in this specification.",
+    "version": "0.3.0",
     "contact": {}
   },
   "tags": [],
   "servers": [
+    {
+      "url": "/",
+      "description": "Same host as Swagger UI"
+    },
     {
       "url": "http://localhost:3000",
       "description": "Default local backend; replace with the deployed backend URL"
@@ -9316,6 +9715,60 @@
           "address",
           "enabled"
         ]
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "success",
+          "statusCode",
+          "timestamp",
+          "path",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "path": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "responses": {
+      "ApiError": {
+        "description": "Error details and request identifier for troubleshooting.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       }
     }
   }

@@ -512,6 +512,20 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | min_age_months | integer | YES |  |
 | max_age_months | integer | YES |  |
 
+## storage_cleanup_jobs
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| storage_key | text | NO |  |
+| status | text | NO |  |
+| attempts | integer | NO |  |
+| available_at | timestamp with time zone | NO |  |
+| lease_until | timestamp with time zone | YES |  |
+| lease_token | uuid | YES |  |
+| created_at | timestamp with time zone | NO |  |
+| updated_at | timestamp with time zone | NO |  |
+
 ## subscription_cycles
 
 | Column | PostgreSQL type | Nullable | Key |

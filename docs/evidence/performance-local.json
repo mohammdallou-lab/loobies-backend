@@ -1,11 +1,12 @@
 {
-  "at": "2026-12-02T15:38:56.366Z",
+  "at": "2026-12-02T20:41:56.120Z",
   "scenario": "public products, first page, page size 10",
-  "environment": "Local Windows Node 24, disposable PostgreSQL 17, integration fixtures; warm process",
-  "requests": 60,
-  "concurrency": 5,
+  "environment": "Node v24.13.1, PostgreSQL 17, disposable local catalogue, warm application",
+  "requests": 240,
+  "concurrency": 12,
   "failures": 0,
-  "p50Ms": 9.44,
-  "p95Ms": 21.97,
-  "maxMs": 54.91
+  "p50Ms": 21.13,
+  "p95Ms": 37.02,
+  "maxMs": 180.3,
+  "fixtureProducts": 5011
 }

@@ -384,6 +384,17 @@ erDiagram
     integer min_age_months
     integer max_age_months
   }
+  storage_cleanup_jobs {
+    uuid id PK
+    text storage_key
+    text status
+    integer attempts
+    timestamp_with_time_zone available_at
+    timestamp_with_time_zone lease_until
+    uuid lease_token
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
   subscription_cycles {
     uuid id PK
     date period_start

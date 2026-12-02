@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { unlink, writeFile, mkdir } from "node:fs/promises";
+import { unlink, writeFile, mkdir, readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -136,6 +136,46 @@ await test("API workflows preserve identity, exact points and physical stock", a
           assert.ok(exported.tables >= 40);
         }
         const schema = buildOpenApiDocument(app);
+        if (process.env.OPENAPI_VERIFY === "1") {
+          const committed = JSON.parse(
+            await readFile("docs/openapi/loopie-api.openapi.json", "utf8"),
+          );
+          assert.deepEqual(
+            JSON.parse(JSON.stringify(schema)),
+            committed,
+            "Regenerate OpenAPI from the API integration test",
+          );
+        }
+        const operationIds = new Set();
+        for (const [path, methods] of Object.entries(schema.paths)) {
+          for (const operation of Object.values(methods)) {
+            assert.ok(
+              operation.operationId,
+              "Missing operation ID for " + path,
+            );
+            assert.ok(
+              !operationIds.has(operation.operationId),
+              "Duplicate operation ID " + operation.operationId,
+            );
+            operationIds.add(operation.operationId);
+          }
+        }
+        function checkReferences(value) {
+          if (!value || typeof value !== "object") return;
+          if (typeof value.$ref === "string" && value.$ref.startsWith("#/")) {
+            const target = value.$ref
+              .slice(2)
+              .split("/")
+              .reduce(
+                (current, part) =>
+                  current?.[part.replaceAll("~1", "/").replaceAll("~0", "~")],
+                schema,
+              );
+            assert.ok(target, "Invalid OpenAPI reference " + value.$ref);
+          }
+          for (const nested of Object.values(value)) checkReferences(nested);
+        }
+        checkReferences(schema);
         assert.equal(
           schema.components.schemas.RentalOptionDto.properties.pricePoints.type,
           "string",
@@ -167,7 +207,13 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await client.get("/health/live").expect(200);
         await client.get("/health").expect(200);
         await client.get("/version").expect(200);
-        await client.get("/admin/settings").expect(401);
+        const unauthorized = await client.get("/admin/settings").expect(401);
+        assert.equal(unauthorized.body.success, false);
+        assert.equal(unauthorized.body.statusCode, 401);
+        assert.equal(
+          unauthorized.body.requestId,
+          unauthorized.headers["x-request-id"],
+        );
         await as(client.get("/admin/settings"), buyer).expect(403);
         const sizes = await as(client.put("/admin/settings/sizes"))
           .send([
@@ -1081,20 +1127,6 @@ await test("API workflows preserve identity, exact points and physical stock", a
         assert.equal(await balance(customer), before);
       },
     );
-    if (process.env.PERFORMANCE_EXPORT_PATH) {
-      await app.listen(0, "127.0.0.1");
-      const { benchmark } = await import("../scripts/benchmark.mjs");
-      const result = await benchmark(
-        "http://127.0.0.1:" + app.getHttpServer().address().port,
-      );
-      result.environment =
-        "Local Windows Node 24, disposable PostgreSQL 17, integration fixtures; warm process";
-      assert.equal(result.failures, 0);
-      await writeFile(
-        process.env.PERFORMANCE_EXPORT_PATH,
-        JSON.stringify(result, null, 2) + "\n",
-      );
-    }
     await t.test(
       "mixed sale and rental rolls back as one transaction",
       async () => {
@@ -1361,11 +1393,80 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.get("/wallet"), suspended).expect(401);
       },
     );
+    await t.test(
+      "replacing a product image commits a cleanup job and deletes the obsolete file",
+      async () => {
+        const p = await product("Cleanup fixture");
+        const [old] = await db.query(
+          "SELECT storage_key FROM product_images WHERE product_id=$1",
+          [p.id],
+        );
+        const response = await as(client.patch("/admin/products/" + p.id))
+          .field("retainedImages", "[]")
+          .attach("newImages", png, {
+            filename: "replacement.png",
+            contentType: "image/png",
+          })
+          .expect(200);
+        for (const key of response.body.images) files.add(key);
+        const [job] = await db.query(
+          "SELECT status FROM storage_cleanup_jobs WHERE storage_key=$1",
+          [old.storage_key],
+        );
+        assert.ok(job);
+        const { StorageCleanupWorker } =
+          await import("../dist/modules/catalog/storage-cleanup.worker.js");
+        await app.get(StorageCleanupWorker).poll();
+        const [completed] = await db.query(
+          "SELECT status FROM storage_cleanup_jobs WHERE storage_key=$1",
+          [old.storage_key],
+        );
+        assert.equal(completed.status, "completed");
+        await assert.rejects(
+          readFile(
+            resolve(process.env.STORAGE_ROOT ?? "uploads", old.storage_key),
+          ),
+          { code: "ENOENT" },
+        );
+        await client.get("/media/" + response.body.images[0]).expect(200);
+      },
+    );
+    if (process.env.PERFORMANCE_EXPORT_PATH) {
+      const { benchmark } = await import("../scripts/benchmark.mjs");
+      await db.query(
+        `WITH fixtures AS (
+          INSERT INTO products(name,status,seller_id)
+          SELECT 'Benchmark garment ' || n,'ACTIVE',$1 FROM generate_series(1,5000) n
+          RETURNING id
+        )
+        INSERT INTO product_variants(sku,available_qty,product_id,size_id,price_points)
+        SELECT 'BENCH-' || id,5,id,$2,12.5 FROM fixtures`,
+        [admin.id, sizeId],
+      );
+      await db.query("ANALYZE products");
+      await db.query("ANALYZE product_variants");
+      await app.listen(0, "127.0.0.1");
+      const result = await benchmark(
+        "http://127.0.0.1:" + app.getHttpServer().address().port,
+        { requests: 240, concurrency: 12 },
+      );
+      const [{ products }] = await db.query(
+        "SELECT count(*)::int AS products FROM products WHERE status='ACTIVE' AND \"deletedAt\" IS NULL",
+      );
+      result.fixtureProducts = products;
+      result.environment = `Node ${process.version}, PostgreSQL 17, disposable local catalogue, warm application`;
+      assert.equal(result.failures, 0);
+      await writeFile(
+        process.env.PERFORMANCE_EXPORT_PATH,
+        JSON.stringify(result, null, 2) + "\n",
+      );
+    }
   } finally {
     await app.close();
-    const uploadRoot = resolve("uploads") + sep;
+    const storageRoot = process.env.STORAGE_ROOT ?? "uploads";
+    const uploadRoot = resolve(storageRoot) + sep;
     for (const key of files) {
-      const file = resolve("uploads", key);
+      const file = resolve(storageRoot, key);
       assert.ok(file.startsWith(uploadRoot));
       await unlink(file).catch((e) => {
         if (e.code !== "ENOENT") throw e;

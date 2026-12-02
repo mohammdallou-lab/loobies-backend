@@ -5,7 +5,6 @@ import {
   ConflictException,
   Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -838,6 +837,13 @@ export class CatalogAdminService {
         removedKeys.push(...removed.map((image) => image.storageKey));
         if (removed.length)
           await images.delete(removed.map((image) => image.id));
+        for (const key of removedKeys.filter((key) =>
+          key.startsWith("products/"),
+        ))
+          await manager.query(
+            "INSERT INTO storage_cleanup_jobs(storage_key) VALUES($1) ON CONFLICT(storage_key) DO NOTHING",
+            [key],
+          );
         // Move retained sort positions out of the target range before reordering.
         for (let i = 0; i < retainedIds.length; i++)
           await images.update(retainedIds[i], { sortOrder: 1000 + i });
@@ -860,15 +866,6 @@ export class CatalogAdminService {
       );
       throw error;
     }
-    const cleanup = await Promise.allSettled(
-      removedKeys
-        .filter((key) => key.startsWith("products/"))
-        .map((key) => this.storageService.delete(key)),
-    );
-    if (cleanup.some((result) => result.status === "rejected"))
-      new Logger(CatalogAdminService.name).warn(
-        "Obsolete image cleanup needs a retry",
-      );
     return this.getAdminProductById(id);
   }
 }

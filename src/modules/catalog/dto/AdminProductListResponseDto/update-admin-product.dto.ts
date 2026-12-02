@@ -25,6 +25,14 @@ export enum UpdatePublicationStatus {
 // multipart/form-data قد يرسل المصفوفة كقيمة واحدة أو كمصفوفة
 const toArray = ({ value }: { value: unknown }) => {
   if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value === "string" && value.trimStart().startsWith("[")) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // Pass malformed input through so UUID validation rejects it.
+    }
+  }
   return Array.isArray(value) ? value : [value];
 };
 

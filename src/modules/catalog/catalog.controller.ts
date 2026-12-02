@@ -234,6 +234,8 @@ export class CatalogController {
         retainedImages: {
           type: "array",
           items: { type: "string", format: "uuid" },
+          description:
+            "IDs of the existing images to keep. Omit to keep all. For multipart, send repeated values or a JSON array string. Send [] with replacement images to keep none.",
         },
         newImages: {
           type: "array",

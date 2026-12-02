@@ -25,7 +25,10 @@ flowchart LR
   WEB[Frontend SPA] --> API[NestJS modular monolith]
   API --> PG[(Neon PostgreSQL)]
   API --> FILES[Private Neon S3 storage]
-  API --> BREVO[Brevo transactional email]
+  API --> MAIL[Gmail SMTP]
+  API --> WORKER[Product image cleanup worker]
+  WORKER --> PG
+  WORKER --> FILES
   API --> EVO[Evolution separate web service]
   EVO --> EVOPG[(Isolated Evolution PostgreSQL database)]
   EVO --> REDIS[Durable Upstash Redis]
@@ -40,7 +43,7 @@ The approved deployment target is fully cloud-hosted and uses free plans. This i
 | --- | --- |
 | Users/Auth | Account provisioning through Users; password/OTP/sessions through Auth |
 | Wallets | Wallet and immutable-source ledger, exact debit/credit |
-| Catalogue | Products/variants/images and sale stock |
+| Catalogue | Products, variants, images, sale stock and the durable image cleanup queue |
 | Inventory/Care | Physical garment units, allocations and care events |
 | Orders | Server-priced purchase snapshots and pickup transitions |
 | PointTopups/SaleRequests | Manual settlement and inspected garment intake |
@@ -82,8 +85,8 @@ Subscriptions: one open contract per child; explicit cycle payment with actual r
 
 [Actual schema and ERD](docs/database/database-schema.md) are exported from migrated disposable PostgreSQL. [OpenAPI](docs/openapi/loopie-api.openapi.json) is generated from the same application. [Testing](docs/testing.md), [performance scope](docs/performance.md) and [deployment/runbook](docs/deployment.md) distinguish prepared configuration from observed live outcomes.
 
-Health liveness avoids DB calls; readiness checks PostgreSQL. Production migration command uses a direct connection and an advisory deployment lock, then releases the tested code. Render upload files must use private remote S3; no customer receipt is made public. Brevo/Evolution credentials stay server-side, outside Git and browser bundles.
+Health liveness avoids DB calls and readiness checks PostgreSQL. The production migration command uses a direct connection and an advisory lock. Hosts with ephemeral filesystems use private remote storage. Gmail and Evolution credentials stay in the backend environment.
 
 ## Explicit limits
 
-Cloud accounts and deployment are not yet provisioned in this continuation. Brevo real sending is blocked by account SMTP activation. Evolution cloud pairing/restart recovery remain to test. No production capacity claim or remote CI run is fabricated. Guest cart and favourites can be merged into the user account. Profile, verified identity changes, password recovery, child archive, contact links, administrator box curation and atomic mixed checkout are implemented. The global fulfilment transaction lock serializes stock changes for correctness in the prototype; its throughput must be measured before scaling. Real frontend acceptance and live provider tests remain outstanding.
+The global fulfilment transaction lock serializes stock changes across sales, rentals and subscriptions. Measure checkout throughput on the target host before scaling writes. The catalogue benchmark covers reads on a warm local instance. Real frontend acceptance, Gmail delivery from the target host and Evolution pairing and restart recovery are deployment checks.

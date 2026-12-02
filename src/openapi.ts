@@ -34,14 +34,15 @@ const publicOperations = new Set([
 export function buildOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("Loobies Backend API")
-    .setVersion("0.2.0-integration-preview")
+    .setVersion("0.3.0")
     .setDescription(
-      "Frontend integration preview. Money and points are exact decimal STRINGS, never rounded; 1 SYP = 1 point. Pickup at Loobies only. Rental durations are months and start on physical pickup. API workflows have passed isolated integration checks; apply the new migration before connecting a development frontend. Production email delivery is not activated yet.",
+      "Money and points are exact decimal strings. One Syrian pound equals one point. Orders are picked up at Loobies. Rental durations are measured in months from physical pickup. Authentication uses the /api/v1 prefix. Other domains use the paths shown in this specification.",
     )
     .addBearerAuth(
       { type: "http", scheme: "bearer", bearerFormat: "JWT" },
       "access-token",
     )
+    .addServer("/", "Same host as Swagger UI")
     .addServer(
       "http://localhost:3000",
       "Default local backend; replace with the deployed backend URL",
@@ -56,6 +57,32 @@ export function buildOpenApiDocument(app: INestApplication) {
       PickupSettingsItemDto,
     ],
   });
+  document.components ??= {};
+  document.components.schemas ??= {};
+  document.components.schemas.ApiError = {
+    type: "object",
+    required: ["success", "statusCode", "timestamp", "path", "message"],
+    properties: {
+      success: { type: "boolean", enum: [false] },
+      statusCode: { type: "integer" },
+      timestamp: { type: "string", format: "date-time" },
+      path: { type: "string" },
+      requestId: { type: "string" },
+      message: {
+        oneOf: [
+          { type: "string" },
+          { type: "object", additionalProperties: true },
+        ],
+      },
+    },
+  };
+  document.components.responses ??= {};
+  document.components.responses.ApiError = {
+    description: "Error details and request identifier for troubleshooting.",
+    content: {
+      "application/json": { schema: { $ref: getSchemaPath("ApiError") } },
+    },
+  };
   for (const [path, methods] of Object.entries(document.paths))
     for (const [method, operation] of Object.entries(methods ?? {})) {
       if (
@@ -68,6 +95,9 @@ export function buildOpenApiDocument(app: INestApplication) {
       operation.security = publicOperations.has(`${method} ${path}`)
         ? []
         : [{ "access-token": [] }];
+      operation.responses.default ??= {
+        $ref: "#/components/responses/ApiError",
+      };
     }
   const registration = document.components?.schemas?.RegisterUserDto;
   if (registration && "properties" in registration)
