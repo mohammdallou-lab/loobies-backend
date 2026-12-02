@@ -1,3 +1,5 @@
+> Latest local run: ten migrations, four Auth integration cases, thirteen API scenarios, one E2E, and 35 unit tests passed. Identity-change ownership/session revocation, children, contact links and subscription box curation were added to the integration suite. The historical counts below refer to the prior run.
+
 # Verification and reproducibility
 
 ## Observed run on 2026-12-02

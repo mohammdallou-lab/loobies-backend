@@ -22,6 +22,22 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | notification_id | text | NO | PK |
 | read_at | timestamp with time zone | NO |  |
 
+## auth_actions
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| user_id | uuid | NO | FK |
+| purpose | text | NO |  |
+| channel | text | NO |  |
+| destination | text | NO |  |
+| auth_version | integer | NO |  |
+| code_digest | text | NO |  |
+| attempts | integer | NO |  |
+| created_at | timestamp with time zone | NO |  |
+| expires_at | timestamp with time zone | NO |  |
+| consumed_at | timestamp with time zone | YES |  |
+
 ## box_items
 
 | Column | PostgreSQL type | Nullable | Key |
@@ -67,6 +83,25 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | product_variant_id | uuid | NO | PK, FK |
 | quantity | integer | NO |  |
 
+## cart_lines
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| cart_id | uuid | NO | FK |
+| kind | text | NO |  |
+| selection | jsonb | NO |  |
+| fingerprint | text | NO |  |
+| quantity | integer | NO |  |
+
+## cart_merges
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| cart_id | uuid | NO | PK, FK |
+| request_key | uuid | NO | PK |
+| request_hash | text | NO |  |
+
 ## carts
 
 | Column | PostgreSQL type | Nullable | Key |
@@ -74,6 +109,17 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | id | uuid | NO | PK |
 | updated_at | timestamp with time zone | NO |  |
 | user_id | uuid | NO | FK |
+
+## checkout_results
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| checkout_id | uuid | NO | PK, FK |
+| ordinal | integer | NO | PK |
+| charged_points | numeric | NO |  |
+| order_id | uuid | YES | FK |
+| rental_id | uuid | YES | FK |
+| subscription_id | uuid | YES | FK |
 
 ## children
 
@@ -86,6 +132,7 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | style | text | YES |  |
 | created_at | timestamp with time zone | NO |  |
 | user_id | uuid | NO | FK |
+| archived_at | timestamp with time zone | YES |  |
 
 ## contact_us
 
@@ -113,6 +160,14 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | replacement_box_id | uuid | YES | FK |
 | requested_size_id | uuid | NO | FK |
 | fee_points | numeric | NO |  |
+
+## favorite_products
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| user_id | uuid | NO | PK, FK |
+| product_id | uuid | NO | PK, FK |
+| created_at | timestamp with time zone | NO |  |
 
 ## garment_allocations
 
@@ -244,6 +299,7 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | user_id | uuid | YES | FK |
 | channel | text | YES |  |
 | destination | text | YES |  |
+| auth_version | integer | NO |  |
 
 ## pickup_locations
 
@@ -535,6 +591,17 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | size_id | uuid | NO | FK |
 | reviewed_by | uuid | YES | FK |
 
+## unified_checkouts
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| user_id | uuid | NO | FK |
+| request_key | uuid | NO |  |
+| request_hash | text | NO |  |
+| total_points | numeric | NO |  |
+| created_at | timestamp with time zone | NO |  |
+
 ## users
 
 | Column | PostgreSQL type | Nullable | Key |
@@ -551,6 +618,8 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | status | USER-DEFINED | NO |  |
 | locale | character varying | NO |  |
 | city | text | YES |  |
+| auth_version | integer | NO |  |
+| theme | text | NO |  |
 
 ## wallet_entries
 

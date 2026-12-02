@@ -11,6 +11,19 @@ erDiagram
     text notification_id PK
     timestamp_with_time_zone read_at
   }
+  auth_actions {
+    uuid id PK
+    uuid user_id FK
+    text purpose
+    text channel
+    text destination
+    integer auth_version
+    text code_digest
+    integer attempts
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone expires_at
+    timestamp_with_time_zone consumed_at
+  }
   box_items {
     uuid id PK
     USER-DEFINED status
@@ -44,10 +57,31 @@ erDiagram
     uuid product_variant_id PK,FK
     integer quantity
   }
+  cart_lines {
+    uuid id PK
+    uuid cart_id FK
+    text kind
+    jsonb selection
+    text fingerprint
+    integer quantity
+  }
+  cart_merges {
+    uuid cart_id PK,FK
+    uuid request_key PK
+    text request_hash
+  }
   carts {
     uuid id PK
     timestamp_with_time_zone updated_at
     uuid user_id FK
+  }
+  checkout_results {
+    uuid checkout_id PK,FK
+    integer ordinal PK
+    numeric charged_points
+    uuid order_id FK
+    uuid rental_id FK
+    uuid subscription_id FK
   }
   children {
     uuid id PK
@@ -57,6 +91,7 @@ erDiagram
     text style
     timestamp_with_time_zone created_at
     uuid user_id FK
+    timestamp_with_time_zone archived_at
   }
   contact_us {
     uuid id PK
@@ -78,6 +113,11 @@ erDiagram
     uuid replacement_box_id FK
     uuid requested_size_id FK
     numeric fee_points
+  }
+  favorite_products {
+    uuid user_id PK,FK
+    uuid product_id PK,FK
+    timestamp_with_time_zone created_at
   }
   garment_allocations {
     uuid id PK
@@ -176,6 +216,7 @@ erDiagram
     uuid user_id FK
     text channel
     text destination
+    integer auth_version
   }
   pickup_locations {
     uuid id PK
@@ -404,6 +445,14 @@ erDiagram
     uuid size_id FK
     uuid reviewed_by FK
   }
+  unified_checkouts {
+    uuid id PK
+    uuid user_id FK
+    uuid request_key
+    text request_hash
+    numeric total_points
+    timestamp_with_time_zone created_at
+  }
   users {
     uuid id PK
     timestamp_with_time_zone createdAt
@@ -417,6 +466,8 @@ erDiagram
     USER-DEFINED status
     character_varying locale
     text city
+    integer auth_version
+    text theme
   }
   wallet_entries {
     uuid id PK
@@ -441,6 +492,7 @@ erDiagram
   }
   users ||--o{ admin_audit_events : "actor_id"
   users ||--o{ admin_notification_reads : "user_id"
+  users ||--o{ auth_actions : "user_id"
   boxes ||--o{ box_items : "box_id"
   users ||--o{ boxes : "picked_up_by"
   pickup_locations ||--o{ boxes : "pickup_location_id"
@@ -452,13 +504,21 @@ erDiagram
   users ||--o{ care_events : "performed_by"
   carts ||--o{ cart_items : "cart_id"
   product_variants ||--o{ cart_items : "product_variant_id"
+  carts ||--o{ cart_lines : "cart_id"
+  carts ||--o{ cart_merges : "cart_id"
   users ||--o{ carts : "user_id"
+  unified_checkouts ||--o{ checkout_results : "checkout_id"
+  orders ||--o{ checkout_results : "order_id"
+  rentals ||--o{ checkout_results : "rental_id"
+  subscriptions ||--o{ checkout_results : "subscription_id"
   users ||--o{ children : "user_id"
   users ||--o{ contact_us : "created_by"
   users ||--o{ contact_us : "updated_by"
   boxes ||--o{ exchanges : "old_box_id"
   boxes ||--o{ exchanges : "replacement_box_id"
   sizes ||--o{ exchanges : "requested_size_id"
+  products ||--o{ favorite_products : "product_id"
+  users ||--o{ favorite_products : "user_id"
   box_items ||--o{ garment_allocations : "box_item_id"
   garment_units ||--o{ garment_allocations : "garment_unit_id"
   rentals ||--o{ garment_allocations : "rental_id"
@@ -518,6 +578,7 @@ erDiagram
   users ||--o{ trade_ins : "reviewed_by"
   sizes ||--o{ trade_ins : "size_id"
   users ||--o{ trade_ins : "user_id"
+  users ||--o{ unified_checkouts : "user_id"
   keep_purchases ||--o{ wallet_entries : "keep_purchase_id"
   orders ||--o{ wallet_entries : "order_id"
   point_topups ||--o{ wallet_entries : "point_topup_id"

@@ -896,6 +896,33 @@ await test("API workflows preserve identity, exact points and physical stock", a
           box = first.boxes[0];
         assert.equal(first.periodStart, null);
         assert.equal(box.items[0].keepPricePoints, "2.5");
+        const available = await db.query(
+          `SELECT id FROM garment_units WHERE garment_model_id=$1 AND id<>$2 ORDER BY id LIMIT 1`,
+          [model.body.id, box.items[0].unitId],
+        );
+        const curate = () =>
+          as(client.put("/admin/subscription-boxes/" + box.id + "/items")).send(
+            { unitIds: [available[0].id] },
+          );
+        await as(
+          client.put("/admin/subscription-boxes/" + box.id + "/items"),
+          buyer,
+        )
+          .send({ unitIds: [available[0].id] })
+          .expect(403);
+        await as(client.put("/admin/subscription-boxes/" + box.id + "/items"))
+          .send({ unitIds: [randomUUID()] })
+          .expect(409);
+        const unchanged = await as(
+          client.get("/admin/subscriptions/" + subscription),
+        ).expect(200);
+        assert.equal(
+          unchanged.body.cycles[0].boxes[0].items[0].unitId,
+          box.items[0].unitId,
+        );
+        const curated = await curate().expect(200);
+        assert.equal(curated.body.items[0].unitId, available[0].id);
+
         await as(client.get("/subscriptions/" + subscription), other).expect(
           404,
         );
@@ -1210,6 +1237,78 @@ await test("API workflows preserve identity, exact points and physical stock", a
         const login = await client
           .post("/api/v1/auth/login/email")
           .send({ email: customer.email, password: "NewPassword!123" })
+          .expect(200);
+        await client
+          .post("/api/v1/auth/otp/verify")
+          .send({
+            challengeId: login.body.challengeId,
+            code: deliveries.at(-1)[2],
+          })
+          .expect(200);
+      },
+    );
+    await t.test(
+      "identity changes, children and contact links enforce ownership",
+      async () => {
+        const customer = await account(),
+          email = randomUUID() + "@example.com";
+        const child = await as(client.post("/me/children"), customer)
+          .send({ nickname: "Child", birthMonth: "2024-01-01" })
+          .expect(201);
+        await as(client.patch("/me/children/" + child.body.id), other)
+          .send({ nickname: "Other" })
+          .expect(404);
+        await as(client.patch("/me/children/" + child.body.id), customer)
+          .send({ nickname: "Updated", heightCm: 95 })
+          .expect(200)
+          .then((r) => assert.equal(r.body.heightCm, 95));
+        await as(
+          client.delete("/me/children/" + child.body.id),
+          customer,
+        ).expect(204);
+        await as(client.get("/me/children"), customer)
+          .expect(200)
+          .then((r) => assert.equal(r.body.length, 0));
+        await as(client.post("/admin/contact-links"), buyer)
+          .send({ platform: "WEBSITE", url: "https://example.com" })
+          .expect(403);
+        await as(client.post("/admin/contact-links"))
+          .send({ platform: "WEBSITE", url: "javascript:alert(1)" })
+          .expect(400);
+        const link = await as(client.post("/admin/contact-links"))
+          .send({ platform: "WEBSITE", url: "https://example.com" })
+          .expect(201);
+        await client
+          .get("/contact-links")
+          .expect(200)
+          .then((r) => assert.ok(r.body.some((x) => x.id === link.body.id)));
+        await as(client.delete("/admin/contact-links/" + link.body.id)).expect(
+          204,
+        );
+        await client
+          .get("/contact-links")
+          .expect(200)
+          .then((r) => assert.ok(!r.body.some((x) => x.id === link.body.id)));
+        await as(client.post("/api/v1/auth/email-change/request"), customer)
+          .send({ currentPassword: "wrong", email })
+          .expect(401);
+        const change = await as(
+          client.post("/api/v1/auth/email-change/request"),
+          customer,
+        )
+          .send({ currentPassword: "Example!1234", email })
+          .expect(201);
+        const code = deliveries.at(-1)[2];
+        await as(client.post("/api/v1/auth/email-change/complete"), other)
+          .send({ challengeId: change.body.challengeId, code })
+          .expect(401);
+        await as(client.post("/api/v1/auth/email-change/complete"), customer)
+          .send({ challengeId: change.body.challengeId, code })
+          .expect(200);
+        await as(client.get("/wallet"), customer).expect(401);
+        const login = await client
+          .post("/api/v1/auth/login/email")
+          .send({ email, password: "Example!1234" })
           .expect(200);
         await client
           .post("/api/v1/auth/otp/verify")
