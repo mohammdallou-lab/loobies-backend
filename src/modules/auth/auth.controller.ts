@@ -43,7 +43,7 @@ export class AuthController {
     const user = await this.auth.validateCredentials(dto.password, {
       email: dto.email,
     });
-    return this.otp.request(user.id, "email");
+    return this.otp.request(user.id, "email", user.authVersion);
   }
 
   @Public()
@@ -54,7 +54,7 @@ export class AuthController {
     const user = await this.auth.validateCredentials(dto.password, {
       phoneNumber: dto.phoneNumber,
     });
-    return this.otp.request(user.id, "whatsapp");
+    return this.otp.request(user.id, "whatsapp", user.authVersion);
   }
 
   @Public()

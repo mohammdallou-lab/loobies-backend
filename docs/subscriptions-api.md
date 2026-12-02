@@ -26,4 +26,4 @@ All money is an exact decimal string. All non-public endpoints use the existing 
 - `POST /subscriptions/{id}/renew` with UUID Idempotency-Key and `sizeId,pickupLocationId`: only after the previous cycle ends and all its boxes have been returned/discarded. It uses current active plan pricing, with a new snapshot and explicit debit. No cron or automatic renewal.
 - `POST /subscriptions/{id}/close`: after all boxes are returned. This stops further manual renewal; it does not refund a period.
 
-Compatibility: the old schema contains PAUSED/CANCELLED enums, but this API does not expose a cancellation/refund or pause policy. Physical unit selection is currently automatic among ready units of the requested size; advanced style/season curation is not implemented.
+Compatibility: the old schema contains PAUSED/CANCELLED enums, but this API does not expose a cancellation/refund or pause policy. Physical unit selection is currently automatic among ready units of the requested size; an administrator may choose available units of the correct size using PUT /admin/subscription-boxes/{id}/items before the box is ready.

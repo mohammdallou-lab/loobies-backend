@@ -1069,6 +1069,158 @@ await test("API workflows preserve identity, exact points and physical stock", a
       );
     }
     await t.test(
+      "mixed sale and rental rolls back as one transaction",
+      async () => {
+        const customer = await account(),
+          p = await product("Mixed sale", "3.25", 1);
+        await fund(customer, "20");
+        const child = await as(client.post("/me/children"), customer)
+          .send({ nickname: "Child", birthMonth: "2024-01-01" })
+          .expect(201);
+        const model = await as(client.post("/admin/rentals/models"))
+          .send({ name: "Mixed rental" })
+          .expect(201);
+        await as(client.post("/admin/rentals/units"))
+          .send({
+            garmentModelId: model.body.id,
+            sizeId,
+            assetCode: randomUUID(),
+          })
+          .expect(201);
+        const option = await as(client.post("/admin/rentals/options"))
+          .send({
+            garmentModelId: model.body.id,
+            months: 1,
+            pricePoints: "5.5",
+          })
+          .expect(201);
+        const payload = {
+          pickupLocationId: pickupId,
+          items: [{ productId: p.id, variantId: p.variant, quantity: 1 }],
+          rentals: [
+            { priceOptionId: option.body.id, sizeId, childId: child.body.id },
+          ],
+          expectedTotalPoints: "8.75",
+        };
+        await as(client.post("/checkout"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send({ ...payload, expectedTotalPoints: "1" })
+          .expect(409);
+        assert.equal(await balance(customer), "20");
+        assert.equal(await stock(p.variant), 1);
+        const key = randomUUID(),
+          send = () =>
+            as(client.post("/checkout"), customer)
+              .set("Idempotency-Key", key)
+              .send(payload);
+        const [a, b] = await Promise.all([
+          send().expect(201),
+          send().expect(201),
+        ]);
+        assert.equal(a.body.id, b.body.id);
+        assert.equal(a.body.results.length, 2);
+        assert.equal(await balance(customer), "11.25");
+      },
+    );
+    await t.test(
+      "account recovery, profile, cart and atomic checkout",
+      async () => {
+        const customer = await account(),
+          item = await product("Mixed cart fixture", "7.25", 3);
+        await fund(customer, "50");
+        await as(client.patch("/api/v1/me"), customer)
+          .send({ name: "Updated parent", theme: "dark" })
+          .expect(200)
+          .then((r) => assert.equal(r.body.theme, "dark"));
+        await as(client.put("/favorites/" + item.id), customer).expect(200);
+        await as(client.get("/favorites"), customer)
+          .expect(200)
+          .then((r) => assert.equal(r.body.length, 1));
+        await as(client.delete("/favorites/" + item.id), other).expect(204);
+        const mergeKey = randomUUID(),
+          line = {
+            kind: "sale",
+            productId: item.id,
+            variantId: item.variant,
+            quantity: 2,
+          };
+        const merge = () =>
+          as(client.post("/cart/merge"), customer)
+            .set("Idempotency-Key", mergeKey)
+            .send({ lines: [line] });
+        await merge().expect(201);
+        await merge().expect(201);
+        await as(client.get("/cart"), customer)
+          .expect(200)
+          .then((r) => assert.equal(r.body.totalPoints, "14.5"));
+        const checkoutKey = randomUUID(),
+          checkout = () =>
+            as(client.post("/checkout"), customer)
+              .set("Idempotency-Key", checkoutKey)
+              .send({
+                useCart: true,
+                pickupLocationId: pickupId,
+                expectedTotalPoints: "14.5",
+              });
+        const [a, b] = await Promise.all([
+          checkout().expect(201),
+          checkout().expect(201),
+        ]);
+        assert.equal(a.body.id, b.body.id);
+        assert.equal(await balance(customer), "35.5");
+        await as(client.get("/checkouts/" + a.body.id), other).expect(404);
+        await as(client.get("/cart"), customer)
+          .expect(200)
+          .then((r) => assert.equal(r.body.lines.length, 0));
+        await as(client.put("/cart/lines"), customer)
+          .send({ ...line, quantity: 1 })
+          .expect(200);
+        await as(client.post("/checkout"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send({
+            useCart: true,
+            pickupLocationId: pickupId,
+            expectedTotalPoints: "1",
+          })
+          .expect(409);
+        assert.equal(await balance(customer), "35.5");
+        assert.equal(await stock(item.variant), 1);
+        const reset = await client
+          .post("/api/v1/auth/password-reset/request")
+          .send({ email: customer.email })
+          .expect(201);
+        const code = deliveries.at(-1)[2];
+        await client
+          .post("/api/v1/auth/password-reset/complete")
+          .send({
+            challengeId: reset.body.challengeId,
+            code: "000000",
+            newPassword: "NewPassword!123",
+          })
+          .expect(401);
+        await client
+          .post("/api/v1/auth/password-reset/complete")
+          .send({
+            challengeId: reset.body.challengeId,
+            code,
+            newPassword: "NewPassword!123",
+          })
+          .expect(200);
+        await as(client.get("/wallet"), customer).expect(401);
+        const login = await client
+          .post("/api/v1/auth/login/email")
+          .send({ email: customer.email, password: "NewPassword!123" })
+          .expect(200);
+        await client
+          .post("/api/v1/auth/otp/verify")
+          .send({
+            challengeId: login.body.challengeId,
+            code: deliveries.at(-1)[2],
+          })
+          .expect(200);
+      },
+    );
+    await t.test(
       "dashboard tasks are derived and notification reads are isolated per account",
       async () => {
         await as(client.get("/admin/overview"))

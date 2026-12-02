@@ -1,3 +1,5 @@
+import type { EntityManager } from "typeorm";
+import { lockFulfilment } from "../../common/fulfilment-lock.js";
 import { AdminAuditService } from "../admin/admin-audit.service.js";
 import {
   BadRequestException,
@@ -50,6 +52,7 @@ export class RentalsService {
   }
   async option(d: RentalOptionDto) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const [model] = await m.query(
         `SELECT id FROM garment_models WHERE id=$1 AND status='ACTIVE' FOR SHARE`,
         [d.garmentModelId],
@@ -70,6 +73,7 @@ export class RentalsService {
   }
   async addUnit(d: RentalUnitDto) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       await this.stock.lockMapped(m, d.productVariantId, d.sizeId);
       const result = await this.inventory.createUnit(m, d);
       await this.stock.refreshTracked(m, d.productVariantId);
@@ -78,6 +82,7 @@ export class RentalsService {
   }
   async recordCare(id: string, d: UnitCareDto, actor: string) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const unit = await this.inventory.unit(m, id);
       await this.stock.lockMapped(m, unit.variantId);
       await this.inventory.condition(m, id, d.condition);
@@ -87,6 +92,17 @@ export class RentalsService {
     });
   }
   async create(user: string, d: RentalInputDto, key: string) {
+    const id = await this.db.transaction((m) => this.createIn(m, user, d, key));
+    return this.detail(id, user);
+  }
+  async createIn(
+    m: EntityManager,
+    user: string,
+    d: RentalInputDto,
+    key: string,
+  ) {
+    await lockFulfilment(m);
+
     const hash = createHash("sha256")
       .update(
         JSON.stringify([
@@ -97,73 +113,71 @@ export class RentalsService {
         ]),
       )
       .digest("hex");
-    const id = await this.db.transaction(async (m) => {
-      await this.children.requireOwned(m, d.childId, user);
-      await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
-        `rental:${user}:${key}`,
-      ]);
-      const [old] = await m.query(
-        `SELECT id,request_hash FROM rentals WHERE user_id=$1 AND idempotency_key=$2`,
-        [user, key],
-      );
-      if (old) {
-        if (old.request_hash !== hash)
-          throw new ConflictException(
-            "Idempotency key belongs to another payload",
-          );
-        return old.id as string;
-      }
-      const [option] = await m.query(
-        `SELECT o.* FROM rental_price_options o JOIN garment_models g ON g.id=o.garment_model_id WHERE o.id=$1 AND o.active AND g.status='ACTIVE' FOR SHARE OF o,g`,
-        [d.priceOptionId],
-      );
-      if (!option) throw new NotFoundException("Rental price option not found");
-      const pickup = await this.pickups.requireActive(m, d.pickupLocationId);
-      const [size] = await m.query(
-        `SELECT id FROM sizes WHERE id=$1 AND is_active`,
-        [d.sizeId],
-      );
-      if (!size) throw new BadRequestException("Choose an active size");
-      const [rental] = await m.query(
-        `INSERT INTO rentals(user_id,idempotency_key,pickup_address_snapshot,charged_points,status,child_id,garment_model_id,size_id,pickup_location_id,price_option_id,duration_months,conversion_price_points,request_hash) VALUES($1,$2,$3,$4,'CONFIRMED',$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-        [
-          user,
-          key,
-          pickup.address,
-          option.price_points,
-          d.childId,
-          option.garment_model_id,
-          d.sizeId,
-          pickup.id,
-          option.id,
-          option.months,
-          option.conversion_price_points,
-          hash,
-        ],
-      );
-      let allocated = false;
-      for (const unit of await this.inventory.candidates(
-        m,
+
+    await this.children.requireOwned(m, d.childId, user);
+    await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
+      `rental:${user}:${key}`,
+    ]);
+    const [old] = await m.query(
+      `SELECT id,request_hash FROM rentals WHERE user_id=$1 AND idempotency_key=$2`,
+      [user, key],
+    );
+    if (old) {
+      if (old.request_hash !== hash)
+        throw new ConflictException(
+          "Idempotency key belongs to another payload",
+        );
+      return old.id as string;
+    }
+    const [option] = await m.query(
+      `SELECT o.* FROM rental_price_options o JOIN garment_models g ON g.id=o.garment_model_id WHERE o.id=$1 AND o.active AND g.status='ACTIVE' FOR SHARE OF o,g`,
+      [d.priceOptionId],
+    );
+    if (!option) throw new NotFoundException("Rental price option not found");
+    const pickup = await this.pickups.requireActive(m, d.pickupLocationId);
+    const [size] = await m.query(
+      `SELECT id FROM sizes WHERE id=$1 AND is_active`,
+      [d.sizeId],
+    );
+    if (!size) throw new BadRequestException("Choose an active size");
+    const [rental] = await m.query(
+      `INSERT INTO rentals(user_id,idempotency_key,pickup_address_snapshot,charged_points,status,child_id,garment_model_id,size_id,pickup_location_id,price_option_id,duration_months,conversion_price_points,request_hash) VALUES($1,$2,$3,$4,'CONFIRMED',$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+      [
+        user,
+        key,
+        pickup.address,
+        option.price_points,
+        d.childId,
         option.garment_model_id,
         d.sizeId,
-      )) {
-        await this.stock.lockMapped(m, unit.variantId);
-        if (!(await this.inventory.allocate(m, unit.id, rental.id))) continue;
-        await this.stock.takeForRental(m, unit.variantId);
-        allocated = true;
-        break;
-      }
-      if (!allocated) throw new ConflictException("No available physical unit");
-      await this.wallets.change(
-        m,
-        user,
-        "rental_id",
-        rental.id,
-        option.price_points,
-      );
-      return rental.id as string;
-    });
-    return this.detail(id, user);
+        pickup.id,
+        option.id,
+        option.months,
+        option.conversion_price_points,
+        hash,
+      ],
+    );
+    let allocated = false;
+    for (const unit of await this.inventory.candidates(
+      m,
+      option.garment_model_id,
+      d.sizeId,
+    )) {
+      await this.stock.lockMapped(m, unit.variantId);
+      if (!(await this.inventory.allocate(m, unit.id, rental.id))) continue;
+      await this.stock.takeForRental(m, unit.variantId);
+      allocated = true;
+      break;
+    }
+    if (!allocated) throw new ConflictException("No available physical unit");
+    await this.wallets.change(
+      m,
+      user,
+      "rental_id",
+      rental.id,
+      option.price_points,
+    );
+    return rental.id as string;
   }
   async detail(id: string, user?: string) {
     const [r] = await this.db.query(
@@ -195,6 +209,7 @@ export class RentalsService {
       INSPECTION: "RETURNED",
     };
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const [r] = await m.query(
         `SELECT * FROM rentals WHERE id=$1 FOR UPDATE`,
         [id],
@@ -236,6 +251,7 @@ export class RentalsService {
   }
   async purchase(id: string, user: string) {
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const [r] = await m.query(
         `SELECT * FROM rentals WHERE id=$1 AND user_id=$2 FOR UPDATE`,
         [id, user],

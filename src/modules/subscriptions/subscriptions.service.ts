@@ -1,3 +1,4 @@
+import { lockFulfilment } from "../../common/fulfilment-lock.js";
 import {
   BadRequestException,
   ConflictException,
@@ -43,6 +44,7 @@ export class SubscriptionsService {
     if (!d.name.trim())
       throw new BadRequestException("Plan name cannot be blank");
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const sizes = await m.query(
         `SELECT id FROM sizes WHERE id=ANY($1::uuid[]) AND is_active FOR SHARE`,
         [d.sizeIds],
@@ -177,48 +179,53 @@ export class SubscriptionsService {
     );
   }
   async subscribe(user: string, d: SubscribeDto, key: string) {
-    const hash = fingerprint(d);
-    const id = await this.db.transaction(async (m) => {
-      await this.children.requireOwned(m, d.childId, user);
-      await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
-        `subscription:${d.childId}`,
-      ]);
-      const [old] = await m.query(
-        `SELECT id,request_hash FROM subscriptions WHERE child_id=$1 AND idempotency_key=$2`,
-        [d.childId, key],
-      );
-      if (old) {
-        if (old.request_hash !== hash)
-          throw new ConflictException("Idempotency key payload differs");
-        return old.id;
-      }
-      const [open] = await m.query(
-        `SELECT id FROM subscriptions WHERE child_id=$1 AND closed_at IS NULL`,
-        [d.childId],
-      );
-      if (open)
-        throw new ConflictException("Child already has an open subscription");
-      const [s] = await m.query(
-        `INSERT INTO subscriptions(child_id,plan_id,requested_size_id,idempotency_key,request_hash,status,started_at) VALUES($1,$2,$3,$4,$5,'ACTIVE',now()) RETURNING id`,
-        [d.childId, d.planId, d.sizeId, key, hash],
-      );
-      await this.cycle(
-        m,
-        s.id,
-        d.planId,
-        d.sizeId,
-        d.pickupLocationId,
-        key,
-        hash,
-        user,
-      );
-      return s.id;
-    });
+    const id = await this.db.transaction((m) => this.createIn(m, user, d, key));
     return this.detail(id, user);
+  }
+  async createIn(m: EntityManager, user: string, d: SubscribeDto, key: string) {
+    await lockFulfilment(m);
+
+    const hash = fingerprint(d);
+
+    await this.children.requireOwned(m, d.childId, user);
+    await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
+      `subscription:${d.childId}`,
+    ]);
+    const [old] = await m.query(
+      `SELECT id,request_hash FROM subscriptions WHERE child_id=$1 AND idempotency_key=$2`,
+      [d.childId, key],
+    );
+    if (old) {
+      if (old.request_hash !== hash)
+        throw new ConflictException("Idempotency key payload differs");
+      return old.id;
+    }
+    const [open] = await m.query(
+      `SELECT id FROM subscriptions WHERE child_id=$1 AND closed_at IS NULL`,
+      [d.childId],
+    );
+    if (open)
+      throw new ConflictException("Child already has an open subscription");
+    const [s] = await m.query(
+      `INSERT INTO subscriptions(child_id,plan_id,requested_size_id,idempotency_key,request_hash,status,started_at) VALUES($1,$2,$3,$4,$5,'ACTIVE',now()) RETURNING id`,
+      [d.childId, d.planId, d.sizeId, key, hash],
+    );
+    await this.cycle(
+      m,
+      s.id,
+      d.planId,
+      d.sizeId,
+      d.pickupLocationId,
+      key,
+      hash,
+      user,
+    );
+    return s.id;
   }
   async renew(user: string, id: string, d: RenewSubscriptionDto, key: string) {
     const hash = fingerprint(d);
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const s = await this.owned(m, id, user);
       const [old] = await m.query(
         `SELECT request_hash FROM subscription_cycles WHERE subscription_id=$1 AND idempotency_key=$2`,
@@ -258,6 +265,7 @@ export class SubscriptionsService {
   }
   async close(user: string, id: string) {
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const s = await this.owned(m, id, user);
       if (s.status === "CLOSED") return;
       const [open] = await m.query(
@@ -285,8 +293,18 @@ export class SubscriptionsService {
     );
     return { sub, cycle };
   }
+  async curateBox(id: string, units: string[], actor: string) {
+    return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
+      const { cycle } = await this.boxContext(m, id);
+      const box = await this.boxes.curate(m, id, units, cycle.item_count);
+      await this.audit.record(m, actor, "BOX_CURATED", id);
+      return box;
+    });
+  }
   async transitionBox(id: string, target: string, actor: string) {
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const { cycle } = await this.boxContext(m, id);
       if (target === "PICKED_UP") {
         const [pending] = await m.query(
@@ -322,12 +340,14 @@ export class SubscriptionsService {
   }
   async keep(user: string, box: string, item: string) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       await this.boxContext(m, box, user);
       return this.boxes.keep(m, box, item, user);
     });
   }
   async requestExchange(user: string, box: string, size: string) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const { cycle } = await this.boxContext(m, box, user),
         current = await this.boxes.detail(m, box);
       const [previous] = await m.query(
@@ -360,6 +380,7 @@ export class SubscriptionsService {
   }
   async exchangeAction(id: string, action: string, actor: string) {
     return this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       const e = await this.exchanges.get(m, id),
         { sub, cycle } = await this.boxContext(m, e.oldBoxId);
       const fresh = await this.exchanges.get(m, id);

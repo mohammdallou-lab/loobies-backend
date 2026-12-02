@@ -78,6 +78,12 @@ export class InventoryService {
       `SELECT id,name,description,status FROM garment_models ORDER BY name,id LIMIT 1000`,
     );
   }
+  selectedBoxUnits(m: EntityManager, ids: string[], size: string) {
+    return m.query(
+      `SELECT u.id,u.product_variant_id AS "variantId",u.keep_price_points AS "keepPricePoints" FROM garment_units u JOIN garment_models g ON g.id=u.garment_model_id WHERE u.id=ANY($1::uuid[]) AND u.size_id=$2 AND g.status='ACTIVE' AND u.sold_at IS NULL AND u.condition_status IN ('NEW','GOOD') AND NOT EXISTS(SELECT 1 FROM garment_allocations a WHERE a.garment_unit_id=u.id AND a.status IN ('RESERVED','ACTIVE')) ORDER BY u.product_variant_id NULLS FIRST,u.id`,
+      [ids, size],
+    );
+  }
   units() {
     return this.db.query(
       `SELECT id,asset_code AS "assetCode",garment_model_id AS "garmentModelId",size_id AS "sizeId",product_variant_id AS "productVariantId",condition_status AS condition,sold_at AS "soldAt" FROM garment_units ORDER BY created_at DESC,id LIMIT 1000`,

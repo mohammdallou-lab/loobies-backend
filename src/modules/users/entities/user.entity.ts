@@ -12,6 +12,9 @@ import { UserStatus } from "../enums/user-status.js";
 @Index("UQ_users_email", ["email"], { unique: true })
 @Index("UQ_users_phone_number", ["phoneNumber"], { unique: true })
 export class UserEntity extends DateEntity {
+  @Column({ name: "auth_version", type: "integer", default: 0 })
+  authVersion!: number;
+  @Column({ type: "text", default: "system" }) theme!: string;
   @Column({
     name: "phone_number",
     type: "varchar",

@@ -1,1 +1,1 @@
-export * from './child.entity.js';
+export * from "./child.entity.js";

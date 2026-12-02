@@ -1,5 +1,6 @@
 export enum BoxItemStatus {
-  INCLUDED = 'INCLUDED',
-  KEPT = 'KEPT',
-  RETURNED = 'RETURNED',
+  INCLUDED = "INCLUDED",
+  REPLACED = "REPLACED",
+  KEPT = "KEPT",
+  RETURNED = "RETURNED",
 }

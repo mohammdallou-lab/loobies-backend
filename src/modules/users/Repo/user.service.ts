@@ -9,10 +9,75 @@ import type { EntityManager } from "typeorm";
 import { UserRepository } from "./user.repository.js";
 import { UserRole } from "../enums/user-role.js";
 import { UserStatus } from "../enums/user-status.js";
+import type { ProfileUpdateDto } from "../dto/profile.dto.js";
 
 @Injectable()
 export class UserService {
   constructor(private readonly userrepositoy: UserRepository) {}
+  credentialsById(id: string, m?: EntityManager) {
+    return this.userrepositoy
+      .scoped(m)
+      .createQueryBuilder("u")
+      .addSelect("u.passwordHash")
+      .where("u.id=:id AND u.status=:status", { id, status: UserStatus.ACTIVE })
+      .getOne();
+  }
+  async updateProfile(id: string, d: ProfileUpdateDto) {
+    if (d.name !== undefined && d.name.trim().length < 2)
+      throw new BadRequestException(
+        "Name must contain at least two characters",
+      );
+    const repo = this.userrepositoy.scoped();
+    const user = await repo.findOneBy({ id, status: UserStatus.ACTIVE });
+    if (!user) throw new NotFoundException("User not found");
+    const patch: Partial<typeof user> = {};
+    if (d.name !== undefined) patch.name = d.name.trim();
+    if (d.city !== undefined) {
+      if (!d.city.trim()) throw new BadRequestException("City cannot be blank");
+      patch.city = d.city.trim();
+    }
+    if (d.theme !== undefined) patch.theme = d.theme;
+    if (d.locale !== undefined) patch.locale = d.locale;
+    if (Object.keys(patch).length)
+      await repo.update({ id, status: UserStatus.ACTIVE }, patch);
+    const fresh = await repo.findOneByOrFail({ id, status: UserStatus.ACTIVE });
+    return {
+      id: fresh.id,
+      name: fresh.name,
+      email: fresh.email,
+      phoneNumber: fresh.phoneNumber,
+      city: fresh.city,
+      theme: fresh.theme,
+      locale: fresh.locale,
+      role: fresh.role,
+    };
+  }
+  async replacePassword(m: EntityManager, id: string, hash: string) {
+    await m.query(
+      `UPDATE users SET password_hash=$2,auth_version=auth_version+1,"updatedAt"=now() WHERE id=$1`,
+      [id, hash],
+    );
+  }
+  async replaceIdentity(
+    m: EntityManager,
+    id: string,
+    purpose: string,
+    destination: string,
+  ) {
+    const field = purpose === "change-email" ? "email" : "phone_number";
+    if (field === "phone_number") {
+      const [legacy] = await m.query(
+        `SELECT id FROM users WHERE id<>$1 AND phone_number=$2`,
+        [id, "0" + destination.slice(4)],
+      );
+      if (legacy)
+        throw new ConflictException("Identifier is already registered");
+    }
+    await m.query(
+      `UPDATE users SET ${field}=$2,auth_version=auth_version+1,"updatedAt"=now() WHERE id=$1`,
+      [id, destination],
+    );
+  }
   async createAccount(
     m: EntityManager,
     data: {

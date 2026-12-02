@@ -20,6 +20,14 @@ export type PaymentSource = keyof typeof sourceKinds;
 @Injectable()
 export class WalletsService {
   constructor(private readonly db: DataSource) {}
+  async lockedBalance(m: EntityManager, user: string) {
+    const [w] = await m.query(
+      `SELECT balance_points AS balance FROM wallets WHERE user_id=$1 FOR UPDATE`,
+      [user],
+    );
+    if (!w) throw new NotFoundException("Wallet not found");
+    return w.balance as string;
+  }
   async open(m: EntityManager, user: string) {
     await m.query(`INSERT INTO wallets(user_id,balance_points) VALUES($1,0)`, [
       user,

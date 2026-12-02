@@ -14,6 +14,8 @@ export type OtpChannel = "email" | "whatsapp";
 
 @Entity({ name: "otp_challenges" })
 export class OtpChallengeEntity extends IdEntity {
+  @Column({ name: "auth_version", type: "integer", default: 0 })
+  authVersion!: number;
   @Column({ name: "phone_e164", type: "text", nullable: true })
   phoneE164!: string | null;
 

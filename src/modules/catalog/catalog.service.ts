@@ -1,3 +1,4 @@
+import { lockFulfilment } from "../../common/fulfilment-lock.js";
 import { minPoints, points } from "../../common/decimal.js";
 import {
   BadRequestException,
@@ -296,30 +297,35 @@ export class CatalogAdminService {
       throw new BadRequestException(`Unknown product action: ${action}`);
     }
 
-    const result = await this.productRepository
-      .createQueryBuilder()
-      .update(ProductEntity)
-      .set({
-        status: transition.to,
-      })
-      .where("id = :id", { id })
-      .andWhere("status IN (:...allowedStatuses)", {
-        allowedStatuses: transition.from,
-      })
-      .execute();
+    await this.dataSource.transaction(async (manager) => {
+      await lockFulfilment(manager);
+      const result = await manager
+        .getRepository(ProductEntity)
+        .createQueryBuilder()
+        .update(ProductEntity)
+        .set({
+          status: transition.to,
+        })
+        .where("id = :id", { id })
+        .andWhere("status IN (:...allowedStatuses)", {
+          allowedStatuses: transition.from,
+        })
+        .execute();
 
-    if (result.affected === 0) {
-      const productExists = await this.productRepository.existsBy({ id });
+      if (result.affected === 0) {
+        const productExists = await manager
+          .getRepository(ProductEntity)
+          .existsBy({ id });
 
-      if (!productExists) {
-        throw new NotFoundException(`Product with ID ${id} not found.`);
+        if (!productExists) {
+          throw new NotFoundException(`Product with ID ${id} not found.`);
+        }
+
+        throw new ConflictException(
+          `Cannot perform "${action}" on a product with its current status.`,
+        );
       }
-
-      throw new ConflictException(
-        `Cannot perform "${action}" on a product with its current status.`,
-      );
-    }
-
+    });
     return this.getAdminProductById(id);
   }
   private applyFilters(
@@ -655,6 +661,7 @@ export class CatalogAdminService {
 
       // 5. Persist everything in one transaction
       const productId = await this.dataSource.transaction(async (manager) => {
+        await lockFulfilment(manager);
         const productRepository = manager.getRepository(ProductEntity);
         const variantRepository = manager.getRepository(ProductVariantEntity);
         const imageRepository = manager.getRepository(ProductImageEntity);
@@ -746,6 +753,7 @@ export class CatalogAdminService {
       for (const file of newFiles)
         uploadedKeys.push(await this.storageService.upload(file, "products"));
       await this.dataSource.transaction(async (manager) => {
+        await lockFulfilment(manager);
         const products = manager.getRepository(ProductEntity),
           images = manager.getRepository(ProductImageEntity),
           variants = manager.getRepository(ProductVariantEntity);

@@ -27,6 +27,7 @@ import { RentalPriceOptionEntity } from "./entities/rental-price-option.entity.j
     AdminModule,
   ],
   providers: [RentalsService],
+  exports: [RentalsService],
   controllers: [RentalsController, AdminRentalsController],
 })
 export class RentalsModule {}

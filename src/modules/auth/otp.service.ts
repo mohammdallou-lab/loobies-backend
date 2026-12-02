@@ -75,13 +75,18 @@ export class OtpService {
     );
   }
 
-  async request(userId: string, channel: OtpChannel) {
+  async request(userId: string, channel: OtpChannel, expectedVersion?: number) {
     const id = randomUUID();
     const code = String(randomInt(100000, 1000000));
     const challenge = await this.db.transaction(async (manager) => {
+      await this.auth.securityLock(manager, userId);
       await this.lockAccount(manager, userId, channel);
       const user = await this.users.active(manager, userId);
-      if (!user) throw new UnauthorizedException("Invalid credentials");
+      if (
+        !user ||
+        (expectedVersion !== undefined && user.authVersion !== expectedVersion)
+      )
+        throw new UnauthorizedException("Invalid credentials");
       const destination = this.destination(user, channel);
       const repository = manager.getRepository(OtpChallengeEntity);
       const now = new Date();
@@ -114,6 +119,7 @@ export class OtpService {
         repository.create({
           id,
           userId,
+          authVersion: user.authVersion,
           channel,
           destination,
           phoneE164: user.phoneNumber
@@ -158,7 +164,11 @@ export class OtpService {
         "Invalid or expired verification request",
       );
     }
-    return this.request(challenge.userId, challenge.channel);
+    return this.request(
+      challenge.userId,
+      challenge.channel,
+      challenge.authVersion,
+    );
   }
 
   async verify(challengeId: string, code: string) {
@@ -166,6 +176,7 @@ export class OtpService {
       const repository = manager.getRepository(OtpChallengeEntity);
       const initial = await repository.findOneBy({ id: challengeId });
       if (!initial?.userId || !initial.channel) return null;
+      await this.auth.securityLock(manager, initial.userId);
       await this.lockAccount(manager, initial.userId, initial.channel);
       const challenge = await repository.findOne({
         where: { id: challengeId },
@@ -206,6 +217,7 @@ export class OtpService {
       await repository.save(challenge);
       if (
         !user ||
+        user.authVersion !== challenge.authVersion ||
         this.destination(user, challenge.channel) !== challenge.destination
       )
         return null;

@@ -1,3 +1,5 @@
+> Update: cart, favourites, account security, child editing, contact links, mixed checkout and box curation are implemented; live frontend/provider acceptance remains. The table below describes the earlier audit.
+
 # Implementation completeness audit — 2026-12-02
 
 Deployment work is paused at the owner's explicit request. This audit is about feature completeness; provider signup/deployment is a separate concern.

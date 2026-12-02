@@ -1,2 +1,2 @@
-export * from './session.entity.js';
-export * from './otp-challenge.entity.js';
+export * from "./session.entity.js";
+export * from "./otp-challenge.entity.js";

@@ -1,3 +1,5 @@
+> Update: GET /cart reprices persisted selections; PUT /cart/lines and POST /cart/merge manage cart content. /favorites saves favourite products. POST /checkout supports an atomic mixed checkout with an Idempotency-Key. Profile and account-security endpoints appear in the latest Swagger.
+
 > تحديث لاحق: نُفذت واجهات الاشتراك والاستبدال والاحتفاظ. راجع [عقد الاشتراكات](subscriptions-api.md) و[فهرس التسليم الحالي](delivery/README.md). أعداد العمليات وحدود النشر في الفقرات القديمة تصف اللقطة السابقة.
 
 # عقد الربط للفرونت — 2026-12-02

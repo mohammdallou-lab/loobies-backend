@@ -13,10 +13,19 @@ import { OtpDeliveryService } from "./otp-delivery.service.js";
 import { AuthService } from "./auth.service.js";
 import { UsersModule } from "../users/users.module.js";
 import { WalletsModule } from "../wallets/wallets.module.js";
+import { AuthActionEntity } from "./entities/auth-action.entity.js";
+import { AccountActionsController } from "./account-actions.controller.js";
+import { AccountActionsService } from "./account-actions.service.js";
 
 @Module({
-  controllers: [AuthController],
-  providers: [AuthService, OtpService, OtpDeliveryService, ThrottlerGuard],
+  controllers: [AuthController, AccountActionsController],
+  providers: [
+    AuthService,
+    OtpService,
+    OtpDeliveryService,
+    ThrottlerGuard,
+    AccountActionsService,
+  ],
   exports: [AuthService],
   imports: [
     UsersModule,
@@ -24,7 +33,11 @@ import { WalletsModule } from "../wallets/wallets.module.js";
     ConfigModule.forFeature(authConfig),
     JwtModule.register({}),
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 30 }] }),
-    TypeOrmModule.forFeature([SessionEntity, OtpChallengeEntity]),
+    TypeOrmModule.forFeature([
+      SessionEntity,
+      OtpChallengeEntity,
+      AuthActionEntity,
+    ]),
   ],
 })
 export class AuthModule {}

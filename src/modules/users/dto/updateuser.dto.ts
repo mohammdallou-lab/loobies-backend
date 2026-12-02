@@ -4,11 +4,11 @@ import {
   Matches,
   MinLength,
   MaxLength,
-} from 'class-validator';
+} from "class-validator";
 import {
   LOCALE_REGEX,
   SYRIAN_PHONE_REGEX,
-} from '../../../common/Const/PhoneRegex.js';
+} from "../../../common/Const/PhoneRegex.js";
 
 export class UpdateUserDto {
   @IsOptional()
@@ -20,14 +20,14 @@ export class UpdateUserDto {
   @IsOptional()
   @IsString()
   @Matches(SYRIAN_PHONE_REGEX, {
-    message: 'Invalid Syrian phone number',
+    message: "Invalid Syrian phone number",
   })
   phoneNumber?: string;
 
   @IsOptional()
   @IsString()
   @Matches(LOCALE_REGEX, {
-    message: 'Invalid locale format',
+    message: "Invalid locale format",
   })
   locale?: string;
 }

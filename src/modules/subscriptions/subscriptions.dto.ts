@@ -47,3 +47,12 @@ export class ExchangeInputDto {
 export class ExchangeActionDto {
   @IsIn(["PREPARE", "COMPLETE", "REJECT"]) action!: string;
 }
+
+export class CurateBoxDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(20)
+  @ArrayUnique()
+  @IsUUID("all", { each: true })
+  unitIds!: string[];
+}

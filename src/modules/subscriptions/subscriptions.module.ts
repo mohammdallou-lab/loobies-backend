@@ -18,6 +18,7 @@ import { AdminModule } from "../admin/admin.module.js";
 
 @Module({
   providers: [SubscriptionsService],
+  exports: [SubscriptionsService],
   controllers: [SubscriptionsController, AdminSubscriptionsController],
   imports: [
     ChildrenModule,

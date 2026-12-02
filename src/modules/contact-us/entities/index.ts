@@ -1,1 +1,1 @@
-export * from './contact-us.entity.js';
+export * from "./contact-us.entity.js";

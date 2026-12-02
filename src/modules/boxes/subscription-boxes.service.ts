@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -16,6 +17,42 @@ export class SubscriptionBoxesService {
     private readonly stock: CatalogStockService,
     private readonly wallets: WalletsService,
   ) {}
+  async curate(m: EntityManager, id: string, unitIds: string[], count: number) {
+    const box = await this.detail(m, id);
+    if (box.status !== "PREPARING")
+      throw new ConflictException("Only a preparing box can be curated");
+    if (unitIds.length !== count)
+      throw new BadRequestException("Select exactly the cycle item count");
+    for (const item of box.items)
+      await this.stock.lockMapped(m, item.variantId);
+    for (const item of box.items) {
+      await this.inventory.releaseReservedBoxItem(m, item.id);
+      await m.query(`UPDATE box_items SET status='REPLACED' WHERE id=$1`, [
+        item.id,
+      ]);
+      await this.stock.refreshTracked(m, item.variantId);
+    }
+    const units = await this.inventory.selectedBoxUnits(m, unitIds, box.sizeId);
+    if (units.length !== count)
+      throw new ConflictException(
+        "Choose ready, unallocated units of the box size",
+      );
+    for (const unit of units)
+      await this.stock.lockMapped(m, unit.variantId, box.sizeId);
+    for (const unit of units) {
+      const [item] = await m.query(
+        `INSERT INTO box_items(box_id) VALUES($1) RETURNING id`,
+        [id],
+      );
+      const price = await this.inventory.allocateBoxItem(m, unit.id, item.id);
+      await m.query(`UPDATE box_items SET keep_price_points=$2 WHERE id=$1`, [
+        item.id,
+        price,
+      ]);
+      await this.stock.takeForRental(m, unit.variantId);
+    }
+    return this.detail(m, id);
+  }
   async discardReplacement(m: EntityManager, id: string) {
     const box = await this.detail(m, id);
     if (!["PREPARING", "READY_FOR_PICKUP"].includes(box.status))
@@ -66,7 +103,7 @@ export class SubscriptionBoxesService {
     );
     if (!box) throw new NotFoundException("Box not found");
     const items = await m.query(
-      `SELECT i.id,i.status,i.keep_price_points AS "keepPricePoints",a.garment_unit_id AS "unitId",u.product_variant_id AS "variantId",g.name FROM box_items i JOIN garment_allocations a ON a.box_item_id=i.id JOIN garment_units u ON u.id=a.garment_unit_id JOIN garment_models g ON g.id=u.garment_model_id WHERE i.box_id=$1 ORDER BY u.product_variant_id NULLS FIRST,u.id`,
+      `SELECT i.id,i.status,i.keep_price_points AS "keepPricePoints",a.garment_unit_id AS "unitId",u.product_variant_id AS "variantId",g.name FROM box_items i JOIN garment_allocations a ON a.box_item_id=i.id JOIN garment_units u ON u.id=a.garment_unit_id JOIN garment_models g ON g.id=u.garment_model_id WHERE i.box_id=$1 AND i.status<>'REPLACED' ORDER BY u.product_variant_id NULLS FIRST,u.id`,
       [id],
     );
     return { ...box, items };

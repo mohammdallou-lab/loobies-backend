@@ -13,6 +13,8 @@ const publicOperations = new Set([
   "get /health/live",
   "get /version",
   "post /api/v1/auth/register",
+  "post /api/v1/auth/password-reset/request",
+  "post /api/v1/auth/password-reset/complete",
   "post /api/v1/auth/login/email",
   "post /api/v1/auth/login/phone",
   "post /api/v1/auth/otp/resend",
@@ -25,6 +27,7 @@ const publicOperations = new Set([
   "get /rentals/catalog",
   "get /media/{collection}/{filename}",
   "get /plans",
+  "get /contact-links",
   "get /sizes",
   "get /pickup-locations",
 ]);

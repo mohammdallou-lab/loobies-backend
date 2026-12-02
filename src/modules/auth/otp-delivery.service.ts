@@ -21,7 +21,14 @@ export class OtpDeliveryService {
     channel: OtpChannel,
     destination: string,
     code: string,
+    purpose: "login" | "password-reset" | "identity-change" = "login",
   ): Promise<void> {
+    const label =
+      purpose === "login"
+        ? "تسجيل الدخول"
+        : purpose === "password-reset"
+          ? "استعادة كلمة المرور"
+          : "تغيير بيانات الحساب";
     const driver =
       channel === "email"
         ? this.config.emailDriver
@@ -49,8 +56,8 @@ export class OtpDeliveryService {
           body: JSON.stringify({
             sender: { name: "Loobies", email: this.config.emailFrom },
             to: [{ email: destination }],
-            subject: "رمز تسجيل الدخول إلى Loobies",
-            htmlContent: `<div dir="rtl"><p>رمز تسجيل الدخول إلى لوبي</p><p><strong>${code}</strong></p><p>تنتهي صلاحيته بعد ٥ دقائق.</p></div>`,
+            subject: `رمز ${label} إلى Loobies`,
+            htmlContent: `<div dir="rtl"><p>رمز ${label} إلى لوبي</p><p><strong>${code}</strong></p><p>تنتهي صلاحيته بعد ٥ دقائق.</p></div>`,
           }),
         });
         providerStatus = response.status;
@@ -99,7 +106,7 @@ export class OtpDeliveryService {
             body: JSON.stringify({
               number: destination.replace(/^\+/, ""),
               text:
-                "رمز تسجيل الدخول إلى Loobies: " +
+                `رمز ${label} إلى Loobies: ` +
                 code +
                 "\nتنتهي صلاحيته بعد ٥ دقائق.",
               linkPreview: false,

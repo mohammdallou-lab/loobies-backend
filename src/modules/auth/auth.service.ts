@@ -47,8 +47,44 @@ export class AuthService {
   ) {}
 
   profile(user: UserEntity) {
-    const { id, name, email, phoneNumber, role, locale } = user;
-    return { id, name, email, phoneNumber, role, locale };
+    const { id, name, email, phoneNumber, role, locale, city, theme } = user;
+    return { id, name, email, phoneNumber, role, locale, city, theme };
+  }
+  async securityLock(m: EntityManager, id: string) {
+    await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
+      "auth-security:" + id,
+    ]);
+  }
+  async hashPassword(password: string) {
+    const salt = randomBytes(16).toString("hex");
+    return salt + ":" + (await derive(password, salt, 64)).toString("hex");
+  }
+  async reauthenticate(id: string, password: string) {
+    const user = await this.users.credentialsById(id),
+      [salt, hash] = user?.passwordHash?.split(":") ?? [],
+      actual = await derive(password, salt ?? "invalid", 64),
+      expected = hash ? Buffer.from(hash, "hex") : Buffer.alloc(64);
+    if (
+      !user ||
+      !hash ||
+      expected.length !== actual.length ||
+      !timingSafeEqual(expected, actual)
+    )
+      throw new UnauthorizedException("Invalid credentials");
+    return user;
+  }
+  async revokeAll(m: EntityManager, id: string) {
+    await m
+      .getRepository(SessionEntity)
+      .createQueryBuilder()
+      .update()
+      .set({ revokedAt: new Date() })
+      .where("user_id=:id AND revoked_at IS NULL", { id })
+      .execute();
+    await m.query(
+      `UPDATE otp_challenges SET consumed_at=now() WHERE user_id=$1 AND consumed_at IS NULL`,
+      [id],
+    );
   }
 
   async register(dto: RegisterUserDto) {

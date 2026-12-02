@@ -1,4 +1,4 @@
 export enum OrderQuoteSource {
-  CART = 'CART',
-  DIRECT = 'DIRECT',
+  CART = "CART",
+  DIRECT = "DIRECT",
 }

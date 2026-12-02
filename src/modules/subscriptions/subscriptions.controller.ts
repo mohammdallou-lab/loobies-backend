@@ -38,6 +38,7 @@ import {
   SubscribeDto,
   RenewSubscriptionDto,
   BoxTransitionDto,
+  CurateBoxDto,
   ExchangeInputDto,
   ExchangeActionDto,
 } from "./subscriptions.dto.js";
@@ -151,6 +152,15 @@ export class AdminSubscriptionsController {
   @ApiOkResponse({ type: SubscriptionDetailDto })
   detail(@Param("id", ParseUUIDPipe) id: string) {
     return this.service.detail(id);
+  }
+  @Put("subscription-boxes/:id/items")
+  @ApiOkResponse({ type: SubscriptionBoxDto })
+  curate(
+    @Param("id", ParseUUIDPipe) id: string,
+    @StrictBody() d: CurateBoxDto,
+    @Req() r: AuthRequest,
+  ) {
+    return this.service.curateBox(id, d.unitIds, r.authSession.user.id);
   }
   @Patch("subscription-boxes/:id")
   @ApiOkResponse({ type: SubscriptionBoxDto })
