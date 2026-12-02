@@ -33,10 +33,11 @@ Status as of 2026-12-02: the user created the project account and the sender is 
 
 ### Follow-up on support ticket #5707337
 
-- Support estimates that the limit ends on **2026-12-03 around 07:00 UTC / 10:00 Asia/Damascus**. Additional verification requests can restart the limit; avoid new requests before that window.
-- After the limit ends, reopen API key creation, request a code **once**, and wait a few minutes. Repeated resends or switching between SMS and voice can restart the limit.
-- Support confirmed that API-key verification uses a phone number and cannot be replaced with account-email verification. Its supported alternative is **Change phone number**, using another active number that can receive SMS.
-- If delivery still fails after the limit ends, reply to the existing ticket with a screenshot and the exact time/timezone of the last attempt.
+- The latest support reply replaces the earlier retry estimate with **2026-12-03 around 09:00 UTC / 12:00 Asia/Damascus**. Later voice requests and a request for a second phone number restarted the waiting period. Avoid new verification requests before this updated window.
+- Support accepted the initial verification requests but cannot observe individual SMS delivery inside the mobile operator's network. The original delivery failure remains unexplained; country/operator routing problems are their hypothesis, not a confirmed diagnosis for this account.
+- After the limit ends, reopen API key creation, request **one SMS code**, and wait **at least five minutes** without resending or switching to a call. Repeated requests can restart the limit.
+- Support confirmed that API-key verification uses a phone number and cannot be replaced with account-email verification. Do not make further code requests for alternate numbers during the waiting period.
+- If delivery still fails, reply to the existing ticket with the phone number used and the exact request time/timezone; include a screenshot if an error appears.
 - This is an account-verification limit, separate from the Loobies OTP rate limits. Do not change application OTP protections to address it. These steps document the support reply; no automatic retry or reminder is scheduled.
 
 ## Domain plan
