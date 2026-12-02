@@ -1,9 +1,26 @@
-import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { SessionEntity } from './entities/session.entity.js';
-import { OtpChallengeEntity } from './entities/otp-challenge.entity.js';
+import { ConfigModule } from "@nestjs/config";
+import { JwtModule } from "@nestjs/jwt";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { authConfig } from "./auth.config.js";
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { SessionEntity } from "./entities/session.entity.js";
+import { OtpChallengeEntity } from "./entities/otp-challenge.entity.js";
+
+import { AuthController } from "./auth.controller.js";
+import { OtpService } from "./otp.service.js";
+import { OtpDeliveryService } from "./otp-delivery.service.js";
+import { AuthService } from "./auth.service.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SessionEntity, OtpChallengeEntity])],
+  controllers: [AuthController],
+  providers: [AuthService, OtpService, OtpDeliveryService, ThrottlerGuard],
+  exports: [AuthService],
+  imports: [
+    ConfigModule.forFeature(authConfig),
+    JwtModule.register({}),
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 30 }] }),
+    TypeOrmModule.forFeature([SessionEntity, OtpChallengeEntity]),
+  ],
 })
 export class AuthModule {}

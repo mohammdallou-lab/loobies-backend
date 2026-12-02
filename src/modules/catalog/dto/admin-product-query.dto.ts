@@ -1,5 +1,6 @@
 import {
   IsEnum,
+  IsInt,
   IsIn,
   IsOptional,
   IsString,
@@ -17,6 +18,8 @@ import {
 
 import { ProductStatus } from "../enum/productStatus.enum.js";
 import { ApiPropertyOptional } from "@nestjs/swagger";
+
+import { Type } from "class-transformer";
 
 const NON_NEGATIVE_INTEGER_REGEX = /^\d+$/;
 
@@ -216,9 +219,10 @@ export class AdminProductQueryDto {
     pattern: "^[1-9]\\d*$",
   })
   @IsOptional()
-  @Matches(/^[1-9]\d*$/)
+  @Type(() => Number)
+  @IsInt()
   @Min(1)
-  page?: string = "1";
+  page?: number = 1;
 
   @ApiPropertyOptional({
     description: "Number of products per page. Maximum: 100.",
@@ -227,7 +231,9 @@ export class AdminProductQueryDto {
     maximum: 100,
   })
   @IsOptional()
-  @Matches(/^[1-9]\d*$/)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @Max(100)
-  size?: string = "20";
+  size?: number = 20;
 }

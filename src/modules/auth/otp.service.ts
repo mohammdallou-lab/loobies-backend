@@ -1,0 +1,211 @@
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import {
+  createHmac,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
+import { DataSource, IsNull, MoreThan } from "typeorm";
+import type { EntityManager } from "typeorm";
+import { authConfig } from "./auth.config.js";
+import { AuthService } from "./auth.service.js";
+import { OtpChallengeEntity } from "./entities/otp-challenge.entity.js";
+import type { OtpChannel } from "./entities/otp-challenge.entity.js";
+import { OtpDeliveryService } from "./otp-delivery.service.js";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { UserStatus } from "../users/enums/user-status.js";
+
+@Injectable()
+export class OtpService {
+  constructor(
+    private readonly db: DataSource,
+    private readonly auth: AuthService,
+    private readonly delivery: OtpDeliveryService,
+    @Inject(authConfig.KEY)
+    private readonly config: ConfigType<typeof authConfig>,
+  ) {}
+
+  private destination(user: UserEntity, channel: OtpChannel) {
+    if (channel === "email") return user.email.trim().toLowerCase();
+    return user.phoneNumber.startsWith("0")
+      ? "+963" + user.phoneNumber.slice(1)
+      : user.phoneNumber;
+  }
+
+  private codeDigest(
+    id: string,
+    userId: string,
+    channel: OtpChannel,
+    destination: string,
+    code: string,
+  ) {
+    return createHmac("sha256", this.config.otpSecret)
+      .update(
+        ["loobies-login-otp", id, userId, channel, destination, code].join(":"),
+      )
+      .digest("hex");
+  }
+
+  private async lockAccount(
+    manager: EntityManager,
+    userId: string,
+    channel: OtpChannel,
+  ) {
+    await manager.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+      ["otp:" + userId + ":" + channel],
+    );
+  }
+
+  async request(userId: string, channel: OtpChannel) {
+    const id = randomUUID();
+    const code = String(randomInt(100000, 1000000));
+    const challenge = await this.db.transaction(async (manager) => {
+      await this.lockAccount(manager, userId, channel);
+      const user = await manager
+        .getRepository(UserEntity)
+        .findOneBy({ id: userId, status: UserStatus.ACTIVE });
+      if (!user) throw new UnauthorizedException("Invalid credentials");
+      const destination = this.destination(user, channel);
+      const repository = manager.getRepository(OtpChallengeEntity);
+      const now = new Date();
+      const recent = await repository.find({
+        where: {
+          userId,
+          channel,
+          createdAt: MoreThan(new Date(now.getTime() - 3600000)),
+        },
+        order: { createdAt: "DESC" },
+        take: this.config.otpMaxRequestsPerHour,
+      });
+      const latest = recent[0];
+      if (
+        recent.length >= this.config.otpMaxRequestsPerHour ||
+        (latest &&
+          now.getTime() - latest.createdAt.getTime() <
+            this.config.otpResendSeconds * 1000)
+      ) {
+        throw new HttpException(
+          "Too many OTP requests. Try again later.",
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+      await repository.update(
+        { userId, channel, consumedAt: IsNull() },
+        { consumedAt: now },
+      );
+      return repository.save(
+        repository.create({
+          id,
+          userId,
+          channel,
+          destination,
+          phoneE164: this.destination(user, "whatsapp"),
+          codeDigest: this.codeDigest(id, userId, channel, destination, code),
+          expiresAt: new Date(
+            now.getTime() + this.config.otpLifetimeSeconds * 1000,
+          ),
+          attemptCount: 0,
+        }),
+      );
+    });
+    try {
+      await this.delivery.send(channel, challenge.destination!, code);
+    } catch (error) {
+      await this.db
+        .getRepository(OtpChallengeEntity)
+        .update(id, { consumedAt: new Date() });
+      throw error;
+    }
+    return {
+      requiresOtp: true,
+      challengeId: challenge.id,
+      channel,
+      expiresAt: challenge.expiresAt,
+      retryAfterSeconds: this.config.otpResendSeconds,
+    };
+  }
+
+  async resend(challengeId: string) {
+    const challenge = await this.db
+      .getRepository(OtpChallengeEntity)
+      .findOneBy({ id: challengeId });
+    if (
+      !challenge?.userId ||
+      !challenge.channel ||
+      challenge.consumedAt ||
+      challenge.expiresAt.getTime() + 600000 <= Date.now()
+    ) {
+      throw new UnauthorizedException(
+        "Invalid or expired verification request",
+      );
+    }
+    return this.request(challenge.userId, challenge.channel);
+  }
+
+  async verify(challengeId: string, code: string) {
+    const result = await this.db.transaction(async (manager) => {
+      const repository = manager.getRepository(OtpChallengeEntity);
+      const initial = await repository.findOneBy({ id: challengeId });
+      if (!initial?.userId || !initial.channel) return null;
+      await this.lockAccount(manager, initial.userId, initial.channel);
+      const challenge = await repository.findOne({
+        where: { id: challengeId },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (
+        !challenge?.userId ||
+        !challenge.channel ||
+        !challenge.destination ||
+        challenge.consumedAt ||
+        challenge.expiresAt <= new Date() ||
+        challenge.attemptCount >= this.config.otpMaxAttempts
+      )
+        return null;
+      const actual = Buffer.from(
+        this.codeDigest(
+          challenge.id,
+          challenge.userId,
+          challenge.channel,
+          challenge.destination,
+          code,
+        ),
+        "hex",
+      );
+      const expected = Buffer.from(challenge.codeDigest, "hex");
+      challenge.attemptCount += 1;
+      if (
+        expected.length !== actual.length ||
+        !timingSafeEqual(expected, actual)
+      ) {
+        if (challenge.attemptCount >= this.config.otpMaxAttempts)
+          challenge.consumedAt = new Date();
+        await repository.save(challenge);
+        return null;
+      }
+      const user = await manager.getRepository(UserEntity).findOneBy({
+        id: challenge.userId,
+        status: UserStatus.ACTIVE,
+      });
+      challenge.consumedAt = new Date();
+      await repository.save(challenge);
+      if (
+        !user ||
+        this.destination(user, challenge.channel) !== challenge.destination
+      )
+        return null;
+      return this.auth.createSession(manager, user);
+    });
+    // Throw after committing failed attempts so every wrong code counts.
+    if (!result)
+      throw new UnauthorizedException("Invalid or expired verification code");
+    return result;
+  }
+}

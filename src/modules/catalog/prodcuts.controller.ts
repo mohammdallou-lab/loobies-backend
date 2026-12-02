@@ -2,7 +2,8 @@ import {
   Body,
   Controller,
   Get,
-  NotImplementedException,
+  Req,
+  UseGuards,
   Post,
   Query,
   UploadedFiles,
@@ -14,7 +15,6 @@ import {
   ApiBody,
   ApiConsumes,
   ApiOperation,
-  ApiQuery,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
@@ -26,6 +26,10 @@ import { AdminProductQueryDto } from "./dto/admin-product-query.dto.js";
 import { CreateAdminProductDto } from "./dto/create-admin-product.dto.js";
 import type { UploadedProductImage } from "../../common/interface/storage/product-image-storage.port.js";
 
+import { AdminAuthGuard } from "../auth/auth.guard.js";
+import type { AuthRequest } from "../auth/auth.guard.js";
+
+@UseGuards(AdminAuthGuard)
 @ApiTags("Admin Products")
 @Controller("admin/products")
 export class ProductsController {
@@ -133,14 +137,12 @@ export class ProductsController {
   createAdminProduct(
     @Body() dto: CreateAdminProductDto,
     @UploadedFiles() files: UploadedProductImage[],
-  ): never {
-    // TODO(AUTH-INTEGRATION):
-    // 1. Apply the project's real AccessToken/Admin authorization guards.
-    // 2. Inject the authenticated admin using the project's real CurrentUser decorator.
-    // 3. Pass authenticatedAdmin.id as sellerId.
-
-    throw new NotImplementedException(
-      "Admin authentication integration is required before enabling product creation.",
+    @Req() request: AuthRequest,
+  ) {
+    return this.productsService.createAdminProduct(
+      dto,
+      files ?? [],
+      request.authSession.user.id,
     );
   }
 }

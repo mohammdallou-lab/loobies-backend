@@ -1,26 +1,50 @@
-import { Column, CreateDateColumn, Entity } from 'typeorm';
-import { IdEntity } from '../../../common/base/base-id-entity.js';
-import { TimesTamptz } from '../../../common/Const/base-date-const.js';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+} from "typeorm";
+import type { Relation } from "typeorm";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { IdEntity } from "../../../common/base/base-id-entity.js";
+import { TimesTamptz } from "../../../common/Const/base-date-const.js";
 
-@Entity({ name: 'otp_challenges' })
+export type OtpChannel = "email" | "whatsapp";
+
+@Entity({ name: "otp_challenges" })
 export class OtpChallengeEntity extends IdEntity {
-  @Column({ name: 'phone_e164', type: 'text', nullable: false })
+  @Column({ name: "phone_e164", type: "text", nullable: false })
   phoneE164!: string;
 
-  @Column({ name: 'code_digest', type: 'text', nullable: false })
+  @Column({ name: "code_digest", type: "text", nullable: false })
   codeDigest!: string;
 
-  @Column({ name: 'expires_at', type: TimesTamptz, nullable: false })
+  @Column({ name: "expires_at", type: TimesTamptz, nullable: false })
   expiresAt!: Date;
 
-  @Column({ name: 'attempt_count', type: 'integer', nullable: false })
+  @Column({ name: "attempt_count", type: "integer", nullable: false })
   attemptCount!: number;
 
-  @Column({ name: 'consumed_at', type: TimesTamptz, nullable: true })
+  @Column({ name: "consumed_at", type: TimesTamptz, nullable: true })
   consumedAt!: Date | null;
 
-  @CreateDateColumn({ name: 'created_at', type: TimesTamptz })
+  @CreateDateColumn({ name: "created_at", type: TimesTamptz })
   createdAt!: Date;
 
-  // Intentionally has no User relation: challenge remains independent until verification succeeds.
+  @Column({ name: "user_id", type: "uuid", nullable: true })
+  userId!: string | null;
+
+  @ManyToOne("UserEntity", { nullable: true, onDelete: "RESTRICT" })
+  @JoinColumn({
+    name: "user_id",
+    foreignKeyConstraintName: "FK_otp_challenges_user",
+  })
+  user!: Relation<UserEntity> | null;
+
+  @Column({ type: "text", nullable: true })
+  channel!: OtpChannel | null;
+
+  @Column({ type: "text", nullable: true })
+  destination!: string | null;
 }

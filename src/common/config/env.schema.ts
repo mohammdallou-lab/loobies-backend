@@ -8,9 +8,39 @@ export const DotEnvSchema = Joi.object({
   CORS_ORIGIN: Joi.string().default("http://localhost:3000"),
   DATABASE_URL: Joi.string().min(1).required(),
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
-  JWT_REFRESH_SECRET: Joi.string().min(32).required(),
-  JWT_ACCESS_EXPIRES_IN: Joi.string().default("15m"),
-  JWT_REFRESH_EXPIRES_IN: Joi.string().default("7d"),
+  JWT_REFRESH_SECRET: Joi.string().min(32).optional(),
+  JWT_ACCESS_EXPIRES_IN: Joi.string()
+    .pattern(/^[1-9]\d*[smhd]$/)
+    .default("15m"),
+  JWT_REFRESH_EXPIRES_IN: Joi.string()
+    .pattern(/^[1-9]\d*[smhd]$/)
+    .default("90d"),
+  OTP_EMAIL_DRIVER: Joi.string()
+    .valid("disabled", "logger", "brevo")
+    .default("disabled"),
+  OTP_WHATSAPP_DRIVER: Joi.string()
+    .valid("disabled", "logger", "evolution")
+    .default("disabled"),
+  BREVO_API_KEY: Joi.string()
+    .min(1)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.
+    .when("OTP_EMAIL_DRIVER", { is: "brevo", then: Joi.required() }),
+  OTP_EMAIL_FROM: Joi.string()
+    .email()
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.
+    .when("OTP_EMAIL_DRIVER", { is: "brevo", then: Joi.required() }),
+  EVOLUTION_BASE_URL: Joi.string()
+    .uri({ scheme: ["http", "https"] })
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.
+    .when("OTP_WHATSAPP_DRIVER", { is: "evolution", then: Joi.required() }),
+  EVOLUTION_API_KEY: Joi.string()
+    .min(16)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.
+    .when("OTP_WHATSAPP_DRIVER", { is: "evolution", then: Joi.required() }),
+  EVOLUTION_INSTANCE: Joi.string()
+    .pattern(/^[a-zA-Z0-9_-]{1,64}$/)
+    .default("loobies"),
+  OTP_SECRET: Joi.string().min(32).optional(),
   PRODUCT_IMAGE_STORAGE_DIR: Joi.string().trim().min(1).default("./storage"),
   MARKETPLACE_APPROVAL_REQUIRED: Joi.boolean().default(true),
 });

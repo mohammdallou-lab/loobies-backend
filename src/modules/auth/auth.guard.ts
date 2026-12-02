@@ -1,0 +1,52 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import type { Request } from "express";
+import { UserRole } from "../users/enums/user-role.js";
+import { AuthService } from "./auth.service.js";
+import type { SessionEntity } from "./entities/session.entity.js";
+import { IS_PUBLIC } from "./public.decorator.js";
+
+export interface AuthRequest extends Request {
+  authSession: SessionEntity;
+}
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly reflector: Reflector,
+  ) {}
+
+  async canActivate(context: ExecutionContext) {
+    if (
+      this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    )
+      return true;
+    const request = context.switchToHttp().getRequest<AuthRequest>();
+    request.authSession = await this.auth.authenticate(
+      request.headers.authorization,
+    );
+    return true;
+  }
+}
+
+@Injectable()
+export class AdminAuthGuard implements CanActivate {
+  canActivate(context: ExecutionContext) {
+    if (
+      context.switchToHttp().getRequest<AuthRequest>().authSession?.user
+        .role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException();
+    }
+    return true;
+  }
+}

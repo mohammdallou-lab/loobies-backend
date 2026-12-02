@@ -10,8 +10,12 @@ import { SizeEntity } from "../sizes/entities/size.entity.js";
 import { LocalProductImageStorageService } from "../../common/interface/storage/local-product-image-storage.service.js";
 import { PRODUCT_IMAGE_STORAGE } from "../../common/interface/storage/product-image-storage.port.js";
 
+import { AdminAuthGuard } from "../auth/auth.guard.js";
+import { AuthModule } from "../auth/auth.module.js";
+
 @Module({
   imports: [
+    AuthModule,
     TypeOrmModule.forFeature([
       ProductEntity,
       ProductImageEntity,
@@ -23,6 +27,7 @@ import { PRODUCT_IMAGE_STORAGE } from "../../common/interface/storage/product-im
   controllers: [ProductsController],
   providers: [
     ProductsService,
+    AdminAuthGuard,
 
     LocalProductImageStorageService,
     {

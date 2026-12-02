@@ -5,9 +5,9 @@ import {
   HttpException,
   HttpStatus,
   Logger,
-} from '@nestjs/common';
-import type { Response } from 'express';
-import { RequestWithId } from '../interface/request-with-id.interface.js';
+} from "@nestjs/common";
+import type { Response } from "express";
+import { RequestWithId } from "../interface/request-with-id.interface.js";
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -20,16 +20,25 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
 
     const isHttpException = exception instanceof HttpException;
+    const isUniqueConflict =
+      typeof exception === "object" &&
+      exception !== null &&
+      "code" in exception &&
+      exception.code === "23505";
 
     const statusCode = isHttpException
       ? exception.getStatus()
-      : HttpStatus.INTERNAL_SERVER_ERROR;
+      : isUniqueConflict
+        ? HttpStatus.CONFLICT
+        : HttpStatus.INTERNAL_SERVER_ERROR;
 
     const message = isHttpException
       ? exception.getResponse()
-      : 'Internal server error';
+      : isUniqueConflict
+        ? "Resource already exists"
+        : "Internal server error";
 
-    if (!isHttpException) {
+    if (!isHttpException && !isUniqueConflict) {
       this.logger.error(
         `Unhandled exception | requestId=${request.requestId}`,
         exception instanceof Error ? exception.stack : undefined,

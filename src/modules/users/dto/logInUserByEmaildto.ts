@@ -1,11 +1,20 @@
-import { IsString, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsNotEmpty,
+  MinLength,
+  MaxLength,
+} from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class LoginByEmailDto {
-  @IsString()
+  @ApiProperty({ example: "parent@example.com", format: "email" })
+  @IsEmail()
   @IsNotEmpty()
   @MaxLength(255)
   email: string;
 
+  @ApiProperty({ minLength: 8, maxLength: 128, format: "password" })
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
