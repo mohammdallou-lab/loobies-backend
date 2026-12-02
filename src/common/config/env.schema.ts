@@ -40,7 +40,31 @@ export const DotEnvSchema = Joi.object({
   EVOLUTION_INSTANCE: Joi.string()
     .pattern(/^[a-zA-Z0-9_-]{1,64}$/)
     .default("loobies"),
+  EVOLUTION_TIMEOUT_MS: Joi.number()
+    .integer()
+    .min(1000)
+    .max(120000)
+    .default(10000),
   OTP_SECRET: Joi.string().min(32).optional(),
+  STORAGE_DRIVER: Joi.string().valid("local", "s3").default("local"),
+  STORAGE_ROOT: Joi.string().min(1).default("uploads"),
+  S3_REGION: Joi.string().min(1).default("eu-central-1"),
+  S3_ENDPOINT: Joi.string()
+    .uri({ scheme: ["https"] })
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional schema, not a Promise.
+    .when("STORAGE_DRIVER", { is: "s3", then: Joi.required() }),
+  S3_BUCKET: Joi.string()
+    .pattern(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional schema, not a Promise.
+    .when("STORAGE_DRIVER", { is: "s3", then: Joi.required() }),
+  S3_ACCESS_KEY_ID: Joi.string()
+    .min(1)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional schema, not a Promise.
+    .when("STORAGE_DRIVER", { is: "s3", then: Joi.required() }),
+  S3_SECRET_ACCESS_KEY: Joi.string()
+    .min(1)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional schema, not a Promise.
+    .when("STORAGE_DRIVER", { is: "s3", then: Joi.required() }),
   PRODUCT_IMAGE_STORAGE_DIR: Joi.string().trim().min(1).default("./storage"),
   MARKETPLACE_APPROVAL_REQUIRED: Joi.boolean().default(true),
 });

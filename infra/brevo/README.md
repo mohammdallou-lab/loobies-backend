@@ -1,3 +1,5 @@
+> Latest verification: the API key is configured; after outbound IP authorization, real sending returned 403 because the SMTP/transactional account is not activated. [Exact evidence](../../docs/delivery/provider-status.md). Earlier phone-verification notes below are historical.
+
 # Brevo email OTP setup
 
 The NestJS email sender already calls Brevo's transactional email API. Use one project-owned Brevo account and a verified sender to enable real email delivery.

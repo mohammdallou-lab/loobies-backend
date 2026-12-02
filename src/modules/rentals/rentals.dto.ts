@@ -21,6 +21,9 @@ export class RentalInputDto {
   @IsUUID() childId!: string;
   @IsUUID() pickupLocationId!: string;
 }
+export class UnitKeepPriceDto {
+  @IsPoints() keepPricePoints!: string;
+}
 export class RentalOptionDto {
   @IsUUID() garmentModelId!: string;
   @IsInt() @Min(1) @Max(120) months!: number;

@@ -1,3 +1,5 @@
+> Cloud-only target: the owner requires no local runtime in the final deployment. Use [the cloud runbook](../../docs/deployment.md) and `infra/evolution/render.yaml`; local commands below remain development/history only. Cloud pairing and recovery have not yet been verified.
+
 # Evolution API for Loobies
 
 Loobies uses Evolution API to send WhatsApp login codes. The selected integration is `WHATSAPP-BAILEYS`, connected to the company's WhatsApp account. This notice is intended for administrators; see the [Evolution API license](https://github.com/evolution-foundation/evolution-api/blob/2.3.8/LICENSE).

@@ -10,6 +10,69 @@ import type { RentalUnitDto, RentalModelDto } from "./dto/rental-assets.dto.js";
 @Injectable()
 export class InventoryService {
   constructor(private readonly db: DataSource) {}
+  async setKeepPrice(id: string, price: string) {
+    const [unit] = await this.db.transaction(async (m) => {
+      const [existing] = await m.query(
+        `SELECT id FROM garment_units WHERE id=$1 AND sold_at IS NULL FOR UPDATE`,
+        [id],
+      );
+      if (!existing) throw new NotFoundException("Unit not found");
+      await m.query(
+        `UPDATE garment_units SET keep_price_points=$2 WHERE id=$1`,
+        [id, price],
+      );
+      return [{ id, keepPricePoints: price }];
+    });
+    return unit;
+  }
+  boxCandidates(m: EntityManager, size: string) {
+    return m.query(
+      `SELECT u.id,u.product_variant_id AS "variantId",u.keep_price_points AS "keepPricePoints" FROM garment_units u JOIN garment_models g ON g.id=u.garment_model_id WHERE u.size_id=$1 AND g.status='ACTIVE' AND u.sold_at IS NULL AND u.condition_status IN ('NEW','GOOD') AND NOT EXISTS(SELECT 1 FROM garment_allocations a WHERE a.garment_unit_id=u.id AND a.status IN ('RESERVED','ACTIVE')) ORDER BY u.product_variant_id NULLS FIRST,u.id LIMIT 1000`,
+      [size],
+    );
+  }
+  async allocateBoxItem(m: EntityManager, unit: string, item: string) {
+    const [available] = await m.query(
+      `SELECT u.id,u.keep_price_points AS "keepPricePoints" FROM garment_units u WHERE id=$1 AND sold_at IS NULL AND condition_status IN ('NEW','GOOD') AND NOT EXISTS(SELECT 1 FROM garment_allocations a WHERE a.garment_unit_id=u.id AND a.status IN ('RESERVED','ACTIVE')) FOR UPDATE OF u SKIP LOCKED`,
+      [unit],
+    );
+    if (!available)
+      throw new ConflictException("Box stock is no longer available");
+    await m.query(
+      `INSERT INTO garment_allocations(garment_unit_id,box_item_id,reserved_period,status) VALUES($1,$2,tstzrange(now(),NULL,'[)'),'RESERVED')`,
+      [unit, item],
+    );
+    return available.keepPricePoints as string | null;
+  }
+  async handOverBox(m: EntityManager, box: string) {
+    await m.query(
+      `UPDATE garment_allocations SET status='ACTIVE' WHERE box_item_id IN (SELECT id FROM box_items WHERE box_id=$1) AND status='RESERVED'`,
+      [box],
+    );
+  }
+  async releaseReservedBoxItem(m: EntityManager, item: string) {
+    await m.query(
+      `UPDATE garment_allocations SET status='RELEASED',released_at=now(),reserved_period=tstzrange(lower(reserved_period),now(),'[)') WHERE box_item_id=$1 AND status='RESERVED'`,
+      [item],
+    );
+  }
+  async releaseBoxItem(m: EntityManager, item: string, keep = false) {
+    const [asset] = await m.query(
+      `SELECT a.garment_unit_id AS id,u.product_variant_id AS "variantId" FROM garment_allocations a JOIN garment_units u ON u.id=a.garment_unit_id WHERE a.box_item_id=$1 AND a.status='ACTIVE' FOR UPDATE OF u`,
+      [item],
+    );
+    if (!asset) throw new ConflictException("Active box allocation not found");
+    if (keep)
+      await m.query(`UPDATE garment_units SET sold_at=now() WHERE id=$1`, [
+        asset.id,
+      ]);
+    else await this.receive(m, asset.id);
+    await m.query(
+      `UPDATE garment_allocations SET status='RELEASED',released_at=now(),reserved_period=tstzrange(lower(reserved_period),now(),'[)') WHERE box_item_id=$1 AND status='ACTIVE'`,
+      [item],
+    );
+    return asset.variantId as string | null;
+  }
   models() {
     return this.db.query(
       `SELECT id,name,description,status FROM garment_models ORDER BY name,id LIMIT 1000`,
@@ -43,13 +106,14 @@ export class InventoryService {
     if (!model || !size)
       throw new BadRequestException("Choose an active model and size");
     const [unit] = await m.query(
-      `INSERT INTO garment_units(asset_code,condition_status,garment_model_id,size_id,product_variant_id) VALUES($1,$2,$3,$4,$5) RETURNING id`,
+      `INSERT INTO garment_units(asset_code,condition_status,garment_model_id,size_id,product_variant_id,keep_price_points) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
       [
         d.assetCode.trim(),
         d.condition ?? "GOOD",
         d.garmentModelId,
         d.sizeId,
         d.productVariantId ?? null,
+        d.keepPricePoints ?? null,
       ],
     );
     return unit;

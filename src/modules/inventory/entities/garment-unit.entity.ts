@@ -19,6 +19,9 @@ import type { ProductVariantEntity } from "../../catalog/entities/product-varian
   where: "product_variant_id IS NOT NULL",
 })
 export class GarmentUnitEntity extends IdEntity {
+  @Column({ name: "keep_price_points", type: "numeric", nullable: true })
+  keepPricePoints!: string | null;
+
   @Column({ name: "sold_at", type: TimesTamptz, nullable: true })
   soldAt!: Date | null;
   @ManyToOne("ProductVariantEntity", { nullable: true })

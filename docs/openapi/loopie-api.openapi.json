@@ -23,6 +23,51 @@
         "security": []
       }
     },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ],
+        "security": []
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ],
+        "security": []
+      }
+    },
+    "/version": {
+      "get": {
+        "operationId": "VersionController_version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ],
+        "security": []
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "operationId": "AuthController_register",
@@ -3061,6 +3106,636 @@
         ]
       }
     },
+    "/plans": {
+      "get": {
+        "operationId": "SubscriptionsController_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": []
+      }
+    },
+    "/subscriptions": {
+      "get": {
+        "operationId": "SubscriptionsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "SubscriptionsController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/subscriptions/{id}": {
+      "get": {
+        "operationId": "SubscriptionsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/subscriptions/{id}/renew": {
+      "post": {
+        "operationId": "SubscriptionsController_renew",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/subscriptions/{id}/close": {
+      "post": {
+        "operationId": "SubscriptionsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/subscription-boxes/{id}/items/{item}/keep": {
+      "post": {
+        "operationId": "SubscriptionsController_keep",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepPurchaseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/subscription-boxes/{id}/exchanges": {
+      "post": {
+        "operationId": "SubscriptionsController_exchange",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/plans": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AdminSubscriptionsController_plan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/plans/{id}": {
+      "put": {
+        "operationId": "AdminSubscriptionsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/subscriptions": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/subscriptions/{id}": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/subscription-boxes/{id}": {
+      "patch": {
+        "operationId": "AdminSubscriptionsController_transition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoxTransitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionBoxDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/exchanges/{id}/actions": {
+      "post": {
+        "operationId": "AdminSubscriptionsController_exchange",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin Subscriptions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/rentals/catalog": {
       "get": {
         "operationId": "RentalsController_catalog",
@@ -3269,6 +3944,44 @@
         },
         "tags": [
           "Rentals"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/admin/rentals/units/{id}/keep-price": {
+      "patch": {
+        "operationId": "AdminRentalsController_keepPrice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitKeepPriceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Rentals"
         ],
         "security": [
           {
@@ -6091,6 +6804,502 @@
           "status"
         ]
       },
+      "PlanViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "periodPricePoints": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "periodMonths": {
+            "type": "number"
+          },
+          "exchangeLimit": {
+            "type": "number"
+          },
+          "exchangeFeePoints": {
+            "type": "string"
+          },
+          "sizeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "periodPricePoints",
+          "itemCount",
+          "periodMonths",
+          "exchangeLimit",
+          "exchangeFeePoints",
+          "sizeIds",
+          "status"
+        ]
+      },
+      "SubscriptionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "childId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "childId",
+          "planId",
+          "startedAt"
+        ]
+      },
+      "SubscriptionListDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "SubscribeDto": {
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupLocationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "childId",
+          "planId",
+          "sizeId",
+          "pickupLocationId"
+        ]
+      },
+      "SubscriptionItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "keepPricePoints": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "keepPricePoints",
+          "unitId",
+          "variantId",
+          "name"
+        ]
+      },
+      "SubscriptionBoxDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cycleId": {
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "pickupLocationId": {
+            "type": "string"
+          },
+          "pickupAddressSnapshot": {
+            "type": "string"
+          },
+          "readyAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "pickedUpAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "returnedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "cycleId",
+          "sizeId",
+          "status",
+          "pickupLocationId",
+          "pickupAddressSnapshot",
+          "readyAt",
+          "pickedUpAt",
+          "returnedAt",
+          "items"
+        ]
+      },
+      "SubscriptionCycleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string",
+            "nullable": true
+          },
+          "periodEnd": {
+            "type": "string",
+            "nullable": true
+          },
+          "chargedPoints": {
+            "type": "string"
+          },
+          "periodMonths": {
+            "type": "number"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "exchangeLimit": {
+            "type": "number"
+          },
+          "exchangeFeePoints": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionBoxDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "periodStart",
+          "periodEnd",
+          "chargedPoints",
+          "periodMonths",
+          "itemCount",
+          "exchangeLimit",
+          "exchangeFeePoints",
+          "status",
+          "boxes"
+        ]
+      },
+      "SubscriptionDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "childId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionCycleDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "childId",
+          "planId",
+          "startedAt",
+          "closedAt",
+          "cycles"
+        ]
+      },
+      "RenewSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupLocationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sizeId",
+          "pickupLocationId"
+        ]
+      },
+      "KeepPurchaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chargedPoints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chargedPoints"
+        ]
+      },
+      "ExchangeInputDto": {
+        "type": "object",
+        "properties": {
+          "sizeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sizeId"
+        ]
+      },
+      "ExchangeViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "oldBoxId": {
+            "type": "string"
+          },
+          "replacementBoxId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "feePoints": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "oldBoxId",
+          "replacementBoxId",
+          "sizeId",
+          "feePoints",
+          "requestedAt",
+          "completedAt"
+        ]
+      },
+      "PlanInputDto": {
+        "type": "object",
+        "properties": {
+          "periodPricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "exchangeFeePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "itemCount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "periodMonths": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "exchangeLimit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "sizeIds": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ]
+          }
+        },
+        "required": [
+          "periodPricePoints",
+          "exchangeFeePoints",
+          "name",
+          "itemCount",
+          "periodMonths",
+          "exchangeLimit",
+          "sizeIds"
+        ]
+      },
+      "BoxTransitionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY_FOR_PICKUP",
+              "PICKED_UP",
+              "RETURNED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ExchangeActionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "PREPARE",
+              "COMPLETE",
+              "REJECT"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
       "RentalOptionViewDto": {
         "type": "object",
         "properties": {
@@ -6307,6 +7516,20 @@
           "pickupLocationId"
         ]
       },
+      "UnitKeepPriceDto": {
+        "type": "object",
+        "properties": {
+          "keepPricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          }
+        },
+        "required": [
+          "keepPricePoints"
+        ]
+      },
       "RentalModelDto": {
         "type": "object",
         "properties": {
@@ -6362,6 +7585,12 @@
       "RentalUnitDto": {
         "type": "object",
         "properties": {
+          "keepPricePoints": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+            "example": "10.75",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point."
+          },
           "garmentModelId": {
             "type": "string",
             "format": "uuid"

@@ -1,3 +1,4 @@
+import { HealthModule } from "./health/health.module.js";
 import {
   MiddlewareConsumer,
   Module,
@@ -37,6 +38,7 @@ import { SaleRequestsModule } from "./modules/sale-requests/sale-requests.module
 @Module({
   imports: [
     DatabaseModule,
+    HealthModule,
     AuthModule,
     UsersModule,
     ChildrenModule,

@@ -24,6 +24,9 @@ import { ExchangeStatus } from "../enum/ExchangeStatus.enum.js";
 )
 @Entity({ name: "exchanges" })
 export class ExchangeEntity extends IdEntity {
+  @Column({ name: "fee_points", type: "numeric", default: 0 })
+  feePoints!: string;
+
   @Column({
     type: "enum",
     enum: ExchangeStatus,

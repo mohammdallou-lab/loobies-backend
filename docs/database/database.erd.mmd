@@ -1,0 +1,529 @@
+erDiagram
+  admin_audit_events {
+    uuid id PK
+    uuid actor_id FK
+    text action
+    uuid subject_id
+    timestamp_with_time_zone created_at
+  }
+  admin_notification_reads {
+    uuid user_id PK,FK
+    text notification_id PK
+    timestamp_with_time_zone read_at
+  }
+  box_items {
+    uuid id PK
+    USER-DEFINED status
+    uuid box_id FK
+    numeric keep_price_points
+  }
+  boxes {
+    uuid id PK
+    text pickup_address_snapshot
+    USER-DEFINED status
+    timestamp_with_time_zone ready_at
+    timestamp_with_time_zone picked_up_at
+    timestamp_with_time_zone returned_at
+    uuid subscription_cycle_id FK
+    uuid size_id FK
+    uuid pickup_location_id FK
+    uuid picked_up_by FK
+    uuid returned_by FK
+  }
+  care_events {
+    uuid id PK
+    USER-DEFINED kind
+    text notes
+    timestamp_with_time_zone occurred_at
+    uuid garment_unit_id FK
+    uuid garment_allocation_id FK
+    uuid performed_by FK
+  }
+  cart_items {
+    uuid cart_id PK,FK
+    uuid product_variant_id PK,FK
+    integer quantity
+  }
+  carts {
+    uuid id PK
+    timestamp_with_time_zone updated_at
+    uuid user_id FK
+  }
+  children {
+    uuid id PK
+    text nickname
+    date birth_month
+    smallint height_cm
+    text style
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+  }
+  contact_us {
+    uuid id PK
+    USER-DEFINED platform
+    text url
+    boolean is_active
+    smallint display_order
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+    uuid created_by FK
+    uuid updated_by FK
+  }
+  exchanges {
+    uuid id PK
+    USER-DEFINED status
+    timestamp_with_time_zone requested_at
+    timestamp_with_time_zone completed_at
+    uuid old_box_id FK
+    uuid replacement_box_id FK
+    uuid requested_size_id FK
+    numeric fee_points
+  }
+  garment_allocations {
+    uuid id PK
+    tstzrange reserved_period
+    USER-DEFINED status
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone released_at
+    uuid garment_unit_id FK
+    uuid box_item_id FK
+    uuid rental_id FK
+  }
+  garment_models {
+    uuid id PK
+    text name
+    text description
+    numeric rental_price_points
+    USER-DEFINED status
+  }
+  garment_units {
+    uuid id PK
+    text asset_code
+    USER-DEFINED condition_status
+    timestamp_with_time_zone created_at
+    uuid garment_model_id FK
+    uuid size_id FK
+    uuid product_variant_id FK
+    timestamp_with_time_zone sold_at
+    numeric keep_price_points
+  }
+  keep_purchases {
+    uuid id PK
+    numeric charged_points
+    timestamp_with_time_zone created_at
+    uuid box_item_id FK
+  }
+  order_draft_items {
+    uuid draft_id PK,FK
+    uuid product_variant_id PK,FK
+    integer quantity
+  }
+  order_drafts {
+    uuid id PK
+    USER-DEFINED source
+    timestamp_with_time_zone updated_at
+    uuid user_id FK
+  }
+  order_items {
+    uuid id PK
+    text product_name_snapshot
+    text size_label_snapshot
+    integer quantity
+    numeric unit_price_points
+    uuid order_id FK
+    uuid product_variant_id FK
+  }
+  order_quote_items {
+    uuid quote_id PK,FK
+    uuid product_variant_id PK,FK
+    integer quantity
+    numeric unit_price_points
+  }
+  order_quotes {
+    uuid id PK
+    USER-DEFINED source
+    numeric total_points
+    timestamp_with_time_zone expires_at
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+  }
+  orders {
+    uuid id PK
+    uuid idempotency_key
+    text pickup_address_snapshot
+    USER-DEFINED status
+    numeric total_points
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone ready_at
+    timestamp_with_time_zone picked_up_at
+    uuid user_id FK
+    uuid quote_id FK
+    uuid pickup_location_id FK
+    uuid picked_up_by FK
+    text request_hash
+    uuid bundle_id FK
+    text bundle_name_snapshot
+    numeric bundle_price_snapshot
+  }
+  otp_challenges {
+    uuid id PK
+    text phone_e164
+    text code_digest
+    timestamp_with_time_zone expires_at
+    integer attempt_count
+    timestamp_with_time_zone consumed_at
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+    text channel
+    text destination
+  }
+  pickup_locations {
+    uuid id PK
+    text name
+    text address
+    boolean is_active
+  }
+  plan_sizes {
+    uuid plan_id PK,FK
+    uuid size_id PK,FK
+  }
+  plans {
+    uuid id PK
+    text name
+    numeric period_price_points
+    integer item_count
+    USER-DEFINED status
+    integer period_months
+    integer exchange_limit
+    numeric exchange_fee_points
+  }
+  point_topups {
+    uuid id PK
+    text payment_provider
+    text payment_reference
+    numeric amount_syp
+    USER-DEFINED status
+    numeric credited_points
+    timestamp_with_time_zone reviewed_at
+    text rejection_reason
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+    uuid reviewed_by FK
+    text proof_key
+    text receiving_account
+  }
+  product_images {
+    uuid id PK
+    text storage_key
+    integer sort_order
+    uuid product_id FK
+  }
+  product_variants {
+    uuid id PK
+    text sku
+    integer available_qty
+    integer min_age_months
+    integer max_age_months
+    smallint min_height_cm
+    smallint max_height_cm
+    uuid product_id FK
+    uuid size_id FK
+    numeric price_points
+  }
+  products {
+    uuid id PK
+    text name
+    text description
+    USER-DEFINED condition
+    USER-DEFINED status
+    timestamp_with_time_zone createdAt
+    timestamp_with_time_zone updatedAt
+    timestamp_with_time_zone deletedAt
+    uuid seller_id FK
+  }
+  rental_price_options {
+    uuid id PK
+    uuid garment_model_id FK
+    integer months
+    numeric price_points
+    numeric conversion_price_points
+    boolean active
+  }
+  rentals {
+    uuid id PK
+    uuid idempotency_key
+    text pickup_address_snapshot
+    numeric charged_points
+    USER-DEFINED status
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone ready_at
+    timestamp_with_time_zone picked_up_at
+    timestamp_with_time_zone returned_at
+    uuid child_id FK
+    uuid garment_model_id FK
+    uuid size_id FK
+    uuid pickup_location_id FK
+    uuid picked_up_by FK
+    uuid returned_by FK
+    uuid price_option_id FK
+    integer duration_months
+    numeric conversion_price_points
+    timestamp_with_time_zone due_at
+    timestamp_with_time_zone inspection_at
+    timestamp_with_time_zone purchased_at
+    text request_hash
+    uuid user_id FK
+  }
+  sale_bundle_items {
+    uuid bundle_id PK,FK
+    uuid variant_id PK,FK
+  }
+  sale_bundles {
+    uuid id PK
+    text name
+    numeric price
+    integer discount
+    integer height
+    uuid size_id FK
+    text audience
+    text image
+    timestamp_with_time_zone starts_at
+    timestamp_with_time_zone ends_at
+    boolean active
+    timestamp_with_time_zone created_at
+  }
+  sale_request_images {
+    uuid id PK
+    text storage_key
+    integer sort_order
+    uuid sale_request_id FK
+  }
+  sale_requests {
+    uuid id PK
+    timestamp_with_time_zone createdAt
+    timestamp_with_time_zone updatedAt
+    timestamp_with_time_zone deletedAt
+    character_varying name
+    text description
+    USER-DEFINED condition
+    integer stock
+    integer min_age_months
+    integer max_age_months
+    smallint min_height_cm
+    smallint max_height_cm
+    numeric price_points
+    numeric final_points
+    USER-DEFINED status
+    uuid seller_id FK
+    numeric estimate_min_points
+    numeric estimate_max_points
+    character_varying rejection_reason
+    USER-DEFINED delivery_method
+    character_varying delivery_information
+    timestamp_with_time_zone received_at
+    uuid reviewed_by FK
+    uuid published_product_id FK
+  }
+  sessions {
+    uuid id PK
+    text token_digest
+    timestamp_with_time_zone expires_at
+    timestamp_with_time_zone revoked_at
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+  }
+  sizes {
+    uuid id PK
+    text code
+    text label
+    smallint min_height_cm
+    smallint max_height_cm
+    integer size_rank
+    boolean is_active
+    integer min_age_months
+    integer max_age_months
+  }
+  subscription_cycles {
+    uuid id PK
+    date period_start
+    date period_end
+    numeric charged_points
+    USER-DEFINED status
+    uuid subscription_id FK
+    uuid idempotency_key
+    text request_hash
+    timestamp_with_time_zone created_at
+    integer period_months
+    integer item_count
+    integer exchange_limit
+    numeric exchange_fee_points
+    ARRAY allowed_size_ids
+  }
+  subscriptions {
+    uuid id PK
+    uuid idempotency_key
+    USER-DEFINED status
+    timestamp_with_time_zone started_at
+    timestamp_with_time_zone closed_at
+    uuid child_id FK
+    uuid plan_id FK
+    uuid requested_size_id FK
+    text request_hash
+  }
+  system_settings {
+    text section PK
+    jsonb value
+    timestamp_with_time_zone updated_at
+    uuid updated_by FK
+  }
+  trade_in_photos {
+    uuid id PK
+    text storage_key
+    integer sort_order
+    uuid trade_in_id FK
+  }
+  trade_in_placements {
+    uuid id PK
+    timestamp_with_time_zone created_at
+    uuid trade_in_id FK
+    uuid product_variant_id FK
+    uuid garment_unit_id FK
+    uuid placed_by FK
+  }
+  trade_ins {
+    uuid id PK
+    text description
+    USER-DEFINED condition
+    USER-DEFINED status
+    timestamp_with_time_zone received_at
+    numeric awarded_points
+    timestamp_with_time_zone reviewed_at
+    text rejection_reason
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+    uuid size_id FK
+    uuid reviewed_by FK
+  }
+  users {
+    uuid id PK
+    timestamp_with_time_zone createdAt
+    timestamp_with_time_zone updatedAt
+    timestamp_with_time_zone deletedAt
+    character_varying phone_number
+    character_varying name
+    character_varying email
+    character_varying password_hash
+    USER-DEFINED role
+    USER-DEFINED status
+    character_varying locale
+    text city
+  }
+  wallet_entries {
+    uuid id PK
+    USER-DEFINED kind
+    numeric delta_points
+    timestamp_with_time_zone created_at
+    uuid wallet_id FK
+    uuid point_topup_id FK
+    uuid trade_in_id FK
+    uuid order_id FK
+    uuid subscription_cycle_id FK
+    uuid keep_purchase_id FK
+    uuid rental_id FK
+    uuid sale_request_id FK
+    text event_key
+  }
+  wallets {
+    uuid id PK
+    numeric balance_points
+    timestamp_with_time_zone created_at
+    uuid user_id FK
+  }
+  users ||--o{ admin_audit_events : "actor_id"
+  users ||--o{ admin_notification_reads : "user_id"
+  boxes ||--o{ box_items : "box_id"
+  users ||--o{ boxes : "picked_up_by"
+  pickup_locations ||--o{ boxes : "pickup_location_id"
+  users ||--o{ boxes : "returned_by"
+  sizes ||--o{ boxes : "size_id"
+  subscription_cycles ||--o{ boxes : "subscription_cycle_id"
+  garment_allocations ||--o{ care_events : "garment_allocation_id"
+  garment_units ||--o{ care_events : "garment_unit_id"
+  users ||--o{ care_events : "performed_by"
+  carts ||--o{ cart_items : "cart_id"
+  product_variants ||--o{ cart_items : "product_variant_id"
+  users ||--o{ carts : "user_id"
+  users ||--o{ children : "user_id"
+  users ||--o{ contact_us : "created_by"
+  users ||--o{ contact_us : "updated_by"
+  boxes ||--o{ exchanges : "old_box_id"
+  boxes ||--o{ exchanges : "replacement_box_id"
+  sizes ||--o{ exchanges : "requested_size_id"
+  box_items ||--o{ garment_allocations : "box_item_id"
+  garment_units ||--o{ garment_allocations : "garment_unit_id"
+  rentals ||--o{ garment_allocations : "rental_id"
+  garment_models ||--o{ garment_units : "garment_model_id"
+  product_variants ||--o{ garment_units : "product_variant_id"
+  sizes ||--o{ garment_units : "size_id"
+  box_items ||--o{ keep_purchases : "box_item_id"
+  order_drafts ||--o{ order_draft_items : "draft_id"
+  product_variants ||--o{ order_draft_items : "product_variant_id"
+  users ||--o{ order_drafts : "user_id"
+  orders ||--o{ order_items : "order_id"
+  product_variants ||--o{ order_items : "product_variant_id"
+  product_variants ||--o{ order_quote_items : "product_variant_id"
+  order_quotes ||--o{ order_quote_items : "quote_id"
+  users ||--o{ order_quotes : "user_id"
+  sale_bundles ||--o{ orders : "bundle_id"
+  users ||--o{ orders : "picked_up_by"
+  pickup_locations ||--o{ orders : "pickup_location_id"
+  order_quotes ||--o{ orders : "quote_id"
+  users ||--o{ orders : "user_id"
+  users ||--o{ otp_challenges : "user_id"
+  plans ||--o{ plan_sizes : "plan_id"
+  sizes ||--o{ plan_sizes : "size_id"
+  users ||--o{ point_topups : "reviewed_by"
+  users ||--o{ point_topups : "user_id"
+  products ||--o{ product_images : "product_id"
+  products ||--o{ product_variants : "product_id"
+  sizes ||--o{ product_variants : "size_id"
+  users ||--o{ products : "seller_id"
+  garment_models ||--o{ rental_price_options : "garment_model_id"
+  children ||--o{ rentals : "child_id"
+  garment_models ||--o{ rentals : "garment_model_id"
+  users ||--o{ rentals : "picked_up_by"
+  pickup_locations ||--o{ rentals : "pickup_location_id"
+  rental_price_options ||--o{ rentals : "price_option_id"
+  users ||--o{ rentals : "returned_by"
+  sizes ||--o{ rentals : "size_id"
+  users ||--o{ rentals : "user_id"
+  sale_bundles ||--o{ sale_bundle_items : "bundle_id"
+  product_variants ||--o{ sale_bundle_items : "variant_id"
+  sizes ||--o{ sale_bundles : "size_id"
+  sale_requests ||--o{ sale_request_images : "sale_request_id"
+  products ||--o{ sale_requests : "published_product_id"
+  users ||--o{ sale_requests : "reviewed_by"
+  users ||--o{ sale_requests : "seller_id"
+  users ||--o{ sessions : "user_id"
+  subscriptions ||--o{ subscription_cycles : "subscription_id"
+  children ||--o{ subscriptions : "child_id"
+  plans ||--o{ subscriptions : "plan_id"
+  sizes ||--o{ subscriptions : "requested_size_id"
+  users ||--o{ system_settings : "updated_by"
+  trade_ins ||--o{ trade_in_photos : "trade_in_id"
+  garment_units ||--o{ trade_in_placements : "garment_unit_id"
+  users ||--o{ trade_in_placements : "placed_by"
+  product_variants ||--o{ trade_in_placements : "product_variant_id"
+  trade_ins ||--o{ trade_in_placements : "trade_in_id"
+  users ||--o{ trade_ins : "reviewed_by"
+  sizes ||--o{ trade_ins : "size_id"
+  users ||--o{ trade_ins : "user_id"
+  keep_purchases ||--o{ wallet_entries : "keep_purchase_id"
+  orders ||--o{ wallet_entries : "order_id"
+  point_topups ||--o{ wallet_entries : "point_topup_id"
+  rentals ||--o{ wallet_entries : "rental_id"
+  sale_requests ||--o{ wallet_entries : "sale_request_id"
+  subscription_cycles ||--o{ wallet_entries : "subscription_cycle_id"
+  trade_ins ||--o{ wallet_entries : "trade_in_id"
+  wallets ||--o{ wallet_entries : "wallet_id"
+  users ||--o{ wallets : "user_id"

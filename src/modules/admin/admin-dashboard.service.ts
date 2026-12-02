@@ -5,7 +5,7 @@ const tasksSql = `
  SELECT 'order:'||id::text AS id,'طلب شراء'::text AS title,id::text AS reference,'order'::text AS type,status IN ('PICKED_UP','CANCELLED') AS completed,created_at AS timestamp,'/admin/orders'::text AS href,status::text AS description FROM orders
  UNION ALL SELECT 'sale:'||id::text,'مراجعة قطعة',id::text,'sale',status IN ('PUBLISHED','REJECTED'),"createdAt",'/admin/orders',status::text FROM sale_requests
  UNION ALL SELECT 'rental:'||id::text,'متابعة إيجار',id::text,'rental',status IN ('RETURNED','CANCELLED') OR purchased_at IS NOT NULL,created_at,'/admin/services?tab=rentals',status::text FROM rentals
- UNION ALL SELECT 'box:'||b.id::text,'متابعة صندوق اشتراك',b.id::text,'box',b.status::text IN ('RETURNED','CANCELLED'),COALESCE(b.ready_at,b.picked_up_at,b.returned_at,c.period_start::timestamptz),'/admin/services',b.status::text FROM boxes b JOIN subscription_cycles c ON c.id=b.subscription_cycle_id
+ UNION ALL SELECT 'box:'||b.id::text,'متابعة صندوق اشتراك',b.id::text,'box',b.status::text IN ('RETURNED','CANCELLED'),COALESCE(b.ready_at,b.picked_up_at,b.returned_at,c.period_start::timestamptz,c.created_at),'/admin/services',b.status::text FROM boxes b JOIN subscription_cycles c ON c.id=b.subscription_cycle_id
  UNION ALL SELECT 'care:'||id::text,'عناية قطعة',id::text,'care',condition_status::text IN ('NEW','GOOD'),created_at,'/admin/services',condition_status::text FROM garment_units WHERE sold_at IS NULL`;
 @Injectable()
 export class AdminDashboardService {

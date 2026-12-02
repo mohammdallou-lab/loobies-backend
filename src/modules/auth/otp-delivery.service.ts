@@ -93,7 +93,9 @@ export class OtpDeliveryService {
               "Content-Type": "application/json",
               apikey: this.config.evolutionApiKey,
             },
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(
+              this.config.evolutionTimeoutMs ?? 10000,
+            ),
             body: JSON.stringify({
               number: destination.replace(/^\+/, ""),
               text:

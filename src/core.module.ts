@@ -22,6 +22,12 @@ import { DotEnvSchema } from "./common/config/env.schema.js";
         autoLoadEntities: true,
         migrationsRun: false,
         synchronize: false,
+        extra: {
+          max: 10,
+          connectionTimeoutMillis: 10000,
+          idleTimeoutMillis: 30000,
+          statement_timeout: 15000,
+        },
       }),
     }),
   ],

@@ -37,6 +37,7 @@ import {
   RentalModelDto,
   RentalUnitDto,
   UnitCareDto,
+  UnitKeepPriceDto,
 } from "./rentals.dto.js";
 @ApiTags("Rentals")
 @Controller("rentals")
@@ -92,6 +93,12 @@ export class AdminRentalsController {
     private readonly rentals: RentalsService,
     private readonly inventory: InventoryService,
   ) {}
+  @Patch("units/:id/keep-price") keepPrice(
+    @Param("id", ParseUUIDPipe) id: string,
+    @StrictBody() d: UnitKeepPriceDto,
+  ) {
+    return this.inventory.setKeepPrice(id, d.keepPricePoints);
+  }
   @Get() @ApiOkResponse({ type: RentalListDto }) list(
     @StrictQuery() q: RentalQueryDto,
   ) {

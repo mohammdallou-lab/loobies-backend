@@ -18,6 +18,7 @@ export const authConfig = registerAs("auth", () => ({
   evolutionBaseUrl: process.env.EVOLUTION_BASE_URL?.replace(/\/+$/, ""),
   evolutionApiKey: process.env.EVOLUTION_API_KEY,
   evolutionInstance: process.env.EVOLUTION_INSTANCE ?? "loobies",
+  evolutionTimeoutMs: Number(process.env.EVOLUTION_TIMEOUT_MS ?? 10000),
   brevoApiKey: process.env.BREVO_API_KEY,
   emailFrom: process.env.OTP_EMAIL_FROM,
   production: process.env.NODE_ENV === "production",

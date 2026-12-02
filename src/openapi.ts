@@ -9,6 +9,9 @@ import { SizeSettingsItemDto } from "./modules/sizes/dto/size-settings.dto.js";
 import { PickupSettingsItemDto } from "./modules/pickup-locations/dto/pickup-settings.dto.js";
 const publicOperations = new Set([
   "get /",
+  "get /health",
+  "get /health/live",
+  "get /version",
   "post /api/v1/auth/register",
   "post /api/v1/auth/login/email",
   "post /api/v1/auth/login/phone",
@@ -21,6 +24,7 @@ const publicOperations = new Set([
   "get /bundles/{id}",
   "get /rentals/catalog",
   "get /media/{collection}/{filename}",
+  "get /plans",
   "get /sizes",
   "get /pickup-locations",
 ]);

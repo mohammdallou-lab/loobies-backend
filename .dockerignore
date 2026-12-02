@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.vscode
+.temp
+.tmp
+.env*
+**/.env*
+uploads
+coverage
+docs/evidence
+*.log

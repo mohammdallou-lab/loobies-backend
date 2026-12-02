@@ -127,6 +127,14 @@ await test("API workflows preserve identity, exact points and physical stock", a
     await t.test(
       "settings are strict, pickup-only and preserve active account authorization",
       async () => {
+        if (process.env.SCHEMA_EXPORT_DIR) {
+          const { exportSchema } = await import("../scripts/export-schema.mjs");
+          const exported = await exportSchema(
+            db,
+            process.env.SCHEMA_EXPORT_DIR,
+          );
+          assert.ok(exported.tables >= 40);
+        }
         const schema = buildOpenApiDocument(app);
         assert.equal(
           schema.components.schemas.RentalOptionDto.properties.pricePoints.type,
@@ -156,6 +164,9 @@ await test("API workflows preserve identity, exact points and physical stock", a
           ].schema.properties.price.type,
           "string",
         );
+        await client.get("/health/live").expect(200);
+        await client.get("/health").expect(200);
+        await client.get("/version").expect(200);
         await client.get("/admin/settings").expect(401);
         await as(client.get("/admin/settings"), buyer).expect(403);
         const sizes = await as(client.put("/admin/settings/sizes"))
@@ -812,6 +823,251 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.get("/admin/rentals/units")).expect(200);
       },
     );
+    await t.test(
+      "subscriptions reserve physical stock, renew manually, exchange together and keep once",
+      async () => {
+        const config = await as(client.put("/admin/settings/sizes"))
+          .send([
+            {
+              name: "Subscription fixture",
+              min: 36,
+              max: 48,
+              minHeight: 90,
+              maxHeight: 110,
+              enabled: true,
+            },
+          ])
+          .expect(200);
+        const subscriptionSize = config.body.sizes.find(
+          (s) => s.name === "Subscription fixture",
+        ).id;
+        const customer = await account();
+        await fund(customer, "100");
+        const child = await as(client.post("/me/children"), customer)
+          .send({ nickname: "Subscriber", birthMonth: "2023-01-01" })
+          .expect(201);
+        const model = await as(client.post("/admin/rentals/models"))
+          .send({ name: "Subscription clothes" })
+          .expect(201);
+        for (let i = 0; i < 3; i++)
+          await as(client.post("/admin/rentals/units"))
+            .send({
+              garmentModelId: model.body.id,
+              sizeId: subscriptionSize,
+              assetCode: randomUUID(),
+              keepPricePoints: "2.5",
+            })
+            .expect(201);
+        const planInput = {
+          name: "One-month plan",
+          periodPricePoints: "10.125",
+          itemCount: 1,
+          periodMonths: 1,
+          exchangeLimit: 1,
+          exchangeFeePoints: "0.25",
+          sizeIds: [subscriptionSize],
+        };
+        const plan = await as(client.post("/admin/plans"))
+          .send(planInput)
+          .expect(201);
+        await client
+          .get("/plans")
+          .expect(200)
+          .then((r) => assert.ok(r.body.some((p) => p.id === plan.body.id)));
+        const payload = {
+            planId: plan.body.id,
+            childId: child.body.id,
+            sizeId: subscriptionSize,
+            pickupLocationId: pickupId,
+          },
+          key = randomUUID();
+        const buy = () =>
+          as(client.post("/subscriptions"), customer)
+            .set("Idempotency-Key", key)
+            .send(payload);
+        const [a, b] = await Promise.all([
+          buy().expect(201),
+          buy().expect(201),
+        ]);
+        assert.equal(a.body.id, b.body.id);
+        assert.equal(await balance(customer), "89.875");
+        const subscription = a.body.id,
+          first = a.body.cycles[0],
+          box = first.boxes[0];
+        assert.equal(first.periodStart, null);
+        assert.equal(box.items[0].keepPricePoints, "2.5");
+        await as(client.get("/subscriptions/" + subscription), other).expect(
+          404,
+        );
+        await as(
+          client.post(
+            "/subscription-boxes/" +
+              box.id +
+              "/items/" +
+              box.items[0].id +
+              "/keep",
+          ),
+          other,
+        ).expect(404);
+        await as(client.post("/subscriptions"), customer)
+          .set("Idempotency-Key", key)
+          .send({ ...payload, pickupLocationId: randomUUID() })
+          .expect(409);
+        await as(client.put("/admin/plans/" + plan.body.id))
+          .send({
+            ...planInput,
+            periodPricePoints: "20.5",
+            exchangeFeePoints: "9",
+            exchangeLimit: 0,
+          })
+          .expect(200);
+        const move = (id, status) =>
+          as(client.patch("/admin/subscription-boxes/" + id)).send({ status });
+        await move(box.id, "READY_FOR_PICKUP").expect(200);
+        await move(box.id, "PICKED_UP").expect(200);
+        const started = (
+          await as(
+            client.get("/subscriptions/" + subscription),
+            customer,
+          ).expect(200)
+        ).body.cycles[0];
+        assert.ok(started.periodStart);
+        assert.ok(started.periodEnd);
+        const exchange = await as(
+          client.post("/subscription-boxes/" + box.id + "/exchanges"),
+          customer,
+        )
+          .send({ sizeId: subscriptionSize })
+          .expect(201);
+        assert.equal(exchange.body.feePoints, "0.25");
+        const act = (action) =>
+          as(
+            client.post("/admin/exchanges/" + exchange.body.id + "/actions"),
+          ).send({ action });
+        const prepared = await act("PREPARE").expect(201),
+          replacement = prepared.body.replacementBoxId;
+        await move(replacement, "READY_FOR_PICKUP").expect(200);
+        await move(replacement, "PICKED_UP").expect(409);
+        await db.query(`UPDATE wallets SET balance_points=0 WHERE user_id=$1`, [
+          customer.id,
+        ]);
+        await act("COMPLETE").expect(409);
+        const rolledBack = (
+          await as(
+            client.get("/subscriptions/" + subscription),
+            customer,
+          ).expect(200)
+        ).body.cycles[0];
+        assert.equal(
+          rolledBack.boxes.find((b) => b.id === box.id).status,
+          "PICKED_UP",
+        );
+        assert.equal(
+          rolledBack.boxes.find((b) => b.id === replacement).status,
+          "READY_FOR_PICKUP",
+        );
+        await db.query(
+          `UPDATE wallets SET balance_points=89.875 WHERE user_id=$1`,
+          [customer.id],
+        );
+        await act("COMPLETE").expect(201);
+        await act("COMPLETE").expect(201);
+        assert.equal(await balance(customer), "89.625");
+        const current = (
+          await as(
+            client.get("/subscriptions/" + subscription),
+            customer,
+          ).expect(200)
+        ).body.cycles[0];
+        assert.equal(current.periodEnd, started.periodEnd);
+        assert.equal(
+          current.boxes.find((b) => b.id === box.id).status,
+          "RETURNED",
+        );
+        await as(
+          client.post("/subscription-boxes/" + replacement + "/exchanges"),
+          customer,
+        )
+          .send({ sizeId: subscriptionSize })
+          .expect(409);
+        const keepItem = current.boxes.find((b) => b.id === replacement)
+          .items[0];
+        await as(
+          client.patch(
+            "/admin/rentals/units/" + keepItem.unitId + "/keep-price",
+          ),
+        )
+          .send({ keepPricePoints: "9.75" })
+          .expect(200);
+        const keep = () =>
+          as(
+            client.post(
+              "/subscription-boxes/" +
+                replacement +
+                "/items/" +
+                keepItem.id +
+                "/keep",
+            ),
+            customer,
+          ).send({});
+        await keep().expect(201);
+        await keep().expect(201);
+        assert.equal(await balance(customer), "87.125");
+        await move(replacement, "RETURNED").expect(200);
+        const renewalKey = randomUUID(),
+          renew = () =>
+            as(
+              client.post("/subscriptions/" + subscription + "/renew"),
+              customer,
+            )
+              .set("Idempotency-Key", renewalKey)
+              .send({ sizeId: subscriptionSize, pickupLocationId: pickupId });
+        await renew().expect(409);
+        await db.query(
+          `UPDATE subscription_cycles SET period_start=current_date-interval '2 months',period_end=current_date-1 WHERE id=$1`,
+          [first.id],
+        );
+        const renewed = await renew().expect(201);
+        await renew().expect(201);
+        assert.equal(await balance(customer), "66.625");
+        assert.equal(renewed.body.cycles.length, 2);
+        await as(
+          client.post("/subscriptions/" + subscription + "/close"),
+          customer,
+        ).expect(409);
+        const next = renewed.body.cycles.find((c) => c.id !== first.id)
+          .boxes[0];
+        await move(next.id, "READY_FOR_PICKUP").expect(200);
+        await move(next.id, "PICKED_UP").expect(200);
+        await move(next.id, "RETURNED").expect(200);
+        await as(
+          client.post("/subscriptions/" + subscription + "/close"),
+          customer,
+        )
+          .expect(201)
+          .then((r) => assert.equal(r.body.status, "CLOSED"));
+        const before = await balance(customer);
+        await as(client.post("/subscriptions"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send(payload)
+          .expect(409);
+        assert.equal(await balance(customer), before);
+      },
+    );
+    if (process.env.PERFORMANCE_EXPORT_PATH) {
+      await app.listen(0, "127.0.0.1");
+      const { benchmark } = await import("../scripts/benchmark.mjs");
+      const result = await benchmark(
+        "http://127.0.0.1:" + app.getHttpServer().address().port,
+      );
+      result.environment =
+        "Local Windows Node 24, disposable PostgreSQL 17, integration fixtures; warm process";
+      assert.equal(result.failures, 0);
+      await writeFile(
+        process.env.PERFORMANCE_EXPORT_PATH,
+        JSON.stringify(result, null, 2) + "\n",
+      );
+    }
     await t.test(
       "dashboard tasks are derived and notification reads are isolated per account",
       async () => {
