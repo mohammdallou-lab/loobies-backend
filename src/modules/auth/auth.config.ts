@@ -20,6 +20,8 @@ export const authConfig = registerAs("auth", () => ({
   evolutionInstance: process.env.EVOLUTION_INSTANCE ?? "loobies",
   evolutionTimeoutMs: Number(process.env.EVOLUTION_TIMEOUT_MS ?? 10000),
   brevoApiKey: process.env.BREVO_API_KEY,
+  gmailUser: process.env.GMAIL_USER,
+  gmailAppPassword: process.env.GMAIL_APP_PASSWORD,
   emailFrom: process.env.OTP_EMAIL_FROM,
   production: process.env.NODE_ENV === "production",
   otpSecret: process.env.OTP_SECRET ?? process.env.JWT_ACCESS_SECRET!,

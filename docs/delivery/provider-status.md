@@ -1,6 +1,12 @@
 # Provider verification — 2026-12-02
 
+## Gmail
+
+Selected for email OTP. A local SMTP test through the application delivery service was accepted by Gmail and the account owner confirmed receipt. This does not verify deployed delivery or the complete login flow. SMTP port 465 must be reachable; Render free web services block outbound SMTP ports. Keep the Google app password in the deployment secret store.
+
 ## Brevo
+
+Historical record: Brevo support subsequently declined account activation based on its account restrictions. Gmail is the selected email provider.
 
 Private configuration was found in `infra/brevo/.env`; no repository-root `.env` was present during this verification. The key was never printed or committed.
 

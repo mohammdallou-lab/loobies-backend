@@ -26,4 +26,4 @@ The owner explicitly chose GitHub instead of the GitLab label in the supplied co
 
 ## External setup still required
 
-Brevo transactional activation, cloud project credentials, first cloud migrations and live smoke tests, WhatsApp cloud pairing and restart verification. Docker runtime build and remote CI execution are not implied by local TypeScript test success. Account signup/provider access cannot be replaced with invented credentials.
+Gmail production environment configuration and live login tests, cloud project credentials, first cloud migrations and live smoke tests, WhatsApp cloud pairing and restart verification. Docker runtime build and remote CI execution are not implied by local TypeScript test success. Account signup/provider access cannot be replaced with invented credentials.

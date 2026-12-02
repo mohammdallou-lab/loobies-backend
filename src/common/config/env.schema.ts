@@ -16,7 +16,7 @@ export const DotEnvSchema = Joi.object({
     .pattern(/^[1-9]\d*[smhd]$/)
     .default("90d"),
   OTP_EMAIL_DRIVER: Joi.string()
-    .valid("disabled", "logger", "brevo")
+    .valid("disabled", "logger", "brevo", "gmail")
     .default("disabled"),
   OTP_WHATSAPP_DRIVER: Joi.string()
     .valid("disabled", "logger", "evolution")
@@ -25,6 +25,14 @@ export const DotEnvSchema = Joi.object({
     .min(1)
     // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.
     .when("OTP_EMAIL_DRIVER", { is: "brevo", then: Joi.required() }),
+  GMAIL_USER: Joi.string()
+    .email()
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional option.
+    .when("OTP_EMAIL_DRIVER", { is: "gmail", then: Joi.required() }),
+  GMAIL_APP_PASSWORD: Joi.string()
+    .min(1)
+    // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional option.
+    .when("OTP_EMAIL_DRIVER", { is: "gmail", then: Joi.required() }),
   OTP_EMAIL_FROM: Joi.string()
     .email()
     // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.

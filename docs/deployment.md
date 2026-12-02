@@ -11,7 +11,7 @@ The owner requires **no locally running service**, no card, no paid plan, and Gi
 | Render Free / loobies-evolution | Existing pinned Evolution/Baileys image | 512MB memory, reconnect and restart recovery |
 | Separate Neon database for Evolution | Prisma tables and primary credentials | Never point it at the application's schema/database |
 | Upstash Free Redis | Durable WhatsApp auth keys/cache | TLS Redis URI, command/storage limits, no eviction/data loss |
-| Brevo | Email OTP | SMTP/transactional account activation and live receipt confirmation |
+| Gmail SMTP | Email OTP | App password, reachable SMTP port, real login and receipt in target environment; Render Free blocks outbound SMTP |
 
 Neon currently advertises no fixed free-plan expiry, 1GB database storage, 100 CU-hours/month/project and 5GB object storage. CU-hours are compute usage, not 100 hours of website publication. Source: [pricing](https://neon.com/pricing), [storage](https://neon.com/docs/storage/overview).
 

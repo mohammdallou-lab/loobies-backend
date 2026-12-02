@@ -14,7 +14,9 @@ NestJS 12 / TypeScript ESM / PostgreSQL 17 / TypeORM. A contest prototype for a 
 
 Use Node 24 LTS (24.15+ for the installed Nest CLI) and PostgreSQL 17. `npm ci`, copy `.env.example` to private `.env`, configure a real database and random JWT/OTP secrets, then `npm run build` and `npm run migration:run:prod`. Start with `npm run start:dev` or `node dist/main.js`. No migration runs on application startup.
 
-Auth accepts email or Syrian phone + password, then channel-bound OTP. Configure Brevo and Evolution separately; do not use the development logger as a delivery test. Secrets under `infra/**/.env` are setup files; production reads injected environment variables.
+Auth accepts email or Syrian phone + password, then channel-bound OTP. Configure an email provider and Evolution separately; do not use the development logger as a delivery test. Production reads injected environment variables.
+
+Email OTP supports Gmail SMTP: set `OTP_EMAIL_DRIVER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` in the runtime environment. Enable two-step verification and create a Google app password; never use the main account password or commit credentials. Gmail SMTP needs outbound TLS access to smtp.gmail.com:465; Render free web services block that port. One local provider test was accepted and received; the deployed environment and full login flow still need verification.
 
 ## Validation
 
@@ -28,4 +30,4 @@ Database tests require a **disposable** PostgreSQL database in `AUTH_TEST_DATABA
 
 ## Deployment state
 
-GitHub remains the agreed repository host. Render/Neon/Upstash configuration is prepared; no live deployment is claimed. Brevo accepts the key after IP authorization but currently rejects sending because the account's SMTP/transactional sending is not activated (403). See [provider evidence](docs/delivery/provider-status.md).
+GitHub remains the agreed repository host. A backend URL has been observed, but its host, release configuration, database migrations and frontend integration have not been verified here. Brevo rejected account activation; Gmail is the selected email option. See [provider evidence](docs/delivery/provider-status.md).

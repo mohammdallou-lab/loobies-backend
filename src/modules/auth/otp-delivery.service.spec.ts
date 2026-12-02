@@ -2,6 +2,8 @@ import { OtpDeliveryService } from "./otp-delivery.service.js";
 import { authConfig } from "./auth.config.js";
 import { Logger } from "@nestjs/common";
 import type { MockInstance } from "vitest";
+import nodemailer from "nodemailer";
+import dns from "node:dns/promises";
 
 describe("OTP delivery", () => {
   let warning: MockInstance;
@@ -11,6 +13,65 @@ describe("OTP delivery", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("sends a Gmail OTP to the intended recipient", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue({
+      address: "192.0.2.1",
+      family: 4,
+    } as never);
+    const sendMail = vi
+      .fn()
+      .mockResolvedValue({ accepted: ["parent@example.com"] });
+    const create = vi
+      .spyOn(nodemailer, "createTransport")
+      .mockReturnValue({ sendMail } as never);
+    const service = new OtpDeliveryService({
+      ...authConfig(),
+      emailDriver: "gmail",
+      gmailUser: "sender@gmail.com",
+      gmailAppPassword: "test-secret",
+    });
+    await service.send("email", "parent@example.com", "123456");
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        host: "192.0.2.1",
+        port: 465,
+        secure: true,
+        tls: { servername: "smtp.gmail.com" },
+      }),
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "parent@example.com",
+        text: expect.stringContaining("123456"),
+      }),
+    );
+  });
+
+  it("does not expose Gmail credentials or recipient on failure", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue({
+      address: "192.0.2.1",
+      family: 4,
+    } as never);
+    const sendMail = vi.fn().mockRejectedValue(new Error("private SMTP error"));
+    vi.spyOn(nodemailer, "createTransport").mockReturnValue({
+      sendMail,
+    } as never);
+    const service = new OtpDeliveryService({
+      ...authConfig(),
+      emailDriver: "gmail",
+      gmailUser: "sender@gmail.com",
+      gmailAppPassword: "private-secret",
+    });
+    await expect(
+      service.send("email", "parent@example.com", "123456"),
+    ).rejects.toThrow("OTP delivery failed. Try again later.");
+    expect(warning).toHaveBeenCalledWith({
+      event: "otp_delivery_failed",
+      provider: "gmail",
+      reason: "delivery_failed",
+    });
   });
 
   it("sends the code to Brevo with the intended recipient", async () => {
