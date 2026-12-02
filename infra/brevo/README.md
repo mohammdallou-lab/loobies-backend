@@ -29,7 +29,7 @@ This service-specific file is a local setup aid. Normal NestJS startup reads the
 
 Use a disposable migrated test database and a temporary account with an email address controlled by the tester. Run the real `/api/v1/auth/login/email` endpoint with the account's email and password, confirm the Loobies code arrives, and submit it to `/api/v1/auth/otp/verify`. Then check profile access, refresh rotation and logout revocation. Never substitute the development logger for this delivery check.
 
-Status as of 2026-12-02: the user created the project account and the sender is shown as Verified in Brevo. No project-owned domain is available yet. API credentials and live email delivery are pending. The automated tests cover the Brevo HTTP payload/failure behavior and the full OTP/session flow with the external delivery service mocked.
+Status as of 2026-12-02: the user created the project account and the sender is shown as Verified in Brevo. No project-owned domain is available yet. API key creation is blocked by an account identity check: SMS and voice codes have not arrived, while the Security page shows 2FA disabled. The user submitted support ticket #5707337; the last shared status is Open and no reply has been received as of this update. API credentials and live email delivery remain pending. The user plans to wait until this evening, then use Gmail if support has not replied. Gmail SMTP is not implemented yet. The automated tests cover the Brevo HTTP payload/failure behavior and the full OTP/session flow with the external delivery service mocked.
 
 ## Domain plan
 
