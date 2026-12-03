@@ -92,8 +92,8 @@ describe("OTP delivery", () => {
     const payload = JSON.parse(options.body);
     expect(payload.to).toEqual([{ email: "parent@example.com" }]);
     expect(payload.htmlContent).toContain("123456");
-    expect(payload.htmlContent).toContain("رمز تسجيل الدخول");
-    expect(payload.subject).toBe("رمز تسجيل الدخول إلى Loobies");
+    expect(payload.htmlContent).toContain("رمز تأكيد الحساب");
+    expect(payload.subject).toBe("رمز تأكيد الحساب إلى Loobies");
     expect(payload.sender.email).toBe("sender@example.com");
   });
 
@@ -198,7 +198,7 @@ describe("OTP delivery", () => {
     const body = JSON.parse(options.body);
     expect(body.number).toBe("963912345678");
     expect(body.text).toContain("123456");
-    expect(body.text).toContain("رمز تسجيل الدخول");
+    expect(body.text).toContain("رمز تأكيد الحساب");
     expect(body.linkPreview).toBe(false);
   });
 

@@ -38,7 +38,7 @@ export class VersionController {
   constructor(private readonly config: ConfigService) {}
   @Get() version() {
     return {
-      version: "0.3.0",
+      version: "0.4.0",
       commit:
         this.config.get<string>("RENDER_GIT_COMMIT") ||
         this.config.get<string>("APP_COMMIT") ||

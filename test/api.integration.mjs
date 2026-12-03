@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { unlink, writeFile, mkdir, readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { Test } from "@nestjs/testing";
+import { ConfigService } from "@nestjs/config";
 import request from "supertest";
 import { DataSource } from "typeorm";
 if (!process.env.AUTH_TEST_DATABASE_URL)
@@ -245,7 +246,29 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await client.get("/health/live").expect(200);
         await client.get("/health").expect(200);
         await client.get("/version").expect(200);
-        const unauthorized = await client.get("/admin/settings").expect(401);
+        const origin = app.get(ConfigService).getOrThrow("CORS_ORIGIN");
+        const preflight = await client
+          .options("/checkout")
+          .set("Origin", origin)
+          .set("Access-Control-Request-Method", "POST")
+          .set(
+            "Access-Control-Request-Headers",
+            "authorization,content-type,idempotency-key",
+          )
+          .expect(204);
+        assert.equal(preflight.headers["access-control-allow-origin"], origin);
+        assert.match(
+          preflight.headers["access-control-allow-headers"],
+          /idempotency-key/i,
+        );
+        const unauthorized = await client
+          .get("/admin/settings")
+          .set("Origin", origin)
+          .expect(401);
+        assert.match(
+          unauthorized.headers["access-control-expose-headers"],
+          /x-request-id/i,
+        );
         assert.equal(unauthorized.body.success, false);
         assert.equal(unauthorized.body.statusCode, 401);
         assert.equal(

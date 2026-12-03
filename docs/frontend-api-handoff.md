@@ -4,7 +4,7 @@
 
 # عقد الربط للفرونت — 2026-12-02
 
-المرجع القابل للاستيراد في Swagger Editor أو Postman هو [loopie-api.openapi.json](openapi/loopie-api.openapi.json)، الإصدار `0.3.1`. يتضمن 131 عملية، مع مخططات الطلبات والردود وأنواع الملفات وترويسات العمليات. استخدم عنوان الباك المعتمد لبيئتك عند استيراد الملف.
+المرجع القابل للاستيراد في Swagger Editor أو Postman هو [loopie-api.openapi.json](openapi/loopie-api.openapi.json)، الإصدار `0.4.0`. يتضمن 131 عملية، مع مخططات الطلبات والردود وأنواع الملفات وترويسات العمليات. استخدم عنوان الباك المعتمد لبيئتك عند استيراد الملف.
 
 ## الإعداد والأنواع
 
@@ -35,7 +35,7 @@
 4. `/api/v1/auth/refresh` يستقبل `refreshToken` في JSON ويبدله بتوكن جديد؛ خزّن البديل. مدة الجلسة 90 يوماً من إنشائها وJWT قصير.
 5. `/api/v1/auth/logout` ينهي الجهاز الحالي. الأجهزة الأخرى تستمر بجلساتها.
 
-الدخول من `POST /api/v1/auth/login/email` أو `POST /api/v1/auth/login/phone` يرجع التوكنات مباشرة عند استعمال وسيلة مؤكدة، لكل من `USER` و`ADMIN`. افتح شاشة الرمز فقط عند وجود `requiresOtp: true`. استخدم `user.role` من رد الجلسة للتوجيه. استعادة كلمة المرور تستخدم مساري `/api/v1/auth/password-reset/request` و`/api/v1/auth/password-reset/complete`.
+الدخول من `POST /api/v1/auth/login/email` أو `POST /api/v1/auth/login/phone` يرجع التوكنات مباشرة عند استعمال وسيلة مؤكدة، لكل من `USER` و`ADMIN`. افتح شاشة الرمز فقط عند وجود `requiresOtp: true` في رد الدخول أو داخل `verification` في رد التسجيل. استخدم `user.role` من رد الجلسة للتوجيه. استعادة كلمة المرور تستخدم مساري `/api/v1/auth/password-reset/request` و`/api/v1/auth/password-reset/complete`. تغييرها داخل الحساب يستخدم كلمة المرور الحالية والجديدة ويطلب تسجيل الدخول مجدداً بعد نجاح التغيير.
 
 للشراء من السلة، أرسل `{"pickupLocationId":"<UUID>","useCart":true}` إلى `POST /checkout` مع `Authorization` و`Idempotency-Key`. عند إرسال عناصر مباشرة استخدم الحقول من مخطط `MixedCheckoutDto`. سعر الباك في الرد نص عشري. لمعاينة السعر قبل التأكيد اقرأ السلة من `GET /cart`.
 

@@ -38,7 +38,8 @@ try {
     }
     const [candidate] = await manager.query(
       `SELECT u.id FROM users u
-       WHERE lower(u.email)=$1 AND u.status='ACTIVE' AND u."deletedAt" IS NULL
+       WHERE lower(u.email)=$1 AND u.email_verified_at IS NOT NULL
+         AND u.status='ACTIVE' AND u."deletedAt" IS NULL
          AND EXISTS (
            SELECT 1 FROM sessions s
            WHERE s.user_id=u.id AND s.revoked_at IS NULL AND s.expires_at>now()
@@ -48,7 +49,7 @@ try {
     );
     if (!candidate) {
       console.error(
-        "The requested account needs an active session from a completed OTP login.",
+        "The requested account needs a verified email and an active session.",
       );
       process.exitCode = 1;
       return;

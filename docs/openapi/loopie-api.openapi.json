@@ -13014,7 +13014,7 @@
   "info": {
     "title": "Loobies Backend API",
     "description": "Money and points are exact decimal strings. One Syrian pound equals one point. Orders are picked up at Loobies. Rental durations are measured in months from physical pickup. Authentication uses the /api/v1 prefix. Other domains use the paths shown in this specification.",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "contact": {}
   },
   "tags": [],

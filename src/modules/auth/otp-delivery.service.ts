@@ -23,11 +23,12 @@ export class OtpDeliveryService {
     channel: OtpChannel,
     destination: string,
     code: string,
-    purpose: "login" | "password-reset" | "identity-change" = "login",
+    purpose: "contact-verification" | "password-reset" | "identity-change" =
+      "contact-verification",
   ): Promise<void> {
     const label =
-      purpose === "login"
-        ? "تسجيل الدخول"
+      purpose === "contact-verification"
+        ? "تأكيد الحساب"
         : purpose === "password-reset"
           ? "استعادة كلمة المرور"
           : "تغيير بيانات الحساب";

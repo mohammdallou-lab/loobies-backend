@@ -49,7 +49,10 @@ export async function checkDeployment({
     swagger.paths["/api/v1/auth/login/email"]?.post,
     "Login route missing from OpenAPI",
   );
-  const products = await (await get("/products?size=1")).json();
+  const catalogResponse = await get("/products?size=1", {
+    headers: origin ? { Origin: origin } : undefined,
+  });
+  const products = await catalogResponse.json();
   assert.ok(Array.isArray(products.rows), "Invalid product list response");
 
   if (origin) {
@@ -65,7 +68,7 @@ export async function checkDeployment({
     assert.equal(
       preflight.headers.get("access-control-allow-origin"),
       origin,
-      "Frontend origin is not allowed",
+      "CORS preflight must return the configured frontend origin",
     );
     const headers = (
       preflight.headers.get("access-control-allow-headers") ?? ""
@@ -75,6 +78,16 @@ export async function checkDeployment({
     for (const name of ["authorization", "content-type", "idempotency-key"]) {
       assert.ok(headers.includes(name), `Missing CORS header: ${name}`);
     }
+    assert.equal(
+      catalogResponse.headers.get("access-control-allow-origin"),
+      origin,
+      "Catalog responses must return the configured frontend origin",
+    );
+    assert.match(
+      catalogResponse.headers.get("access-control-expose-headers") ?? "",
+      /\bx-request-id\b/i,
+      "Frontend cannot read the request ID from catalog responses",
+    );
   }
   console.log("Deployment smoke checks passed.");
 }
