@@ -23,6 +23,8 @@ npm run check:release-config -- --migration
 npm run migration:run:prod
 ```
 
+نفس أمر الترحيل يضيف بيانات الفرونت التجريبية مرة واحدة إذا كان `FRONTEND_TEST_ADMIN_EMAILS` موجوداً مسبقاً ضمن بيئة تشغيله.
+
 شغّل `npm run start:prod` من نفس الـcheckout، أو أعد تشغيل عملية الباك عبر مدير الخدمة بالبيئة نفسها وبـ`APP_COMMIT` نفسه.
 
 إذا الخدمة مُدارة بـDocker أو Deploy Dashboard، ابنِ نفس الإصدار من `Dockerfile` مع `--build-arg APP_COMMIT=<full-sha>`، أو اضبطه ضمن بيئة الخدمة. شغّل `npm run check:release-config -- --migration` ثم `npm run migration:run:prod` كأوامر release مرة واحدة من **الصورة الجديدة** مع بيئة الخدمة وشبكة القاعدة الحالية. بعد نجاح المسار شغّل الصورة عبر آلية النشر الموجودة وبنفس التخزين الدائم. سجل الترحيلات يمنع تطبيق الترحيل المطبق مرة أخرى.

@@ -1,5 +1,4 @@
 -- Stable fixture identifiers keep reruns from duplicating records or restoring stock.
-SELECT pg_advisory_xact_lock(hashtextextended('loobies-demo-seed', 0));
 SELECT pg_advisory_xact_lock(hashtextextended('size-settings', 0));
 
 INSERT INTO users(id, name, email, password_hash, locale)

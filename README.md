@@ -16,7 +16,7 @@ Use Node 24 LTS (24.15+ for the installed Nest CLI) and PostgreSQL 17. `npm ci`,
 
 Auth accepts a verified email or Syrian phone number and a password. OTP confirms contact ownership and password recovery. Configure an email provider and Evolution separately; the development logger is for local tests. Production reads injected environment variables.
 
-For frontend testing, [load demo data into a staging database](docs/frontend-api-handoff.md#بيانات-تجربة-الفرونت) with `npm run seed:demo` after migrations.
+The normal release command initializes [frontend demo data](docs/frontend-api-handoff.md#بيانات-تجربة-الفرونت) once when the environment already configures `FRONTEND_TEST_ADMIN_EMAILS`. For a separate local or staging database, `npm run seed:demo` is also available.
 
 Email OTP supports Gmail SMTP: set `OTP_EMAIL_DRIVER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` in the runtime environment. Enable two-step verification and create a Google app password; never use the main account password or commit credentials. Gmail SMTP needs outbound TLS access to smtp.gmail.com:465; Render free web services block that port. One local provider test was accepted and received; the deployed environment and full login flow still need verification.
 

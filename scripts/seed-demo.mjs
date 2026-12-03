@@ -1,5 +1,5 @@
-import { readFile } from "node:fs/promises";
 import { DataSource } from "typeorm";
+import { loadDemoData } from "./demo-data.mjs";
 
 const url = process.env.DEMO_DATABASE_URL;
 if (!url) {
@@ -9,9 +9,8 @@ if (!url) {
 
 const db = new DataSource({ type: "postgres", url });
 try {
-  const sql = await readFile(new URL("./seed-demo.sql", import.meta.url), "utf8");
   await db.initialize();
-  await db.transaction((manager) => manager.query(sql));
+  await loadDemoData(db);
   console.log("Demo catalog, pickup locations, rentals, bundle and plan are ready.");
 } catch (error) {
   const code = typeof error?.code === "string" ? ` (PostgreSQL ${error.code})` : "";

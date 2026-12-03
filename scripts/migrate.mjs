@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { loadDemoData } from "./demo-data.mjs";
 if (existsSync(".env")) process.loadEnvFile(".env");
 process.env.NODE_ENV = "production";
 process.env.DATABASE_URL =
@@ -14,6 +15,12 @@ try {
   );
   const done = await db.runMigrations({ transaction: "all" });
   console.log(`Applied ${done.length} migration(s).`);
+  const frontendTestAccounts = (process.env.FRONTEND_TEST_ADMIN_EMAILS ?? "")
+    .split(",")
+    .some((email) => email.trim());
+  if (frontendTestAccounts && await loadDemoData(db, { once: true })) {
+    console.log("Frontend demo data initialized.");
+  }
 } finally {
   await runner
     .query(
