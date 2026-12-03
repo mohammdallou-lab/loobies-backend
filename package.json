@@ -30,7 +30,8 @@
     "migration:run:prod": "node scripts/migrate.mjs",
     "test:brevo": "node scripts/test-brevo.mjs",
     "benchmark": "node scripts/benchmark.mjs",
-    "check:deployment": "node scripts/check-deployment.mjs"
+    "check:deployment": "node scripts/check-deployment.mjs",
+    "check:release-config": "node scripts/check-release-config.mjs"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",
