@@ -32,7 +32,8 @@
     "benchmark": "node scripts/benchmark.mjs",
     "check:deployment": "node scripts/check-deployment.mjs",
     "check:release-config": "node scripts/check-release-config.mjs",
-    "admin:bootstrap": "node scripts/bootstrap-admin.mjs"
+    "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",
