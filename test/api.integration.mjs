@@ -139,7 +139,7 @@ await test("API workflows preserve identity, exact points and physical stock", a
         const schema = buildOpenApiDocument(app);
         if (process.env.OPENAPI_VERIFY === "1") {
           const committed = JSON.parse(
-            await readFile("docs/openapi/loopie-api.openapi.json", "utf8"),
+            await readFile("docs/openapi/swagger.json", "utf8"),
           );
           assert.deepEqual(
             JSON.parse(JSON.stringify(schema)),

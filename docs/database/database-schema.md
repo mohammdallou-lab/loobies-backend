@@ -2,7 +2,7 @@
 
 Generated from a migrated disposable PostgreSQL database. This is schema metadata only; it contains no user records. Monetary NUMERIC values cross the API as exact decimal strings.
 
-Full relationships: [database.erd.mmd](database.erd.mmd).
+Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mermaid source](database.erd.mmd).
 
 ## admin_audit_events
 

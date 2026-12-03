@@ -1,20 +1,20 @@
-# Submission index — 2026-12-02
+# Loobies backend — Demo Day submission
 
-The owner explicitly chose GitHub instead of the GitLab label in the supplied competition screenshots. This index maps the visible required outputs; expanded requirements hidden behind collapsed screenshot sections were not supplied.
+The submission is on the repository's default `main` branch. Start with the repository README or open any deliverable below.
 
-| Required output | Review entry | Status |
-| --- | --- | --- |
-| Repository | Root README, modular `src/`, `test/`, `infra/`, `scripts/`, `docs/` | Published on GitHub dev; confirm the selected commit for delivery |
-| System Design | [SYSTEM-DESIGN](../../SYSTEM-DESIGN.md) | Updated to implemented flows |
-| Swagger | [OpenAPI](../openapi/loopie-api.openapi.json), `/api/docs` | Generated from the application |
-| Project Overview | [Overview](project-overview.md) | Written |
-| Database Design | [Schema](../database/database-schema.md), [ERD](../database/database.erd.mmd), `src/database/migrations/` | Exported from disposable migrated DB |
-| Testing | [Testing](../testing.md) | Local build/unit/integration evidence; remote CI results require verification |
-| CI/CD | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, [deployment](../deployment.md) | CI checks dependencies, artifacts, tests and Docker build. Deployment is manual. |
-| Project Code | `src/`, `test/`, `package-lock.json`, Dockerfile | Committed source after verification |
-| Performance Optimization | [Performance](../performance.md), [measurement](../evidence/performance-local.json) | Focused local measurement; no production load claim |
-| Role & Permission Design | [Permissions](../roles-and-permissions.md) | Explicit permissions and ownership checks |
-| AI Tools | [AI use](ai-tools.md) | Disclosed |
+| Requirement | Deliverable |
+| --- | --- |
+| 01 Repository | [Root README](../../README.md) |
+| 02 System Design | [Architecture image (SVG)](../diagrams/system-architecture.svg) and [system design](../../SYSTEM-DESIGN.md) |
+| 03 Swagger | [swagger.json](../openapi/swagger.json), OpenAPI 0.4.0 |
+| 04 Project Overview | [Project overview](project-overview.md) |
+| 05 Database Design | [Full ERD (SVG)](../database/database.erd.svg), [schema](../database/database-schema.md), and [migrations](../../project/database/migrations/) |
+| 06 Testing | [Tests](../../test/) and [scope and commands](../testing.md) |
+| 07 CI/CD | [CI workflow](../../.github/workflows/ci.yml), [manual deployment workflow](../../.github/workflows/deploy.yml), and [deployment runbook](../deployment.md) |
+| 08 Project Code | [Source code in project/](../../project/) |
+| 09 Performance Optimization | [Implemented optimizations](../performance.md) and [local benchmark](../evidence/performance-local.json) |
+| 10 Role & Permission Design | [Authorization diagram (SVG)](../diagrams/authorization.svg) and [permission matrix](../roles-and-permissions.md) |
+| 11 AI Tools | [AI use and human decisions](ai-tools.md) |
 
 ## Feature completeness
 
@@ -22,8 +22,8 @@ The [implementation status](../implementation-completeness.md) separates verifie
 
 ## Verification snapshot
 
-Local verification includes 40 unit tests, 4 auth cases, 14 API workflows, one E2E, a cleanup worker integration test and 11 PostgreSQL migrations. Swagger contains 131 operations. The schema and ERD include the cleanup queue.
+Local verification includes 40 unit tests, 5 authentication cases, 14 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 12 PostgreSQL migrations. Swagger contains 131 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
 
 ## External setup still required
 
-Gmail production environment configuration and live login tests, cloud project credentials, first cloud migrations and live smoke tests, WhatsApp cloud pairing and restart verification. Docker runtime build and remote CI execution are not implied by local TypeScript test success. Account signup/provider access cannot be replaced with invented credentials.
+Live acceptance includes the deployed commit, migration and demo data, browser CORS and real OTP delivery through Gmail and Evolution. See the [hosting handoff](../hosting-handoff.md).

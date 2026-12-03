@@ -13,7 +13,7 @@ export async function exportSchema(db, folder) {
   const tables = [...new Set(columns.map((c) => c.table_name))];
   let erd = "erDiagram\n",
     md =
-      "# Database schema\n\nGenerated from a migrated disposable PostgreSQL database. This is schema metadata only; it contains no user records. Monetary NUMERIC values cross the API as exact decimal strings.\n\nFull relationships: [database.erd.mmd](database.erd.mmd).\n";
+      "# Database schema\n\nGenerated from a migrated disposable PostgreSQL database. This is schema metadata only; it contains no user records. Monetary NUMERIC values cross the API as exact decimal strings.\n\nFull relationships are available in the [SVG ERD](database.erd.svg) and its [Mermaid source](database.erd.mmd).\n";
   for (const table of tables) {
     erd += `  ${table} {\n`;
     md += `\n## ${table}\n\n| Column | PostgreSQL type | Nullable | Key |\n| --- | --- | --- | --- |\n`;

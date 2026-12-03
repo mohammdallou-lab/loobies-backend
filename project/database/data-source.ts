@@ -18,13 +18,13 @@ export const AppDataSource = new DataSource({
   url: databaseUrl,
 
   entities: [
-    isProduction ? "dist/modules/**/*.entity.js" : "src/modules/**/*.entity.ts",
+    isProduction ? "dist/modules/**/*.entity.js" : "project/modules/**/*.entity.ts",
   ],
 
   migrations: [
     isProduction
       ? "dist/database/migrations/*.js"
-      : "src/database/migrations/*.ts",
+      : "project/database/migrations/*.ts",
   ],
 
   synchronize: false,

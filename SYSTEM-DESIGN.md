@@ -20,6 +20,8 @@ Loobies is the seller; no customer-to-customer settlement. Pickup is at company 
 
 ## Architecture
 
+![Loobies backend architecture and component communication](docs/diagrams/system-architecture.svg)
+
 ```mermaid
 flowchart LR
   WEB[Frontend SPA] --> API[NestJS modular monolith]
@@ -83,7 +85,7 @@ Subscriptions: one open contract per child; explicit cycle payment with actual r
 
 ## Data, operations and evidence
 
-[Actual schema and ERD](docs/database/database-schema.md) are exported from migrated disposable PostgreSQL. [OpenAPI](docs/openapi/loopie-api.openapi.json) is generated from the same application. [Testing](docs/testing.md), [performance scope](docs/performance.md) and [deployment/runbook](docs/deployment.md) distinguish prepared configuration from observed live outcomes.
+[Actual schema and ERD](docs/database/database-schema.md) are exported from migrated disposable PostgreSQL. [OpenAPI](docs/openapi/swagger.json) is generated from the same application. [Testing](docs/testing.md), [performance scope](docs/performance.md) and [deployment/runbook](docs/deployment.md) distinguish prepared configuration from observed live outcomes.
 
 Health liveness avoids DB calls and readiness checks PostgreSQL. The production migration command uses a direct connection and an advisory lock. Hosts with ephemeral filesystems use private remote storage. Gmail and Evolution credentials stay in the backend environment.
 

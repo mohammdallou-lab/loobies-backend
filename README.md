@@ -4,10 +4,11 @@ NestJS 12 / TypeScript ESM / PostgreSQL 17 / TypeORM. A contest prototype for a 
 
 ## Start here
 
-- [Delivery index](docs/delivery/README.md): required outputs, evidence and remaining external setup.
-- [System design](SYSTEM-DESIGN.md): approved rules, boundaries and transaction flows.
+- [Demo Day submission](docs/delivery/README.md) — all 11 backend requirements with direct links.
+- [Project code](project/) and [tests](test/).
+- [System design](SYSTEM-DESIGN.md), [architecture diagram](docs/diagrams/system-architecture.svg), [database ERD](docs/database/database.erd.svg), and [authorization diagram](docs/diagrams/authorization.svg).
 - [Frontend integration](docs/frontend-api-handoff.md) and [subscription contract](docs/subscriptions-api.md).
-- [OpenAPI JSON](docs/openapi/loopie-api.openapi.json); running Swagger `/api/docs`, JSON `/api/docs-json`.
+- [OpenAPI JSON](docs/openapi/swagger.json); running Swagger `/api/docs`, JSON `/api/docs-json`.
 - [Deployment](docs/deployment.md), [testing](docs/testing.md), [permissions](docs/roles-and-permissions.md).
 
 ## Development
