@@ -18,7 +18,7 @@ export class RentalViewDto {
   inspectionAt!: Date | null;
   returnedAt!: Date | null;
   purchasedAt!: Date | null;
-  pickupLocationId!: string;
+  pickupLocationId!: string | null;
   pickupAddressSnapshot!: string;
 }
 export class RentalListDto extends PageResponseDto {

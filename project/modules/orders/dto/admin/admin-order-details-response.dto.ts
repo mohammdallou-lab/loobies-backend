@@ -30,7 +30,7 @@ export class AdminOrderDetailsResponseDto {
 
   pickupAddressSnapshot!: string;
 
-  pickupLocationId!: string;
+  pickupLocationId!: string | null;
 
   customer!: {
     id: string;

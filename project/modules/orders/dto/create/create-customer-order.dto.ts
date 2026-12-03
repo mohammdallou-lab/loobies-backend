@@ -8,8 +8,8 @@ import {
 } from "class-validator";
 import { Type } from "class-transformer";
 import { CreateAdminOrderItemDto } from "./create-admin-order-item.dto.js";
-export class CustomerOrderDto {
-  @IsUUID() pickupLocationId!: string;
+import { FulfilmentDestinationDto } from "../../../../common/dto/fulfilment-destination.dto.js";
+export class CustomerOrderDto extends FulfilmentDestinationDto {
   @IsOptional() @IsUUID() bundleId?: string;
   @IsOptional()
   @IsArray()

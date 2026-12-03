@@ -14,10 +14,10 @@ import { OrderStatus } from "../../enums/OrderStatus.enum.js";
 import { CreateAdminOrderCustomerDto } from "./create-admin-order-customer.dto.js";
 import { CreateAdminOrderItemDto } from "./create-admin-order-item.dto.js";
 import { IsPoints } from "../../../../common/decimal.js";
+import { FulfilmentDestinationDto } from "../../../../common/dto/fulfilment-destination.dto.js";
 
-export class CreateAdminOrderDto {
+export class CreateAdminOrderDto extends FulfilmentDestinationDto {
   @IsOptional() @IsUUID() userId?: string;
-  @IsOptional() @IsUUID() pickupLocationId?: string;
   @IsOptional() @IsUUID() bundleId?: string;
   @IsOptional()
   @ValidateNested()

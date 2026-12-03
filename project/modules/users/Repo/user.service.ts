@@ -60,7 +60,8 @@ export class UserService {
     );
   }
   async markContactVerified(m: EntityManager, id: string, channel: OtpChannel) {
-    const field = channel === "email" ? "email_verified_at" : "phone_verified_at";
+    const field =
+      channel === "email" ? "email_verified_at" : "phone_verified_at";
     await m.query(
       `UPDATE users SET ${field}=COALESCE(${field},now()) WHERE id=$1`,
       [id],
@@ -143,7 +144,7 @@ export class UserService {
       throw new NotFoundException("Choose a registered customer account");
     const canonical = phone?.startsWith("0") ? "+963" + phone.slice(1) : phone;
     const rows = await m.query(
-      `SELECT id FROM users WHERE ($1::uuid IS NOT NULL AND id=$1 OR $1::uuid IS NULL AND phone_number IN ($2,$3)) AND status='ACTIVE' AND "deletedAt" IS NULL FOR SHARE`,
+      `SELECT id FROM users WHERE ($1::uuid IS NOT NULL AND id=$1 OR $1::uuid IS NULL AND phone_number IN ($2,$3)) AND role<>'DELIVERY_WORKER' AND status='ACTIVE' AND "deletedAt" IS NULL FOR SHARE`,
       [id ?? null, canonical ?? null, phone ?? null],
     );
     if (rows.length !== 1)

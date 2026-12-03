@@ -10,7 +10,11 @@ import type { PickupSettingsItemDto } from "./dto/pickup-settings.dto.js";
 @Injectable()
 export class PickupLocationsService {
   constructor(private readonly db: DataSource) {}
-  active(){return this.db.query(`SELECT id,name,address FROM pickup_locations WHERE is_active ORDER BY name,id LIMIT 100`);}
+  active() {
+    return this.db.query(
+      `SELECT id,name,address FROM pickup_locations WHERE is_active ORDER BY name,id LIMIT 100`,
+    );
+  }
   list(m: EntityManager = this.db.manager) {
     return m.query(
       `SELECT id,name,address,is_active AS enabled FROM pickup_locations ORDER BY name,id`,
@@ -24,6 +28,18 @@ export class PickupLocationsService {
     if (rows.length !== 1)
       throw new BadRequestException("Choose an active Loobies pickup location");
     return rows[0] as { id: string; name: string; address: string };
+  }
+  async fulfilment(
+    m: EntityManager,
+    pickupId?: string,
+    deliveryAddress?: string,
+  ) {
+    if (deliveryAddress) {
+      if (pickupId)
+        throw new BadRequestException("Choose delivery or one pickup point");
+      return { id: null, address: deliveryAddress };
+    }
+    return this.requireActive(m, pickupId);
   }
   async configure(rows: PickupSettingsItemDto[], m: EntityManager) {
     const names = new Set<string>(),

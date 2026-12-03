@@ -6,7 +6,7 @@ The submission is on the repository's default `main` branch. Start with the repo
 | --- | --- |
 | 01 Repository | [Root README](../../README.md) |
 | 02 System Design | [Architecture image (SVG)](../diagrams/system-architecture.svg) and [system design](../../SYSTEM-DESIGN.md) |
-| 03 Swagger | [swagger.json](../openapi/swagger.json), OpenAPI 0.4.0 |
+| 03 Swagger | [swagger.json](../openapi/swagger.json), OpenAPI 0.5.0 |
 | 04 Project Overview | [Project overview](project-overview.md) |
 | 05 Database Design | [Full ERD (SVG)](../database/database.erd.svg), [schema](../database/database-schema.md), and [migrations](../../project/database/migrations/) |
 | 06 Testing | [Tests](../../test/) and [scope and commands](../testing.md) |
@@ -20,7 +20,7 @@ The submission is on the repository's default `main` branch. Start with the repo
 
 | Criterion | Evidence in the repository |
 | --- | --- |
-| API Design | [Swagger 0.4.0](../openapi/swagger.json), [API contract review](../api-contract-review.md) and [request validation and errors](../../project/app.setup.ts). Auth uses `/api/v1`; the other published routes appear as implemented in Swagger. |
+| API Design | [Swagger 0.5.0](../openapi/swagger.json), [API contract review](../api-contract-review.md) and [request validation and errors](../../project/app.setup.ts). Auth uses `/api/v1`; the other published routes appear as implemented in Swagger. |
 | Architecture & Design | [Architecture diagram](../diagrams/system-architecture.svg) and [system design and module boundaries](../../SYSTEM-DESIGN.md#boundaries). |
 | Performance & Scalability | [Pagination, query and indexing decisions](../performance.md) and [local catalogue benchmark](../evidence/performance-local.json). Production capacity has yet to be measured. |
 | Background Processing | [PostgreSQL-backed product image cleanup worker](../../project/modules/catalog/storage-cleanup.worker.ts) and [lease, retry and failure behavior](../engineering-review.md#background-processing). |
@@ -35,7 +35,7 @@ The [implementation status](../implementation-completeness.md) separates verifie
 
 ## Verification snapshot
 
-Local verification includes 40 unit tests, 5 authentication cases, 14 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 12 PostgreSQL migrations. Swagger contains 131 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
+Local verification includes 40 unit tests, 5 authentication cases, 16 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 13 PostgreSQL migrations. Swagger contains 153 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
 
 ## External setup still required
 

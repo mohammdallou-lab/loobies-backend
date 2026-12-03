@@ -33,7 +33,7 @@ const profile = object({
   name: text,
   email: nullable({ ...text, format: "email" }),
   phoneNumber: nullable(text),
-  role: strings("USER", "ADMIN"),
+  role: strings("USER", "ADMIN", "DELIVERY_WORKER"),
   locale: text,
   city: nullable(text),
   theme: strings("light", "dark", "system"),
@@ -84,8 +84,14 @@ const settings = object({
 const saleStatus = strings(
   "PENDING_REVIEW",
   "APPROVED",
+  "PRICE_REJECTED",
   "AWAITING_RECEIPT",
+  "PICKUP_ASSIGNED",
+  "PICKUP_REFUSED",
   "RECEIVED",
+  "IN_WAREHOUSE",
+  "WASHING",
+  "PHOTOGRAPHED",
   "PUBLISHED",
   "REJECTED",
 );
@@ -117,8 +123,68 @@ const otpChallenge = object({
   requiresOtp: { ...yes, enum: [true] },
   channel: strings("email", "whatsapp"),
 });
+const workflowDetails: SchemaObject = {
+  type: "object",
+  additionalProperties: text,
+};
+const pageOf = (item: Schema) =>
+  object({
+    rows: array(item),
+    total: integer,
+    page: integer,
+    pages: integer,
+    size: integer,
+  });
+const deliveryWorker = object({ id: uuid, name: text });
+const saleState = object({ id: uuid, status: saleStatus });
 const schemas: Record<string, SchemaObject> = {
   AccountProfile: profile,
+  DeliveryTask: object({
+    id: uuid,
+    referenceId: uuid,
+    referenceStatus: text,
+    workerId: uuid,
+    kind: strings(
+      "sale_pickup",
+      "order_delivery",
+      "rental_delivery",
+      "rental_return",
+    ),
+    taskStatus: strings("pending", "in_progress", "completed", "refused"),
+    assignedAt: date,
+    startedAt: nullable(date),
+    completedAt: nullable(date),
+    notes: nullable(text),
+    address: text,
+    method: nullable(strings("pickup", "dropoff")),
+    customerName: text,
+    customerPhone: nullable(text),
+    saleRequest: nullable(
+      object({
+        name: text,
+        description: nullable(text),
+        condition: strings("NEW", "USED"),
+        stock: integer,
+        minAge: integer,
+        maxAge: integer,
+        minHeight: integer,
+        maxHeight: integer,
+        minPoints: points,
+        maxPoints: points,
+        finalPoints: nullable(points),
+        images: array(uuid),
+      }),
+    ),
+  }),
+  WorkflowNotification: object({
+    id: uuid,
+    kind: strings("sale_request", "order", "rental", "topup"),
+    referenceId: uuid,
+    status: text,
+    details: workflowDetails,
+    createdAt: date,
+    readAt: nullable(date),
+  }),
   OtpChallenge: otpChallenge,
   RegistrationResult: {
     allOf: [
@@ -331,13 +397,39 @@ const jsonResponses: Record<string, Schema> = {
   "post /admin/rentals/units/{id}/care": object({ id: uuid, condition: text }),
   "get /me/sale-requests": ref("MySaleRequests"),
   "post /me/sale-requests": ref("SaleRequestEntity"),
-  "post /admin/sale-requests/{id}/confirm-receipt": ref("SaleReceipt"),
+  "get /me/sale-requests/{id}": ref("SaleRequestEntity"),
+  "get /me/sale-requests/{id}/history": array(
+    object({
+      status: saleStatus,
+      details: workflowDetails,
+      createdAt: date,
+    }),
+  ),
+  "post /me/sale-requests/{id}/accept-price": ref("SaleRequestEntity"),
+  "post /me/sale-requests/{id}/reject-price": saleState,
+  "put /admin/sale-requests/{id}/preparation": saleState,
+  "get /admin/delivery-workers": array(deliveryWorker),
+  "post /admin/delivery-workers": deliveryWorker,
+  "get /admin/delivery-tasks": pageOf(ref("DeliveryTask")),
+  "get /delivery/tasks": pageOf(ref("DeliveryTask")),
+  "get /delivery/tasks/{id}": ref("DeliveryTask"),
+  "post /delivery/tasks/{id}/start": ref("DeliveryTask"),
+  "post /delivery/tasks/{id}/confirm-receipt": ref("SaleReceipt"),
+  "post /delivery/tasks/{id}/refuse-receipt": ref("DeliveryTask"),
+  "post /delivery/tasks/{id}/complete": ref("DeliveryTask"),
+  "put /admin/sale-requests/{id}/assignment": ref("DeliveryTask"),
+  "put /admin/orders/{id}/assignment": ref("DeliveryTask"),
+  "put /admin/rentals/{id}/assignment": ref("DeliveryTask"),
+  "put /admin/rentals/{id}/return-assignment": ref("DeliveryTask"),
+  "get /notifications": pageOf(ref("WorkflowNotification")),
+  "get /notifications/unread-count": object({ unreadCount: integer }),
   "post /admin/sale-requests/{id}/publish": ref("SalePublication"),
   "get /admin/sale-requests": ref("AdminSaleRequests"),
   "get /admin/sale-requests/{id}": ref("SaleRequestEntity"),
 };
 
 const mediaPaths = new Set([
+  "/delivery/tasks/{id}/images/{imageId}",
   "/media/{collection}/{filename}",
   "/admin/products/{id}/images/{image}",
   "/me/sale-requests/{id}/images/{image}",

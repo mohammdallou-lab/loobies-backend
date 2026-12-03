@@ -14,14 +14,15 @@ import {
 import { RentalInputDto } from "../rentals/rentals.dto.js";
 import { SubscribeDto } from "../subscriptions/subscriptions.dto.js";
 import { CreateAdminOrderItemDto } from "../orders/dto/create/create-admin-order-item.dto.js";
+import { FulfilmentDestinationDto } from "../../common/dto/fulfilment-destination.dto.js";
 export class CheckoutRentalDto extends OmitType(RentalInputDto, [
   "pickupLocationId",
+  "deliveryAddress",
 ] as const) {}
 export class CheckoutSubscriptionDto extends OmitType(SubscribeDto, [
   "pickupLocationId",
 ] as const) {}
-export class MixedCheckoutDto {
-  @IsUUID() pickupLocationId!: string;
+export class MixedCheckoutDto extends FulfilmentDestinationDto {
   @IsOptional() @IsBoolean() useCart?: boolean;
   @IsOptional()
   @IsArray()

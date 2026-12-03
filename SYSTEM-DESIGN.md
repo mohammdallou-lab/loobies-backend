@@ -16,7 +16,7 @@ This file records the current approved product rules and implemented boundaries.
 | 8. السلة والمخزون | الإضافة للسلة لا تحجز. التخصيص/الخصم من المخزون عند تأكيد عملية ناجحة في transaction تعيد التحقق من السعر والرصيد والتوفر |
 | 9. الزائر | سلة ومفضلة محليتان متاحتان. بعد الدخول يدمج المحتوى مع الحساب ويعاد التحقق من الأسعار والتوفر. إتمام الدفع يحتاج جلسة، والطفل إلزامي للإيجار والاشتراك |
 
-Loobies is the seller; no customer-to-customer settlement. Pickup is at company locations. Users and admins sign in with a verified email or Syrian phone number and a password. OTP verifies initial ownership of each contact and also confirms password recovery and contact changes. Money and points are exact decimal strings, 1 SYP = 1 point, with fractions and no rounding. Manual admin verification of Sham Cash; no withdrawals. Final garment evaluation/credit belongs only to ADMIN after receipt and inspection; publication is a later action. Two separate box models exist: discounted sale bundle and subscription cycle box.
+Loobies is the seller; no customer-to-customer settlement. Orders and rentals support Loobies pickup or assigned home delivery. Users and admins sign in with a verified email or Syrian phone number and a password. OTP verifies initial ownership of each contact and also confirms password recovery and contact changes. Money and points are exact decimal strings, 1 SYP = 1 point, with fractions and no rounding. Manual admin verification of Sham Cash; no withdrawals. The admin sets a garment estimate. The seller accepts or declines it. The assigned delivery worker evaluates the garment within that range on receipt, which credits the wallet once. The admin prepares and publishes the garment separately. Two separate box models exist: discounted sale bundle and subscription cycle box.
 
 ## Architecture
 
@@ -24,7 +24,8 @@ Loobies is the seller; no customer-to-customer settlement. Pickup is at company 
 
 ```mermaid
 flowchart LR
-  WEB[Frontend SPA] --> API[NestJS modular monolith]
+  WEB[Customer and admin web interfaces] --> API[NestJS modular monolith]
+  WORKER_UI[Delivery worker dashboard] --> API
   API --> PG[(Neon PostgreSQL)]
   API --> FILES[Private Neon S3 storage]
   API --> MAIL[Gmail SMTP]
@@ -49,6 +50,7 @@ The approved deployment target is fully cloud-hosted and uses free plans. This i
 | Inventory/Care | Physical garment units, allocations and care events |
 | Orders | Server-priced purchase snapshots and pickup transitions |
 | PointTopups/SaleRequests | Manual settlement and inspected garment intake |
+| Delivery | Worker assignments, home delivery and returns, and customer workflow notifications |
 | Subscriptions | Plans, allowed sizes, child subscriptions and paid cycle snapshots |
 | Boxes/Exchanges | Distinct sale bundles; subscription box items/keep purchases; exchange records |
 | Admin | Settings, audit events and per-admin notification reads |
@@ -71,13 +73,14 @@ Physical units linked to a sale variant share one availability pool across sale,
 flowchart LR
   SUBMIT[Customer garment submission] --> ESTIMATE[Admin estimate]
   ESTIMATE --> ACCEPT[Customer accepts handover]
-  ACCEPT --> INSPECT[Admin receives and inspects]
+  ACCEPT --> ASSIGN[Admin assigns worker]
+  ASSIGN --> INSPECT[Assigned worker receives and inspects]
   INSPECT --> CREDIT[Credit final reward once]
   CREDIT --> PREPARE[Prepare garment]
   PREPARE --> PUBLISH[Publish with independent retail price]
 ```
 
-Orders: CONFIRMED → PROCESSING → READY_FOR_PICKUP → PICKED_UP. No order cancellation/delete/refund route in this MVP. Sale bundles have exact discount/expiry and derive availability from all components. Individual components remain purchasable when sufficient stock remains.
+Pickup orders move through CONFIRMED → PROCESSING → READY_FOR_PICKUP → PICKED_UP. Home orders move through PENDING_DELIVERY → OUT_FOR_DELIVERY → DELIVERED. No order cancellation/delete/refund route in this MVP. Sale bundles have exact discount/expiry and derive availability from all components. Individual components remain purchasable when sufficient stock remains.
 
 Rentals: independent admin total price for each month option; own child and pickup required; snapshot price/months/additional conversion amount. Actual pickup starts the calendar-month duration. Return requires inspection/care. Additional purchase charge is independent and applied once, without subtracting rent again. No automatic late/damage fee.
 

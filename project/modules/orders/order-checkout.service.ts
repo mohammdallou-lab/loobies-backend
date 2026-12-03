@@ -62,6 +62,7 @@ export class OrderCheckoutService {
         JSON.stringify({
           user,
           pickup: d.pickupLocationId ?? null,
+          ...(d.deliveryAddress ? { deliveryAddress: d.deliveryAddress } : {}),
           items: d.items ?? null,
           bundle: d.bundleId ?? null,
           pointsSpent: d.pointsSpent ?? null,
@@ -82,7 +83,11 @@ export class OrderCheckoutService {
         );
       return existing.id as string;
     }
-    const pickup = await this.pickups.requireActive(m, d.pickupLocationId);
+    const pickup = await this.pickups.fulfilment(
+      m,
+      d.pickupLocationId,
+      d.deliveryAddress,
+    );
     const bundle = d.bundleId
       ? await this.bundles.purchaseSnapshot(m, d.bundleId)
       : null;
@@ -100,7 +105,7 @@ export class OrderCheckoutService {
         "Client total is stale; the server calculates the payable points",
       );
     const [order] = await m.query(
-      `INSERT INTO orders(idempotency_key,pickup_address_snapshot,status,total_points,user_id,pickup_location_id,request_hash,bundle_id,bundle_name_snapshot,bundle_price_snapshot) VALUES($1,$2,'CONFIRMED',$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      `INSERT INTO orders(idempotency_key,pickup_address_snapshot,status,total_points,user_id,pickup_location_id,request_hash,bundle_id,bundle_name_snapshot,bundle_price_snapshot) VALUES($1,$2,$10,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
       [
         key,
         pickup.address,
@@ -111,6 +116,7 @@ export class OrderCheckoutService {
         bundle?.id ?? null,
         bundle?.name ?? null,
         bundle?.total ?? null,
+        pickup.id ? "CONFIRMED" : "PENDING_DELIVERY",
       ],
     );
     for (const item of items)

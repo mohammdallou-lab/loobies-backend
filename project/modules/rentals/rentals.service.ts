@@ -110,6 +110,7 @@ export class RentalsService {
           d.sizeId,
           d.childId,
           d.pickupLocationId,
+          ...(d.deliveryAddress ? [d.deliveryAddress] : []),
         ]),
       )
       .digest("hex");
@@ -134,14 +135,18 @@ export class RentalsService {
       [d.priceOptionId],
     );
     if (!option) throw new NotFoundException("Rental price option not found");
-    const pickup = await this.pickups.requireActive(m, d.pickupLocationId);
+    const pickup = await this.pickups.fulfilment(
+      m,
+      d.pickupLocationId,
+      d.deliveryAddress,
+    );
     const [size] = await m.query(
       `SELECT id FROM sizes WHERE id=$1 AND is_active`,
       [d.sizeId],
     );
     if (!size) throw new BadRequestException("Choose an active size");
     const [rental] = await m.query(
-      `INSERT INTO rentals(user_id,idempotency_key,pickup_address_snapshot,charged_points,status,child_id,garment_model_id,size_id,pickup_location_id,price_option_id,duration_months,conversion_price_points,request_hash) VALUES($1,$2,$3,$4,'CONFIRMED',$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+      `INSERT INTO rentals(user_id,idempotency_key,pickup_address_snapshot,charged_points,status,child_id,garment_model_id,size_id,pickup_location_id,price_option_id,duration_months,conversion_price_points,request_hash) VALUES($1,$2,$3,$4,$13,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
       [
         user,
         key,
@@ -155,6 +160,7 @@ export class RentalsService {
         option.months,
         option.conversion_price_points,
         hash,
+        pickup.id ? "CONFIRMED" : "PENDING_DELIVERY",
       ],
     );
     let allocated = false;
@@ -201,53 +207,67 @@ export class RentalsService {
     return paginated(rows, total, q.page, q.size);
   }
   async transition(id: string, next: string, actor: string) {
+    await this.db.transaction((manager) =>
+      this.transitionIn(manager, id, next, actor),
+    );
+    return this.detail(id);
+  }
+
+  async transitionIn(
+    m: EntityManager,
+    id: string,
+    next: string,
+    actor: string,
+    assignedDelivery = false,
+  ) {
     const transitions: Record<string, string> = {
       CONFIRMED: "PROCESSING",
       PROCESSING: "READY_FOR_PICKUP",
       READY_FOR_PICKUP: "PICKED_UP",
       PICKED_UP: "INSPECTION",
       INSPECTION: "RETURNED",
+      ...(assignedDelivery
+        ? { OUT_FOR_DELIVERY: "PICKED_UP", RETURN_IN_PROGRESS: "INSPECTION" }
+        : {}),
     };
-    await this.db.transaction(async (m) => {
-      await lockFulfilment(m);
-      const [r] = await m.query(
-        `SELECT * FROM rentals WHERE id=$1 FOR UPDATE`,
-        [id],
+    await lockFulfilment(m);
+    const [r] = await m.query(`SELECT * FROM rentals WHERE id=$1 FOR UPDATE`, [
+      id,
+    ]);
+    if (!r) throw new NotFoundException("Rental not found");
+    if (r.purchased_at)
+      throw new ConflictException("Purchased rental cannot be returned");
+    if (r.status === next) return;
+    if (transitions[r.status] !== next)
+      throw new ConflictException("Unsupported rental transition");
+    if (next === "INSPECTION" && !assignedDelivery)
+      await this.requireNoAssignedReturn(m, id);
+    const asset = await this.inventory.allocation(m, id);
+    await this.stock.lockMapped(m, asset.variantId);
+    if (next === "PICKED_UP") {
+      await m.query(
+        `UPDATE rentals SET picked_up_at=now(),picked_up_by=$2,due_at=((now() AT TIME ZONE 'Asia/Damascus')+make_interval(months=>duration_months)) AT TIME ZONE 'Asia/Damascus' WHERE id=$1`,
+        [id, actor],
       );
-      if (!r) throw new NotFoundException("Rental not found");
-      if (r.purchased_at)
-        throw new ConflictException("Purchased rental cannot be returned");
-      if (r.status === next) return;
-      if (transitions[r.status] !== next)
-        throw new ConflictException("Unsupported rental transition");
-      const asset = await this.inventory.allocation(m, id);
-      await this.stock.lockMapped(m, asset.variantId);
-      if (next === "PICKED_UP") {
-        await m.query(
-          `UPDATE rentals SET picked_up_at=now(),picked_up_by=$2,due_at=((now() AT TIME ZONE 'Asia/Damascus')+make_interval(months=>duration_months)) AT TIME ZONE 'Asia/Damascus' WHERE id=$1`,
-          [id, actor],
-        );
-        await this.inventory.handOver(m, id);
-      }
-      if (next === "INSPECTION") {
-        await m.query(
-          `UPDATE rentals SET inspection_at=now(),returned_at=now(),returned_by=$2 WHERE id=$1`,
-          [id, actor],
-        );
-        await this.inventory.receive(m, asset.unitId);
-        await this.care.record(
-          m,
-          asset.unitId,
-          actor,
-          "INSPECTED",
-          "Returned; cleaning and inspection are required before reuse",
-        );
-      }
-      if (next === "RETURNED") await this.inventory.release(m, id);
-      await m.query(`UPDATE rentals SET status=$2 WHERE id=$1`, [id, next]);
-      await this.audit.record(m, actor, `RENTAL_${next}`, id);
-    });
-    return this.detail(id);
+      await this.inventory.handOver(m, id);
+    }
+    if (next === "INSPECTION") {
+      await m.query(
+        `UPDATE rentals SET inspection_at=now(),returned_at=now(),returned_by=$2 WHERE id=$1`,
+        [id, actor],
+      );
+      await this.inventory.receive(m, asset.unitId);
+      await this.care.record(
+        m,
+        asset.unitId,
+        actor,
+        "INSPECTED",
+        "Returned; cleaning and inspection are required before reuse",
+      );
+    }
+    if (next === "RETURNED") await this.inventory.release(m, id);
+    await m.query(`UPDATE rentals SET status=$2 WHERE id=$1`, [id, next]);
+    await this.audit.record(m, actor, `RENTAL_${next}`, id);
   }
   async purchase(id: string, user: string) {
     await this.db.transaction(async (m) => {
@@ -260,6 +280,7 @@ export class RentalsService {
       if (r.purchased_at) return;
       if (r.status !== "PICKED_UP" || !r.conversion_price_points)
         throw new ConflictException("This rental is not eligible for purchase");
+      await this.requireNoAssignedReturn(m, id);
       const asset = await this.inventory.allocation(m, id);
       await this.stock.lockMapped(m, asset.variantId);
       await this.wallets.change(
@@ -275,5 +296,14 @@ export class RentalsService {
       await m.query(`UPDATE rentals SET purchased_at=now() WHERE id=$1`, [id]);
     });
     return this.detail(id, user);
+  }
+
+  private async requireNoAssignedReturn(m: EntityManager, rentalId: string) {
+    const [task] = await m.query(
+      "SELECT id FROM delivery_tasks WHERE rental_id=$1 AND kind='rental_return' AND status='pending'",
+      [rentalId],
+    );
+    if (task)
+      throw new ConflictException("An assigned worker is handling this return");
   }
 }

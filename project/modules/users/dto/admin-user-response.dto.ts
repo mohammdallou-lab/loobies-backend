@@ -6,7 +6,7 @@ export class AdminUserViewDto {
   phoneNumber!: string | null;
   city!: string | null;
   status!: string;
-  role!: "user" | "admin";
+  role!: "user" | "admin" | "delivery_worker";
   createdAt!: Date;
   isSeller!: boolean;
 }

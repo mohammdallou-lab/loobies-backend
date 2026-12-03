@@ -17,11 +17,13 @@ import { LoginByPhonenumberDto } from "../users/dto/loginUserByPhonenumer.dto.js
 import { Public } from "./public.decorator.js";
 import { RefreshTokenDto } from "./refresh-token.dto.js";
 import type { AuthRequest } from "./auth.guard.js";
+import { WorkerAccess } from "./auth.guard.js";
 import { ResendOtpDto, VerifyOtpDto } from "./otp.dto.js";
 import { OtpService } from "./otp.service.js";
 import { AuthService } from "./auth.service.js";
 
 @ApiTags("Auth")
+@WorkerAccess()
 @UseGuards(ThrottlerGuard)
 @Controller("api/v1")
 export class AuthController {

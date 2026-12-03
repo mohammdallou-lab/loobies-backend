@@ -28,6 +28,7 @@ try {
   await db.undoLastMigration({ transaction: "all" });
   await db.undoLastMigration({ transaction: "all" });
   await db.undoLastMigration({ transaction: "all" });
+  await db.undoLastMigration({ transaction: "all" });
   assert.equal(await db.showMigrations(), true);
   const [user] = await db.query(
     `INSERT INTO users(name,email,phone_number,password_hash) VALUES('Migration fixture',$1,'+963911111111','fixture-only-not-a-real-password') RETURNING id`,
@@ -39,7 +40,7 @@ try {
       [user.id],
     );
     const reapplied = await db.runMigrations();
-    assert.equal(reapplied.length, 5);
+    assert.equal(reapplied.length, 6);
     const [verification] = await db.query(
       "SELECT email_verified_at, phone_verified_at FROM users WHERE id=$1",
       [user.id],
@@ -58,6 +59,7 @@ try {
     await db.query(`UPDATE wallets SET balance_points=0.125 WHERE user_id=$1`, [
       user.id,
     ]);
+    await db.undoLastMigration({ transaction: "all" });
     await db.undoLastMigration({ transaction: "all" });
     await db.undoLastMigration({ transaction: "all" });
     await db.undoLastMigration({ transaction: "all" });

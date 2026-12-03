@@ -80,7 +80,17 @@ await test("API workflows preserve identity, exact points and physical stock", a
       .expect(201);
     return topup.body.id;
   }
-  let sizeId, pickupId;
+  let sizeId, pickupId, worker, alternateWorker;
+  async function provisionWorker() {
+    const candidate = await account();
+    await db.query("UPDATE users SET email_verified_at=now() WHERE id=$1", [
+      candidate.id,
+    ]);
+    await as(client.post("/admin/delivery-workers"))
+      .send({ email: candidate.email })
+      .expect(201);
+    return candidate;
+  }
   async function product(name, price = "10", quantity = 3) {
     const response = await as(client.post("/admin/products"))
       .field("name", name)
@@ -340,7 +350,7 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.post("/admin/users/admins"))
           .send({ email: randomUUID() + "@example.com" })
           .expect(404);
-        await as(client.get("/admin/delivery-workers")).expect(404);
+        await as(client.get("/admin/delivery-workers")).expect(200);
       },
     );
     await t.test(
@@ -507,7 +517,7 @@ await test("API workflows preserve identity, exact points and physical stock", a
       },
     );
     await t.test(
-      "sale receipt is administrator-only, rewards once and publishes separately",
+      "assigned worker prices sale receipt once and admin publishes after preparation",
       async () => {
         const r = await as(client.post("/me/sale-requests"), buyer)
           .field("name", "Submitted item")
@@ -538,31 +548,60 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.post(`/admin/sale-requests/${id}/approve`))
           .send({ minPoints: "10.25", maxPoints: "20.75" })
           .expect(201);
-        await as(client.post(`/admin/sale-requests/${id}/confirm-receipt`))
+        worker = await provisionWorker();
+        alternateWorker = await provisionWorker();
+        await as(client.get("/api/v1/me"), worker)
+          .expect(200)
+          .then(({ body }) => assert.equal(body.role, "DELIVERY_WORKER"));
+        await as(client.get("/admin/users"), worker).expect(403);
+        await as(client.get("/wallet"), worker).expect(403);
+        await as(client.get("/delivery/tasks"), buyer).expect(403);
+        await as(client.post(`/me/sale-requests/${id}/accept-price`), other)
+          .send({ handoverMethod: "home_pickup", address: "Test address" })
+          .expect(404);
+        await as(client.post(`/me/sale-requests/${id}/accept-price`), buyer)
+          .send({ handoverMethod: "home_pickup", address: "Test address" })
+          .expect(201);
+        const assignment = `/admin/sale-requests/${id}/assignment`;
+        const { body: assigned } = await as(client.put(assignment))
+          .send({ workerId: alternateWorker.id })
+          .expect(200);
+        const { body: task } = await as(client.put(assignment))
+          .send({ workerId: worker.id })
+          .expect(200);
+        assert.equal(task.id, assigned.id);
+        const taskPath = `/delivery/tasks/${task.id}`;
+        await as(client.get(taskPath), alternateWorker).expect(404);
+        await as(
+          client.get(taskPath + "/images/" + r.body.images[0].id),
+          worker,
+        ).expect(200);
+        await as(client.get("/delivery/tasks"), worker)
+          .expect(200)
+          .then(({ body }) =>
+            assert.ok(body.rows.some((row) => row.id === task.id)),
+          );
+        await as(client.post(taskPath + "/confirm-receipt"), worker)
           .send({ finalPoints: "15.55" })
           .expect(409);
-        await as(client.put(`/me/sale-requests/${id}/delivery`), other)
-          .send({ method: "dropoff", information: "Loobies" })
+        await as(client.post(taskPath + "/start"), worker).expect(201);
+        await as(client.put(assignment))
+          .send({ workerId: alternateWorker.id })
+          .expect(409);
+        await as(client.post(taskPath + "/confirm-receipt"), alternateWorker)
+          .send({ finalPoints: "15.55" })
           .expect(404);
-        await as(client.put(`/me/sale-requests/${id}/delivery`), buyer)
-          .send({ method: "pickup", information: "Home" })
-          .expect(400);
-        await as(client.put(`/me/sale-requests/${id}/delivery`), buyer)
-          .send({ method: "dropoff", information: "Loobies pickup point" })
-          .expect(200);
-        await as(
-          client.post(`/admin/sale-requests/${id}/confirm-receipt`),
-          buyer,
-        )
+        await as(client.post(taskPath + "/confirm-receipt"))
           .send({ finalPoints: "15.55" })
           .expect(403);
-        await as(client.post(`/admin/sale-requests/${id}/confirm-receipt`))
+        await as(client.post(taskPath + "/confirm-receipt"), worker)
           .send({ finalPoints: "50" })
           .expect(400);
         const receipts = await Promise.all(
           [1, 2].map(() =>
-            as(client.post(`/admin/sale-requests/${id}/confirm-receipt`)).send({
+            as(client.post(taskPath + "/confirm-receipt"), worker).send({
               finalPoints: "15.55",
+              notes: "Inspected",
             }),
           ),
         );
@@ -582,6 +621,35 @@ await test("API workflows preserve identity, exact points and physical stock", a
         );
         assert.equal(received.status, "RECEIVED");
         assert.equal(received.published_product_id, null);
+        await as(client.post(taskPath + "/confirm-receipt"), worker)
+          .send({ finalPoints: "15.56" })
+          .expect(409);
+        for (const status of ["IN_WAREHOUSE", "WASHING", "PHOTOGRAPHED"]) {
+          await as(client.put(`/admin/sale-requests/${id}/preparation`))
+            .send({ status })
+            .expect(200);
+        }
+        await as(client.get(`/me/sale-requests/${id}/history`), buyer)
+          .expect(200)
+          .then(({ body }) =>
+            assert.ok(body.some((row) => row.status === "RECEIVED")),
+          );
+        const { body: notifications } = await as(
+          client.get("/notifications"),
+          buyer,
+        ).expect(200);
+        const rewardNotice = notifications.rows.find(
+          (row) => row.referenceId === id && row.status === "RECEIVED",
+        );
+        assert.equal(rewardNotice.details.finalPoints, "15.55");
+        await as(
+          client.patch(`/notifications/${rewardNotice.id}/read`),
+          other,
+        ).expect(404);
+        await as(
+          client.patch(`/notifications/${rewardNotice.id}/read`),
+          buyer,
+        ).expect(204);
         const published = await as(
           client.post(`/admin/sale-requests/${id}/publish`),
         )
@@ -608,6 +676,152 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .expect(200);
       },
     );
+    await t.test(
+      "seller can decline a range and worker can refuse a mismatched garment",
+      async () => {
+        async function submit() {
+          const { body } = await as(client.post("/me/sale-requests"), buyer)
+            .field("name", "Intake fixture")
+            .field("condition", "used")
+            .field("stock", "1")
+            .field("minAge", "6")
+            .field("maxAge", "12")
+            .field("minHeight", "70")
+            .field("maxHeight", "100")
+            .attach("images", png, {
+              filename: "intake.png",
+              contentType: "image/png",
+            })
+            .expect(201);
+          for (const image of body.images) files.add(image.storageKey);
+          await as(client.post(`/admin/sale-requests/${body.id}/approve`))
+            .send({ minPoints: "10", maxPoints: "20" })
+            .expect(201);
+          return body.id;
+        }
+        const declined = await submit();
+        await as(
+          client.post(`/me/sale-requests/${declined}/reject-price`),
+          other,
+        ).expect(404);
+        await as(
+          client.post(`/me/sale-requests/${declined}/reject-price`),
+          buyer,
+        )
+          .expect(201)
+          .then(({ body }) => assert.equal(body.status, "PRICE_REJECTED"));
+        const refused = await submit();
+        await as(
+          client.post(`/me/sale-requests/${refused}/accept-price`),
+          buyer,
+        )
+          .send({ handoverMethod: "drop_off_point", pickupPointId: pickupId })
+          .expect(201);
+        const { body: task } = await as(
+          client.put(`/admin/sale-requests/${refused}/assignment`),
+        )
+          .send({ workerId: worker.id })
+          .expect(200);
+        await as(
+          client.post(`/delivery/tasks/${task.id}/start`),
+          worker,
+        ).expect(201);
+        await as(
+          client.post(`/delivery/tasks/${task.id}/refuse-receipt`),
+          worker,
+        )
+          .send({ reason: "Condition differs from images" })
+          .expect(201)
+          .then(({ body }) =>
+            assert.equal(body.referenceStatus, "PICKUP_REFUSED"),
+          );
+        const [{ count }] = await db.query(
+          "SELECT count(*)::int AS count FROM wallet_entries WHERE sale_request_id=ANY($1::uuid[])",
+          [[declined, refused]],
+        );
+        assert.equal(count, 0);
+      },
+    );
+
+    await t.test(
+      "worker delivers purchases and rentals and collects rental returns",
+      async () => {
+        const customer = await account();
+        await fund(customer, "500");
+        const item = await product("Delivery purchase", "30");
+        const order = await as(client.post("/orders"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send({
+            deliveryAddress: "Damascus, test address",
+            items: [
+              { productId: item.id, variantId: item.variant, quantity: 1 },
+            ],
+          })
+          .expect(201);
+        assert.equal(order.body.status, "PENDING_DELIVERY");
+        assert.equal(order.body.pickupLocationId, null);
+        async function finish(assignment, progress, completion) {
+          const { body: task } = await as(client.put(assignment))
+            .send({ workerId: worker.id })
+            .expect(200);
+          await as(client.post(`/delivery/tasks/${task.id}/start`), worker)
+            .expect(201)
+            .then(({ body }) => assert.equal(body.referenceStatus, progress));
+          await as(client.post(`/delivery/tasks/${task.id}/complete`), worker)
+            .expect(201)
+            .then(({ body }) => assert.equal(body.referenceStatus, completion));
+        }
+        await finish(
+          `/admin/orders/${order.body.id}/assignment`,
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+        );
+        await as(client.get(`/orders/${order.body.id}`), customer)
+          .expect(200)
+          .then(({ body }) => assert.equal(body.status, "DELIVERED"));
+
+        const { body: child } = await as(client.post("/me/children"), customer)
+          .send({ nickname: "Delivery child", birthMonth: "2025-01-01" })
+          .expect(201);
+        const { body: model } = await as(client.post("/admin/rentals/models"))
+          .send({ name: "Delivery rental model" })
+          .expect(201);
+        await as(client.post("/admin/rentals/units"))
+          .send({ garmentModelId: model.id, sizeId, assetCode: randomUUID() })
+          .expect(201);
+        const { body: option } = await as(client.post("/admin/rentals/options"))
+          .send({ garmentModelId: model.id, months: 2, pricePoints: "18.5" })
+          .expect(201);
+        const { body: rental } = await as(client.post("/rentals"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send({
+            priceOptionId: option.id,
+            sizeId,
+            childId: child.id,
+            deliveryAddress: "Damascus, test address",
+          })
+          .expect(201);
+        assert.equal(rental.status, "PENDING_DELIVERY");
+        assert.equal(rental.dueAt, null);
+        await finish(
+          `/admin/rentals/${rental.id}/assignment`,
+          "OUT_FOR_DELIVERY",
+          "PICKED_UP",
+        );
+        await as(client.get(`/rentals/${rental.id}`), customer)
+          .expect(200)
+          .then(({ body }) => assert.ok(body.dueAt));
+        await finish(
+          `/admin/rentals/${rental.id}/return-assignment`,
+          "RETURN_IN_PROGRESS",
+          "INSPECTION",
+        );
+        await as(client.patch(`/admin/rentals/${rental.id}`))
+          .send({ status: "RETURNED" })
+          .expect(200);
+      },
+    );
+
     await t.test(
       "orders preserve snapshots, rollback insufficient funds, and serialize last-stock checkout",
       async () => {

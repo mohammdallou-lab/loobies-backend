@@ -2,8 +2,8 @@ import { Transform } from "class-transformer";
 import { IsIn, IsString, MaxLength, MinLength } from "class-validator";
 
 export class SubmitSaleDeliveryDto {
-  @IsIn(["dropoff"])
-  method!: "dropoff";
+  @IsIn(["pickup", "dropoff"])
+  method!: "pickup" | "dropoff";
 
   @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()

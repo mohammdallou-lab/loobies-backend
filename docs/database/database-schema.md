@@ -148,6 +148,23 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | created_by | uuid | NO | FK |
 | updated_by | uuid | YES | FK |
 
+## delivery_tasks
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| kind | text | NO |  |
+| sale_request_id | uuid | YES | FK |
+| order_id | uuid | YES | FK |
+| rental_id | uuid | YES | FK |
+| worker_id | uuid | NO | FK |
+| assigned_by | uuid | NO | FK |
+| status | text | NO |  |
+| assigned_at | timestamp with time zone | NO |  |
+| started_at | timestamp with time zone | YES |  |
+| completed_at | timestamp with time zone | YES |  |
+| notes | text | YES |  |
+
 ## exchanges
 
 | Column | PostgreSQL type | Nullable | Key |
@@ -278,7 +295,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | picked_up_at | timestamp with time zone | YES |  |
 | user_id | uuid | NO | FK |
 | quote_id | uuid | YES | FK |
-| pickup_location_id | uuid | NO | FK |
+| pickup_location_id | uuid | YES | FK |
 | picked_up_by | uuid | YES | FK |
 | request_hash | text | YES |  |
 | bundle_id | uuid | YES | FK |
@@ -413,7 +430,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | child_id | uuid | NO | FK |
 | garment_model_id | uuid | NO | FK |
 | size_id | uuid | NO | FK |
-| pickup_location_id | uuid | NO | FK |
+| pickup_location_id | uuid | YES | FK |
 | picked_up_by | uuid | YES | FK |
 | returned_by | uuid | YES | FK |
 | price_option_id | uuid | YES | FK |
@@ -430,7 +447,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | Column | PostgreSQL type | Nullable | Key |
 | --- | --- | --- | --- |
 | bundle_id | uuid | NO | PK, FK |
-| variant_id | uuid | NO | PK, FK |
+| variant_id | uuid | NO | FK, PK |
 
 ## sale_bundles
 
@@ -615,6 +632,20 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | request_hash | text | NO |  |
 | total_points | numeric | NO |  |
 | created_at | timestamp with time zone | NO |  |
+
+## user_workflow_events
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| id | uuid | NO | PK |
+| user_id | uuid | NO | FK |
+| kind | text | NO |  |
+| reference_id | uuid | NO |  |
+| status | text | NO |  |
+| details | jsonb | NO |  |
+| notify | boolean | NO |  |
+| created_at | timestamp with time zone | NO |  |
+| read_at | timestamp with time zone | YES |  |
 
 ## users
 

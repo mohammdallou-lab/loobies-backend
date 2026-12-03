@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  SetMetadata,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
@@ -10,6 +11,8 @@ import { UserRole } from "../users/enums/user-role.js";
 import { AuthService } from "./auth.service.js";
 import type { SessionEntity } from "./entities/session.entity.js";
 import { IS_PUBLIC } from "./public.decorator.js";
+const WORKER_ACCESS = "delivery-worker-access";
+export const WorkerAccess = () => SetMetadata(WORKER_ACCESS, true);
 
 export interface AuthRequest extends Request {
   authSession: SessionEntity;
@@ -39,10 +42,30 @@ export class AuthGuard implements CanActivate {
     request.authSession = await this.auth.authenticate(
       request.headers.authorization,
     );
+    if (
+      request.authSession.user.role === UserRole.DELIVERY_WORKER &&
+      !this.reflector.getAllAndOverride(WORKER_ACCESS, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    )
+      throw new ForbiddenException();
     request.user = {
       sub: request.authSession.user.id,
       role: request.authSession.user.role,
     };
+    return true;
+  }
+}
+
+@Injectable()
+export class DeliveryWorkerGuard implements CanActivate {
+  canActivate(context: ExecutionContext) {
+    if (
+      context.switchToHttp().getRequest<AuthRequest>().user?.role !==
+      UserRole.DELIVERY_WORKER
+    )
+      throw new ForbiddenException();
     return true;
   }
 }

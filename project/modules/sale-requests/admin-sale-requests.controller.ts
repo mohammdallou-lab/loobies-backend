@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Req,
   UnauthorizedException,
   UploadedFiles,
@@ -42,10 +43,8 @@ import { RejectSaleRequestDto } from "./dto/reject-sale-request.dto.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { AdminAuthGuard } from "../auth/auth.guard.js";
 import type { AuthRequest } from "../auth/auth.guard.js";
-import {
-  ReceiveSaleRequestDto,
-  PublishSaleRequestDto,
-} from "./dto/receive-sale-request.dto.js";
+import { PublishSaleRequestDto } from "./dto/receive-sale-request.dto.js";
+import { PrepareSaleRequestDto } from "./dto/accept-sale-price.dto.js";
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -58,16 +57,11 @@ interface AuthenticatedRequest extends Request {
 @Controller("admin/sale-requests")
 export class AdminSaleRequestsController {
   constructor(private readonly saleRequestsService: SaleRequestsService) {}
-  @Post(":id/confirm-receipt") receive(
+  @Put(":id/preparation") prepare(
     @Param("id", ParseUUIDPipe) id: string,
-    @StrictBody() d: ReceiveSaleRequestDto,
-    @Req() r: AuthRequest,
+    @StrictBody() d: PrepareSaleRequestDto,
   ) {
-    return this.saleRequestsService.receive(
-      id,
-      r.authSession.user.id,
-      d.finalPoints,
-    );
+    return this.saleRequestsService.prepare(id, d.status);
   }
   @Post(":id/publish") publish(
     @Param("id", ParseUUIDPipe) id: string,

@@ -1,3 +1,5 @@
+> هذه مراجعة تاريخية. لعقد عامل التوصيل الحالي راجع [دليل الربط](delivery-worker-api.md) و[Swagger](openapi/swagger.json).
+
 # مطابقة API وخطة العقود
 
 > هذه لقطة مراجعة تاريخية. حالة التنفيذ الأحدث بعد تحديث الشريك والإكمال: [تقرير تنفيذ API](api-implementation-review-2026-12-02.md)، و[عقد الربط الحالي](frontend-api-handoff.md).

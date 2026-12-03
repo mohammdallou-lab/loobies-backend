@@ -13,7 +13,7 @@ The integration suite checks ownership and account changes, box selection and ro
 - Configure the actual application database and JWT secrets, review backups and apply migrations for the target environment. Cloud setup remains with the owner.
 - WhatsApp cloud Evolution deployment, pairing and restart recovery require separate real verification.
 - User account password recovery currently uses a generic response for both existing and non-existing accounts; verify UI does not reveal account existence.
-- Existing draft/quote tables have no public endpoints; current checkout reprices at confirmation. The approved MVP does not require worker/delivery or order cancellation routes.
+- Checkout reprices at confirmation. Assigned-worker intake, home delivery for purchases and rentals, and coordinated returns are implemented. The frontend integration steps are in the [delivery worker handoff](delivery-worker-api.md).
 - TypeORM 1.1.3 replaced the dependency chain behind the three earlier advisories. Migration and integration checks passed, and npm audit reported zero known vulnerabilities at verification time.
 
 This status describes verified backend behaviour and explicitly does not assert complete production readiness or frontend acceptance.

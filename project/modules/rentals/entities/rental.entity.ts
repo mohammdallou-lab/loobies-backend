@@ -88,9 +88,9 @@ export class RentalEntity extends IdEntity {
   @JoinColumn({ name: "size_id" })
   size!: Relation<SizeEntity>;
 
-  @ManyToOne("PickupLocationEntity", { nullable: false, onDelete: "RESTRICT" })
+  @ManyToOne("PickupLocationEntity", { nullable: true, onDelete: "RESTRICT" })
   @JoinColumn({ name: "pickup_location_id" })
-  pickupLocation!: Relation<PickupLocationEntity>;
+  pickupLocation!: Relation<PickupLocationEntity> | null;
 
   @ManyToOne("UserEntity", { nullable: true, onDelete: "RESTRICT" })
   @JoinColumn({ name: "picked_up_by" })

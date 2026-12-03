@@ -18,5 +18,5 @@ export class AdminOrderListItemDto {
     phoneNumber: string | null;
   };
 
-  pickupLocationId!: string;
+  pickupLocationId!: string | null;
 }

@@ -35,6 +35,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { AuthGuard } from "./modules/auth/auth.guard.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { SaleRequestsModule } from "./modules/sale-requests/sale-requests.module.js";
+import { DeliveryModule } from "./modules/delivery/delivery.module.js";
 @Module({
   imports: [
     DatabaseModule,
@@ -61,6 +62,7 @@ import { SaleRequestsModule } from "./modules/sale-requests/sale-requests.module
     AdminModule,
     ContactUsModule,
     SaleRequestsModule,
+    DeliveryModule,
   ],
   controllers: [AppController],
   providers: [

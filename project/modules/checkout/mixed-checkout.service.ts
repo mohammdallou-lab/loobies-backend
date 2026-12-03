@@ -114,6 +114,10 @@ export class MixedCheckoutService {
         !subscriptions.length
       )
         throw new BadRequestException("Checkout is empty");
+      if (subscriptions.length && !d.pickupLocationId)
+        throw new BadRequestException(
+          "Choose a pickup point for subscriptions",
+        );
       if (
         items.length > 100 ||
         bundles.length > 10 ||
@@ -130,6 +134,7 @@ export class MixedCheckoutService {
             items,
             userId: user,
             pickupLocationId: d.pickupLocationId,
+            deliveryAddress: d.deliveryAddress,
           }),
           this.childKey(key, "sale", 0),
           user,
@@ -147,6 +152,7 @@ export class MixedCheckoutService {
             bundleId,
             userId: user,
             pickupLocationId: d.pickupLocationId,
+            deliveryAddress: d.deliveryAddress,
           }),
           this.childKey(key, "bundle", i),
           user,
@@ -163,6 +169,7 @@ export class MixedCheckoutService {
           user,
           Object.assign(new RentalInputDto(), r, {
             pickupLocationId: d.pickupLocationId,
+            deliveryAddress: d.deliveryAddress,
           }),
           this.childKey(key, "rental", i),
         );

@@ -15,11 +15,11 @@ import {
 } from "class-validator";
 import { IsPoints } from "../../common/decimal.js";
 import { ListQueryDto } from "../../common/dto/list-query.dto.js";
-export class RentalInputDto {
+import { FulfilmentDestinationDto } from "../../common/dto/fulfilment-destination.dto.js";
+export class RentalInputDto extends FulfilmentDestinationDto {
   @IsUUID() priceOptionId!: string;
   @IsUUID() sizeId!: string;
   @IsUUID() childId!: string;
-  @IsUUID() pickupLocationId!: string;
 }
 export class UnitKeepPriceDto {
   @IsPoints() keepPricePoints!: string;
@@ -52,6 +52,9 @@ export class RentalQueryDto extends ListQueryDto {
     "INSPECTION",
     "RETURNED",
     "PURCHASED",
+    "PENDING_DELIVERY",
+    "OUT_FOR_DELIVERY",
+    "RETURN_IN_PROGRESS",
   ])
   status?: string;
 }

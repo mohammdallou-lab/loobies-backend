@@ -104,6 +104,20 @@ erDiagram
     uuid created_by FK
     uuid updated_by FK
   }
+  delivery_tasks {
+    uuid id PK
+    text kind
+    uuid sale_request_id FK
+    uuid order_id FK
+    uuid rental_id FK
+    uuid worker_id FK
+    uuid assigned_by FK
+    text status
+    timestamp_with_time_zone assigned_at
+    timestamp_with_time_zone started_at
+    timestamp_with_time_zone completed_at
+    text notes
+  }
   exchanges {
     uuid id PK
     USER-DEFINED status
@@ -317,7 +331,7 @@ erDiagram
   }
   sale_bundle_items {
     uuid bundle_id PK,FK
-    uuid variant_id PK,FK
+    uuid variant_id FK,PK
   }
   sale_bundles {
     uuid id PK
@@ -464,6 +478,17 @@ erDiagram
     numeric total_points
     timestamp_with_time_zone created_at
   }
+  user_workflow_events {
+    uuid id PK
+    uuid user_id FK
+    text kind
+    uuid reference_id
+    text status
+    jsonb details
+    boolean notify
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone read_at
+  }
   users {
     uuid id PK
     timestamp_with_time_zone createdAt
@@ -527,6 +552,11 @@ erDiagram
   users ||--o{ children : "user_id"
   users ||--o{ contact_us : "created_by"
   users ||--o{ contact_us : "updated_by"
+  users ||--o{ delivery_tasks : "assigned_by"
+  orders ||--o{ delivery_tasks : "order_id"
+  rentals ||--o{ delivery_tasks : "rental_id"
+  sale_requests ||--o{ delivery_tasks : "sale_request_id"
+  users ||--o{ delivery_tasks : "worker_id"
   boxes ||--o{ exchanges : "old_box_id"
   boxes ||--o{ exchanges : "replacement_box_id"
   sizes ||--o{ exchanges : "requested_size_id"
@@ -592,6 +622,7 @@ erDiagram
   sizes ||--o{ trade_ins : "size_id"
   users ||--o{ trade_ins : "user_id"
   users ||--o{ unified_checkouts : "user_id"
+  users ||--o{ user_workflow_events : "user_id"
   keep_purchases ||--o{ wallet_entries : "keep_purchase_id"
   orders ||--o{ wallet_entries : "order_id"
   point_topups ||--o{ wallet_entries : "point_topup_id"

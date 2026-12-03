@@ -9,6 +9,12 @@ import {
 } from "@nestjs/common";
 
 import { DataSource, ILike } from "typeorm";
+import type { EntityManager } from "typeorm";
+import { updateReturning } from "../../common/update-returning.js";
+import type {
+  AcceptSalePriceDto,
+  PrepareSaleRequestDto,
+} from "./dto/accept-sale-price.dto.js";
 import type { UserEntity } from "../users/entities/user.entity.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { SaleRequestImageEntity } from "./entities/sale-request-image.entity.js";
@@ -50,43 +56,82 @@ export class SaleRequestsService {
     return this.storageService.read(row.storage_key);
   }
 
-  async receive(id: string, actor: string, finalPoints: string) {
+  async imageForDeliveryTask(task: string, image: string, worker: string) {
+    const [row] = await this.dataSource.query(
+      `SELECT i.storage_key FROM sale_request_images i
+       JOIN sale_requests s ON s.id=i.sale_request_id
+       JOIN delivery_tasks t ON t.sale_request_id=s.id
+       WHERE i.id=$1 AND t.id=$2 AND t.worker_id=$3 AND s."deletedAt" IS NULL
+       AND t.status IN ('pending','in_progress')`,
+      [image, task, worker],
+    );
+    if (!row) throw new NotFoundException("Image not found");
+    return this.storageService.read(row.storage_key);
+  }
+
+  async receiveIn(
+    m: EntityManager,
+    id: string,
+    actor: string,
+    finalPoints: string,
+  ) {
     const amount = points(finalPoints);
-    return this.dataSource.transaction(async (m) => {
-      const [sale] = await m.query(
-        `SELECT * FROM sale_requests WHERE id=$1 AND "deletedAt" IS NULL FOR UPDATE`,
+    const [sale] = await m.query(
+      `SELECT * FROM sale_requests WHERE id=$1 AND "deletedAt" IS NULL FOR UPDATE`,
+      [id],
+    );
+    if (!sale) throw new NotFoundException("Sale request not found");
+    if (sale.final_points !== null) {
+      if (comparePoints(sale.final_points, amount) !== 0)
+        throw new ConflictException("Reward has already been fixed");
+      return { id, status: "RECEIVED", finalPoints: sale.final_points };
+    }
+    if (sale.status !== "PICKUP_ASSIGNED")
+      throw new ConflictException(
+        "The owner must accept the estimate and hand over the item first",
+      );
+    if (
+      comparePoints(amount, sale.estimate_min_points) < 0 ||
+      comparePoints(amount, sale.estimate_max_points) > 0
+    )
+      throw new BadRequestException(
+        "Final reward must be inside the accepted estimate",
+      );
+    await m.query(
+      `UPDATE sale_requests SET status='RECEIVED',final_points=$2,received_at=now(),reviewed_by=$3,"updatedAt"=now() WHERE id=$1`,
+      [id, amount, actor],
+    );
+    await this.wallets.change(
+      m,
+      sale.seller_id,
+      "sale_request_id",
+      id,
+      amount,
+      true,
+    );
+    return { id, status: "RECEIVED", finalPoints: amount };
+  }
+
+  async prepare(id: string, status: PrepareSaleRequestDto["status"]) {
+    const previous = {
+      IN_WAREHOUSE: "RECEIVED",
+      WASHING: "IN_WAREHOUSE",
+      PHOTOGRAPHED: "WASHING",
+    };
+    return this.dataSource.transaction(async (manager) => {
+      const [sale] = await manager.query(
+        'SELECT status FROM sale_requests WHERE id=$1 AND "deletedAt" IS NULL FOR UPDATE',
         [id],
       );
       if (!sale) throw new NotFoundException("Sale request not found");
-      if (sale.status === "RECEIVED" || sale.status === "PUBLISHED") {
-        if (comparePoints(sale.final_points, amount) !== 0)
-          throw new ConflictException("Reward has already been fixed");
-        return { id, status: sale.status, finalPoints: sale.final_points };
-      }
-      if (sale.status !== "AWAITING_RECEIPT")
-        throw new ConflictException(
-          "The owner must accept the estimate and hand over the item first",
-        );
-      if (
-        comparePoints(amount, sale.estimate_min_points) < 0 ||
-        comparePoints(amount, sale.estimate_max_points) > 0
-      )
-        throw new BadRequestException(
-          "Final reward must be inside the accepted estimate",
-        );
-      await m.query(
-        `UPDATE sale_requests SET status='RECEIVED',final_points=$2,received_at=now(),reviewed_by=$3,"updatedAt"=now() WHERE id=$1`,
-        [id, amount, actor],
+      if (sale.status === status) return { id, status };
+      if (sale.status !== previous[status])
+        throw new ConflictException("Unsupported sale preparation transition");
+      await manager.query(
+        'UPDATE sale_requests SET status=$2,"updatedAt"=now() WHERE id=$1',
+        [id, status],
       );
-      await this.wallets.change(
-        m,
-        sale.seller_id,
-        "sale_request_id",
-        id,
-        amount,
-        true,
-      );
-      return { id, status: "RECEIVED", finalPoints: amount };
+      return { id, status };
     });
   }
   async publish(id: string, actor: string, d: PublishSaleRequestDto) {
@@ -108,7 +153,14 @@ export class SaleRequestsService {
           status: "PUBLISHED",
         };
       }
-      if (sale.status !== "RECEIVED")
+      const [delivery] = await m.query(
+        "SELECT id FROM delivery_tasks WHERE sale_request_id=$1",
+        [id],
+      );
+      if (
+        sale.status !== "PHOTOGRAPHED" &&
+        !(sale.status === "RECEIVED" && !delivery)
+      )
         throw new ConflictException(
           "Receive and inspect the item before preparing it for publication",
         );
@@ -409,11 +461,14 @@ export class SaleRequestsService {
   // Admin: Get Sale Request By ID
   // ==================================================
 
-  async getAdminSaleRequestById(id: string): Promise<SaleRequestEntity> {
+  async getAdminSaleRequestById(
+    id: string,
+    sellerId?: string,
+  ): Promise<SaleRequestEntity> {
     const saleRequest = await this.dataSource
       .getRepository(SaleRequestEntity)
       .findOne({
-        where: { id },
+        where: sellerId ? { id, seller: { id: sellerId } } : { id },
         relations: {
           seller: true,
           images: true,
@@ -708,6 +763,12 @@ export class SaleRequestsService {
         throw new NotFoundException("Sale request not found.");
       }
 
+      if (
+        saleRequest.status === SaleRequestStatus.AWAITING_RECEIPT &&
+        saleRequest.deliveryMethod === data.method &&
+        saleRequest.deliveryInformation === information
+      )
+        return saleRequest;
       if (saleRequest.status !== SaleRequestStatus.APPROVED) {
         throw new ConflictException(
           "Delivery information can only be submitted for approved sale requests.",
@@ -720,5 +781,60 @@ export class SaleRequestsService {
 
       return repository.save(saleRequest);
     });
+  }
+
+  async acceptPrice(id: string, sellerId: string, data: AcceptSalePriceDto) {
+    if (data.handoverMethod === "home_pickup") {
+      if (!data.address || data.pickupPointId)
+        throw new BadRequestException("Provide one pickup address");
+      return this.submitSaleDelivery(id, sellerId, {
+        method: "pickup",
+        information: data.address,
+      });
+    }
+    if (!data.pickupPointId || data.address)
+      throw new BadRequestException("Choose one drop-off point");
+    const [point] = await this.dataSource.query(
+      "SELECT address FROM pickup_locations WHERE id=$1 AND is_active",
+      [data.pickupPointId],
+    );
+    if (!point)
+      throw new BadRequestException("Choose an active drop-off point");
+    return this.submitSaleDelivery(id, sellerId, {
+      method: "dropoff",
+      information: point.address,
+    });
+  }
+
+  async rejectPrice(id: string, sellerId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const [sale] = await manager.query(
+        'SELECT status FROM sale_requests WHERE id=$1 AND seller_id=$2 AND "deletedAt" IS NULL FOR UPDATE',
+        [id, sellerId],
+      );
+      if (!sale) throw new NotFoundException("Sale request not found");
+      if (sale.status === "PRICE_REJECTED") return { id, status: sale.status };
+      if (sale.status !== "APPROVED")
+        throw new ConflictException("Only a pending estimate can be rejected");
+      const [updated] = await updateReturning(
+        manager,
+        `UPDATE sale_requests SET status='PRICE_REJECTED',"updatedAt"=now() WHERE id=$1 RETURNING id,status`,
+        [id],
+      );
+      return updated;
+    });
+  }
+
+  async history(id: string, sellerId: string) {
+    const [sale] = await this.dataSource.query(
+      'SELECT id FROM sale_requests WHERE id=$1 AND seller_id=$2 AND "deletedAt" IS NULL',
+      [id, sellerId],
+    );
+    if (!sale) throw new NotFoundException("Sale request not found");
+    return this.dataSource.query(
+      `SELECT status,details,created_at AS "createdAt" FROM user_workflow_events
+       WHERE user_id=$1 AND kind='sale_request' AND reference_id=$2 ORDER BY created_at,id`,
+      [sellerId, id],
+    );
   }
 }

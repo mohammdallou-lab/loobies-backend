@@ -142,7 +142,7 @@ export class OrdersService {
         phoneNumber: order.user.phoneNumber,
       },
 
-      pickupLocationId: order.pickupLocation.id,
+      pickupLocationId: order.pickupLocation?.id ?? null,
     }));
 
     return {
@@ -237,7 +237,7 @@ export class OrdersService {
 
       pickupAddressSnapshot: order.pickupAddressSnapshot,
 
-      pickupLocationId: order.pickupLocation.id,
+      pickupLocationId: order.pickupLocation?.id ?? null,
 
       customer: {
         id: order.user.id,

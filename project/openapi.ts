@@ -35,9 +35,9 @@ const publicOperations = new Set([
 export function buildOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("Loobies Backend API")
-    .setVersion("0.4.0")
+    .setVersion("0.5.0")
     .setDescription(
-      "Money and points are exact decimal strings. One Syrian pound equals one point. Orders are picked up at Loobies. Rental durations are measured in months from physical pickup. Authentication uses the /api/v1 prefix. Other domains use the paths shown in this specification.",
+      "Money and points are exact decimal strings. One Syrian pound equals one point. Orders and rentals support Loobies pickup or assigned home delivery. Rental durations are measured in months from the customer's physical handover. Authentication uses the /api/v1 prefix.",
     )
     .addBearerAuth(
       { type: "http", scheme: "bearer", bearerFormat: "JWT" },

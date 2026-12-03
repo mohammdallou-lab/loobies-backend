@@ -3,6 +3,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
 import type { AuthRequest } from "./auth.guard.js";
+import { WorkerAccess } from "./auth.guard.js";
 import { Public } from "./public.decorator.js";
 import { AccountActionsService } from "./account-actions.service.js";
 import {
@@ -14,6 +15,7 @@ import {
   ActionCodeDto,
 } from "./account-actions.dto.js";
 @ApiTags("Account security")
+@WorkerAccess()
 @Controller("api/v1/auth")
 @UseGuards(ThrottlerGuard)
 @Throttle({ default: { limit: 10, ttl: 60000 } })

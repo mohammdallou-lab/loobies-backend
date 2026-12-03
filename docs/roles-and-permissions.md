@@ -16,6 +16,8 @@
 
 AuthGuard is global and routes annotated Public can be accessed without a session. AuthGuard checks the JWT subject and session against the database. AdminAuthGuard uses the current database role to authorize admin routes. An account must verify its email before it can receive admin access. Deactivation revokes sessions, and administrators cannot deactivate themselves or the last active administrator.
 
+Delivery worker accounts use `DELIVERY_WORKER`. A worker can see and update only their assigned tasks. Workers can record final points for an in-progress sale pickup, refuse an intake with a reason, and complete assigned deliveries or returns. The role has no access to admin routes, customer wallet operations or unassigned task data. See the [delivery worker API](delivery-worker-api.md).
+
 Record ownership is checked in queries/transactions; an unowned user resource responds 404 like a missing resource. DTOs never accept role, wallet balance, client-controlled final totals or another customer ID on user checkout. Monetary actions have database row/advisory locks, ledger source references and uniqueness constraints.
 
 Storage is private at the provider. Public image requests require an ACTIVE published product reference; receipt/sale submission images require ownership or admin rights. S3 credentials stay on the backend. Evolution's service key is a separate secret, not a customer's JWT.

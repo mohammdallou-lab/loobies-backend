@@ -36,6 +36,7 @@ import {
   MAX_IMAGES,
 } from "../../common/Const/PRODUCT_LOW_STOCK_THRESHOLD.js";
 import { SubmitSaleDeliveryDto } from "./dto/submit-sale-delivery.dto.js";
+import { AcceptSalePriceDto } from "./dto/accept-sale-price.dto.js";
 import { SaleRequestEntity } from "./entities/sale-request.entity.js";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
 import type { AuthRequest } from "../auth/auth.guard.js";
@@ -228,6 +229,34 @@ by the administrative workflow.
       id,
       request.user.sub,
       dto,
+    );
+  }
+
+  @Post(":id/accept-price")
+  acceptPrice(
+    @Param("id", ParseUUIDPipe) id: string,
+    @StrictBody() dto: AcceptSalePriceDto,
+    @Req() request: AuthRequest,
+  ) {
+    return this.saleRequestsService.acceptPrice(id, request.user.sub, dto);
+  }
+
+  @Post(":id/reject-price")
+  rejectPrice(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.saleRequestsService.rejectPrice(id, request.user.sub);
+  }
+  @Get(":id/history")
+  history(@Param("id", ParseUUIDPipe) id: string, @Req() request: AuthRequest) {
+    return this.saleRequestsService.history(id, request.user.sub);
+  }
+  @Get(":id")
+  detail(@Param("id", ParseUUIDPipe) id: string, @Req() request: AuthRequest) {
+    return this.saleRequestsService.getAdminSaleRequestById(
+      id,
+      request.user.sub,
     );
   }
 }

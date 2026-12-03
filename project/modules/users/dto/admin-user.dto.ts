@@ -12,7 +12,9 @@ import {
   queryBoolean,
 } from "../../../common/dto/list-query.dto.js";
 export class AdminUsersQueryDto extends ListQueryDto {
-  @IsOptional() @IsIn(["user", "admin"]) role?: "user" | "admin";
+  @IsOptional()
+  @IsIn(["user", "admin", "delivery_worker"])
+  role?: "user" | "admin" | "delivery_worker";
   @IsOptional() @Transform(queryBoolean) @IsBoolean() seller?: boolean;
 }
 export class AdminUserUpdateDto {

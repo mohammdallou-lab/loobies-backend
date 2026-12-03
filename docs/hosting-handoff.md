@@ -1,6 +1,6 @@
 # تسليم نشر الباك على الاستضافة الحالية
 
-الرابط الحالي هو [loobie.abdkrj.site](https://loobie.abdkrj.site). النسخة المطلوبة من [فرع dev](https://github.com/mohammdallou-lab/loobies-backend/tree/dev)، وعقدها العام Swagger `0.4.0`. اختَر commit مرّت فحوصه على GitHub، واحتفظ بمعرّف الإصدار الموجود والمستخدم في الاستضافة لتقدر ترجع إليه.
+الرابط الحالي هو [loobie.abdkrj.site](https://loobie.abdkrj.site). النسخة المطلوبة من [فرع dev](https://github.com/mohammdallou-lab/loobies-backend/tree/dev)، وعقدها العام Swagger `0.5.0`. اختَر commit مرّت فحوصه على GitHub، واحتفظ بمعرّف الإصدار الموجود والمستخدم في الاستضافة لتقدر ترجع إليه.
 
 ## قبل التحديث
 
@@ -36,7 +36,7 @@ npm run migration:run:prod
 ```sh
 API_BASE_URL=https://loobie.abdkrj.site \
 DEPLOY_COMMIT="$(git rev-parse HEAD)" \
-SWAGGER_VERSION=0.4.0 \
+SWAGGER_VERSION=0.5.0 \
 npm run check:deployment
 ```
 

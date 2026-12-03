@@ -1,5 +1,6 @@
 import { AdminAuditService } from "../admin/admin-audit.service.js";
 import { updateReturning } from "../../common/update-returning.js";
+import { lockFulfilment } from "../../common/fulfilment-lock.js";
 import {
   ConflictException,
   Injectable,
@@ -76,7 +77,7 @@ export class AdminUsersService {
       if (!activeActor)
         throw new ForbiddenException("Administrator access has been revoked");
       const [user] = await m.query(
-        `SELECT id,email_verified_at FROM users WHERE lower(email)=$1 AND status='ACTIVE' AND "deletedAt" IS NULL FOR UPDATE`,
+        `SELECT id,role,email_verified_at FROM users WHERE lower(email)=$1 AND status='ACTIVE' AND "deletedAt" IS NULL FOR UPDATE`,
         [dto.email.trim().toLowerCase()],
       );
       if (!user)
@@ -86,6 +87,10 @@ export class AdminUsersService {
       if (!user.email_verified_at)
         throw new ConflictException(
           "The account must verify its email before receiving administrator access",
+        );
+      if (user.role === "DELIVERY_WORKER")
+        throw new ConflictException(
+          "Use a separate verified account for administrator access",
         );
       await m.query(
         `UPDATE users SET role='ADMIN',name=COALESCE($2,name),"updatedAt"=now() WHERE id=$1`,
@@ -100,6 +105,7 @@ export class AdminUsersService {
     if (id === actor)
       throw new ConflictException("Cannot deactivate your own account");
     await this.db.transaction(async (m) => {
+      await lockFulfilment(m);
       await m.query(
         `SELECT pg_advisory_xact_lock(hashtextextended('administrator-membership',0))`,
       );
@@ -114,6 +120,16 @@ export class AdminUsersService {
         [id],
       );
       if (!user) throw new NotFoundException("User not found");
+      if (user.role === "DELIVERY_WORKER") {
+        const [task] = await m.query(
+          "SELECT id FROM delivery_tasks WHERE worker_id=$1 AND status='in_progress' LIMIT 1",
+          [id],
+        );
+        if (task)
+          throw new ConflictException(
+            "Complete the worker's active tasks before deactivation",
+          );
+      }
       if (user.role === "ADMIN" && user.status === "ACTIVE") {
         const [{ count }] = await m.query(
           `SELECT count(*)::int AS count FROM users WHERE role='ADMIN' AND status='ACTIVE' AND "deletedAt" IS NULL`,
