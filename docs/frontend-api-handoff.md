@@ -4,7 +4,7 @@
 
 # عقد الربط للفرونت — 2026-12-02
 
-المرجع القابل للاستيراد في Swagger Editor أو Postman هو [loopie-api.openapi.json](openapi/loopie-api.openapi.json). المصدر هو controllers وDTOs الفعلية في فرع `feature/complete-api` بعد دمج `dev@7d4545c`. يتضمن 85 عملية على 66 مساراً. نسخة تطوير؛ لم يجرِ نشر هذا الفرع أو تشغيل migration الجديدة على قاعدة المشروع.
+المرجع القابل للاستيراد في Swagger Editor أو Postman هو [loopie-api.openapi.json](openapi/loopie-api.openapi.json)، الإصدار `0.3.1`. يتضمن 131 عملية، مع مخططات الطلبات والردود وأنواع الملفات وترويسات العمليات. استخدم عنوان الباك المعتمد لبيئتك عند استيراد الملف.
 
 ## الإعداد والأنواع
 
@@ -14,7 +14,9 @@
 - المال والنقاط **نصوص عشرية دقيقة**: `"10.75"`، و`1 SYP = 1 point`. احتفظ بها كنصوص في الحالة وطلبات API. مدخلات المال تقبل حتى 30 خانة صحيحة و18 عشرية؛ القيمة التي تتجاوز الحدود تُرفض دون تقريب. ناتج الخصم قد يحتوي خانات إضافية محفوظة بدقة.
 - لا ترسل إجمالي السلة لفرض السعر، ولا تطرح رسوم الإيجار من مبلغ التملك. الباك يحسب السعر ويحفظ اللقطة.
 - العمليات المحمية تستخدم `Authorization: Bearer <accessToken>`. الردود لا تغلف جميعها بـ`data`؛ اتبع schema المسار.
-- خطأ API يحافظ على الشكل `success:false, statusCode, timestamp, path, requestId, message`. `message` قد يكون نصاً أو مصفوفة رسائل تحقق.
+- خطأ API يحتوي `success:false, statusCode, timestamp, path, requestId, message`. قد يكون `message` نصاً أو كائناً يحتوي داخله رسائل التحقق في `message`. احتفظ بـ`X-Request-Id` عند الإبلاغ عن مشكلة.
+- عند إرسال JSON استخدم `Content-Type: application/json`. للملفات استخدم `FormData` واترك المتصفح يولّد `Content-Type` مع الحدود. عمليات مثل تسجيل الخروج وإغلاق الاشتراك لا ترسل body. الاستجابة `204` لا تحتوي body.
+- عمليات الإنشاء التي تُظهر `Idempotency-Key` كحقل مطلوب تحتاج UUID جديداً لكل عملية مقصودة. عند إعادة نفس الطلب بعد انقطاع، استخدم المفتاح والـbody نفسيهما.
 
 ## الدخول والجلسات
 
@@ -23,6 +25,10 @@
 3. البريد يتلقى OTP بالإيميل والهاتف بواتساب. أرسل `challengeId,code` إلى `/api/v1/auth/otp/verify`. إصدار JWT والجلسة يحدث بعد نجاح هذه الخطوة.
 4. `/api/v1/auth/refresh` يستقبل `refreshToken` في JSON ويبدله بتوكن جديد؛ خزّن البديل. مدة الجلسة 90 يوماً من إنشائها وJWT قصير.
 5. `/api/v1/auth/logout` ينهي الجهاز الحالي. الأجهزة الأخرى تستمر بجلساتها.
+
+مثال: أرسل `{"email":"parent@example.com","password":"example-password"}` إلى `POST /api/v1/auth/login/email`. استخدم `challengeId` من الرد وأرسل `{"challengeId":"<UUID>","code":"123456"}` إلى `POST /api/v1/auth/otp/verify`. بعدها استخدم `accessToken` في طلبات المستخدم. الإرسال وإعادة الإرسال يرجعان تحدياً، والتحقق الناجح يرجع التوكنات.
+
+للشراء من السلة، أرسل `{"pickupLocationId":"<UUID>","useCart":true}` إلى `POST /checkout` مع `Authorization` و`Idempotency-Key`. عند إرسال عناصر مباشرة استخدم الحقول من مخطط `MixedCheckoutDto`. سعر الباك في الرد نص عشري. لمعاينة السعر قبل التأكيد اقرأ السلة من `GET /cart`.
 
 `user.role` في Auth هو `USER | ADMIN` لتوجيه المستخدم. قوائم إدارة المستخدمين تعرض `user | admin`. `isSeller` وصف مشتق، وليس صلاحية مالية أو دور توصيل. أدمن إضافي يسجل حسابه ويكمل OTP أولاً، ثم يمنحه أدمن آخر الصلاحية باستخدام `/admin/users/admins` وإيميله.
 

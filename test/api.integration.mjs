@@ -158,6 +158,27 @@ await test("API workflows preserve identity, exact points and physical stock", a
               "Duplicate operation ID " + operation.operationId,
             );
             operationIds.add(operation.operationId);
+            assert.ok(
+              operation.parameters.some(
+                (p) => p.name === "X-Request-Id" && p.in === "header",
+              ),
+              "Missing tracing header for " + path,
+            );
+            for (const [status, response] of Object.entries(
+              operation.responses,
+            )) {
+              if (status.startsWith("2") && status !== "204") {
+                assert.ok(
+                  Object.values(response.content ?? {}).some(
+                    (entry) =>
+                      entry.schema &&
+                      JSON.stringify(entry.schema) !== '{"type":"object"}',
+                  ),
+                  "Missing success response schema for " +
+                    operation.operationId,
+                );
+              }
+            }
           }
         }
         function checkReferences(value) {
@@ -176,6 +197,23 @@ await test("API workflows preserve identity, exact points and physical stock", a
           for (const nested of Object.values(value)) checkReferences(nested);
         }
         checkReferences(schema);
+        for (const [method, path] of [
+          ["post", "/orders"],
+          ["post", "/admin/orders"],
+          ["post", "/cart/merge"],
+          ["post", "/checkout"],
+          ["post", "/rentals"],
+          ["post", "/subscriptions"],
+          ["post", "/subscriptions/{id}/renew"],
+        ]) {
+          assert.ok(
+            schema.paths[path][method].parameters.some(
+              (p) =>
+                p.in === "header" && p.name === "Idempotency-Key" && p.required,
+            ),
+            "Missing idempotency header for " + path,
+          );
+        }
         assert.equal(
           schema.components.schemas.RentalOptionDto.properties.pricePoints.type,
           "string",

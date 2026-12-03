@@ -7,6 +7,7 @@ import {
 } from "./modules/admin/settings.dto.js";
 import { SizeSettingsItemDto } from "./modules/sizes/dto/size-settings.dto.js";
 import { PickupSettingsItemDto } from "./modules/pickup-locations/dto/pickup-settings.dto.js";
+import { documentApiContracts } from "./openapi-contract.js";
 const publicOperations = new Set([
   "get /",
   "get /health",
@@ -34,7 +35,7 @@ const publicOperations = new Set([
 export function buildOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("Loobies Backend API")
-    .setVersion("0.3.0")
+    .setVersion("0.3.1")
     .setDescription(
       "Money and points are exact decimal strings. One Syrian pound equals one point. Orders are picked up at Loobies. Rental durations are measured in months from physical pickup. Authentication uses the /api/v1 prefix. Other domains use the paths shown in this specification.",
     )
@@ -145,5 +146,6 @@ export function buildOpenApiDocument(app: INestApplication) {
           ],
         };
   }
+  documentApiContracts(document);
   return document;
 }
