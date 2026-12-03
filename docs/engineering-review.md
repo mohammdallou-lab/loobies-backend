@@ -2,7 +2,7 @@
 
 ## API compatibility
 
-Swagger 0.3.0 is generated from the application, documents the existing error envelope and contains the same 131 operations as the preceding release. Authentication uses `/api/v1`; other domains retain their published routes. Breaking contract changes can use a parallel version until consumers migrate. CI compares the checked-in artifact with the generated document and checks its references.
+[Swagger 0.4.0](openapi/swagger.json) is generated from the application and documents 131 operations, request and response schemas, and the shared error envelope. Authentication uses `/api/v1`; other domains retain their published routes. Login returns session tokens when the contact is verified or an OTP challenge when it still needs verification. CI compares the checked-in artifact with the generated document and checks its references.
 
 ## Background processing
 

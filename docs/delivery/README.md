@@ -16,6 +16,19 @@ The submission is on the repository's default `main` branch. Start with the repo
 | 10 Role & Permission Design | [Authorization diagram (SVG)](../diagrams/authorization.svg) and [permission matrix](../roles-and-permissions.md) |
 | 11 AI Tools | [AI use and human decisions](ai-tools.md) |
 
+## Engineering evaluation criteria
+
+| Criterion | Evidence in the repository |
+| --- | --- |
+| API Design | [Swagger 0.4.0](../openapi/swagger.json), [API contract review](../api-contract-review.md) and [request validation and errors](../../project/app.setup.ts). Auth uses `/api/v1`; the other published routes appear as implemented in Swagger. |
+| Architecture & Design | [Architecture diagram](../diagrams/system-architecture.svg) and [system design and module boundaries](../../SYSTEM-DESIGN.md#boundaries). |
+| Performance & Scalability | [Pagination, query and indexing decisions](../performance.md) and [local catalogue benchmark](../evidence/performance-local.json). Production capacity has yet to be measured. |
+| Background Processing | [PostgreSQL-backed product image cleanup worker](../../project/modules/catalog/storage-cleanup.worker.ts) and [lease, retry and failure behavior](../engineering-review.md#background-processing). |
+| Database Engineering | [ERD](../database/database.erd.svg), [schema and migrations](../../project/database/migrations/) and [transactions, locks and data integrity](../../SYSTEM-DESIGN.md#money-and-concurrency). |
+| Security Engineering | [Role and ownership checks](../roles-and-permissions.md), [authorization diagram](../diagrams/authorization.svg) and [dependency review](../engineering-review.md#security-and-dependencies). |
+| Testing & Quality Engineering | [Test suite](../../test/) and [unit, integration and end-to-end coverage](../testing.md). |
+| CI/CD Pipeline | [Build and test workflow](../../.github/workflows/ci.yml), [manual deployment workflow](../../.github/workflows/deploy.yml) and [release verification](../deployment.md). |
+
 ## Feature completeness
 
 The [implementation status](../implementation-completeness.md) separates verified backend behaviour from deployment checks. The [engineering review](../engineering-review.md) records the repository quality checks and background worker design.
