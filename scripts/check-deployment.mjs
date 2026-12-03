@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+
+export async function checkDeployment({
+  base,
+  commit,
+  swaggerVersion,
+  origin,
+}) {
+  const url = new URL(base);
+  assert.equal(url.protocol, "https:", "Use the public HTTPS API URL");
+  assert.ok(
+    !url.username && !url.password,
+    "Do not put credentials in API_BASE_URL",
+  );
+  async function get(path, { method = "GET", headers } = {}) {
+    const response = await fetch(new URL(path, url), {
+      method,
+      headers,
+      signal: AbortSignal.timeout(20000),
+    });
+    assert.ok(response.ok, `${method} ${path}: HTTP ${response.status}`);
+    return response;
+  }
+
+  const live = await (await get("/health/live")).json();
+  assert.equal(live.status, "ok", "The API is not live");
+  const ready = await (await get("/health")).json();
+  assert.equal(ready.database, "up", "The API is not connected to PostgreSQL");
+  const version = await (await get("/version")).json();
+  if (commit)
+    assert.equal(
+      version.commit,
+      commit,
+      "The deployed commit differs from the release",
+    );
+  const swagger = await (await get("/api/docs-json")).json();
+  console.log(
+    `API ${version.version}, commit ${version.commit}, Swagger ${swagger.info.version}`,
+  );
+  if (swaggerVersion) {
+    assert.equal(
+      swagger.info.version,
+      swaggerVersion,
+      "The public Swagger contract differs from the release",
+    );
+  }
+  assert.ok(
+    swagger.paths["/api/v1/auth/login/email"]?.post,
+    "Login route missing from OpenAPI",
+  );
+  const products = await (await get("/products?size=1")).json();
+  assert.ok(Array.isArray(products.rows), "Invalid product list response");
+
+  if (origin) {
+    const preflight = await get("/checkout", {
+      method: "OPTIONS",
+      headers: {
+        Origin: origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers":
+          "authorization,content-type,idempotency-key",
+      },
+    });
+    assert.equal(
+      preflight.headers.get("access-control-allow-origin"),
+      origin,
+      "Frontend origin is not allowed",
+    );
+    const headers = (
+      preflight.headers.get("access-control-allow-headers") ?? ""
+    )
+      .toLowerCase()
+      .split(/\s*,\s*/);
+    for (const name of ["authorization", "content-type", "idempotency-key"]) {
+      assert.ok(headers.includes(name), `Missing CORS header: ${name}`);
+    }
+  }
+  console.log("Deployment smoke checks passed.");
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  await checkDeployment({
+    base: process.env.API_BASE_URL,
+    commit: process.env.DEPLOY_COMMIT,
+    swaggerVersion: process.env.SWAGGER_VERSION,
+    origin: process.env.FRONTEND_ORIGIN,
+  });
+}

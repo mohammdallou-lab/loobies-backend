@@ -1,5 +1,11 @@
 # Cloud deployment runbook — 2026-12-02
 
+## Update an existing host
+
+On the current host, identify the service, its release command and the database backup/restore procedure. Reuse its private environment and durable storage. Back up PostgreSQL before the release. Prepare the selected `dev` commit with `npm ci` and `npm run build`, then run `npm run migration:run:prod` once using the host's direct `MIGRATION_DATABASE_URL`. Start the same build with `APP_COMMIT` set to the full Git SHA. Docker builds can pass `--build-arg APP_COMMIT=<full-SHA>`.
+
+After the restart, run `npm run check:deployment` with `API_BASE_URL`, the expected `DEPLOY_COMMIT` and `SWAGGER_VERSION=0.3.1`. Set `FRONTEND_ORIGIN` to also check the browser preflight for checkout. The check reads public health, version, OpenAPI and catalogue endpoints. Verify email and WhatsApp separately using test accounts on the host.
+
 ## Chosen topology and free-plan limits
 
 The owner requires **no locally running service**, no card, no paid plan, and GitHub as repository host.

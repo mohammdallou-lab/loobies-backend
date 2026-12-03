@@ -1,3 +1,5 @@
+import { checkDeployment } from "./check-deployment.mjs";
+
 const {
   RENDER_API_KEY: key,
   RENDER_SERVICE_ID: service,
@@ -49,11 +51,9 @@ while (Date.now() < deadline) {
   await new Promise((resolve) => setTimeout(resolve, 15000));
 }
 if (!live) throw new Error("Deployment did not become live before timeout");
-for (const path of ["/health", "version", "/products?size=1"]) {
-  const url = base.replace(/\/$/, "") + "/" + path.replace(/^\//, "");
-  const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
-  if (!response.ok) throw new Error("Smoke check failed: " + path);
-  if (path === "version" && (await response.json()).commit !== commit)
-    throw new Error("Live commit differs from tested commit");
-}
-console.log("Exact-commit deploy and smoke checks passed.");
+await checkDeployment({
+  base,
+  commit,
+  swaggerVersion: process.env.SWAGGER_VERSION,
+  origin: process.env.FRONTEND_ORIGIN,
+});

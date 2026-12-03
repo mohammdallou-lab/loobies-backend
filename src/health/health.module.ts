@@ -39,7 +39,10 @@ export class VersionController {
   @Get() version() {
     return {
       version: "0.3.0",
-      commit: this.config.get<string>("RENDER_GIT_COMMIT") ?? "development",
+      commit:
+        this.config.get<string>("RENDER_GIT_COMMIT") ||
+        this.config.get<string>("APP_COMMIT") ||
+        "development",
     };
   }
 }
