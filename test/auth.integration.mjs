@@ -56,6 +56,64 @@ function account() {
 
 const root = "/api/v1/auth";
 
+await test("only the two configured accounts become admins after valid email OTP", async () => {
+  const accounts = Array.from({ length: 4 }, () => {
+    const { name, email, password } = account();
+    return { name, email, password };
+  });
+  const prior = process.env.FRONTEND_TEST_ADMIN_EMAILS;
+  process.env.FRONTEND_TEST_ADMIN_EMAILS = accounts
+    .slice(0, 2)
+    .map((u) => u.email)
+    .join(",");
+  const { app, client, db, deliveries } = await application();
+  try {
+    for (const [index, user] of accounts.entries()) {
+      const created = await client
+        .post(root + "/register")
+        .send(user)
+        .expect(201);
+      assert.equal(created.body.role, "USER");
+      const { body } = await client
+        .post(root + "/login/email")
+        .send({ email: user.email, password: user.password })
+        .expect(200);
+      const { code } = deliveries.at(-1);
+      if (index === 0) {
+        await client
+          .post(root + "/otp/verify")
+          .send({
+            challengeId: body.challengeId,
+            code: code === "999999" ? "888888" : "999999",
+          })
+          .expect(401);
+        const [stored] = await db.query("SELECT role FROM users WHERE id=$1", [
+          created.body.id,
+        ]);
+        assert.equal(stored.role, "USER");
+      }
+      const verified = await client
+        .post(root + "/otp/verify")
+        .send({ challengeId: body.challengeId, code })
+        .expect(200);
+      assert.equal(verified.body.user.role, index < 2 ? "ADMIN" : "USER");
+      await client
+        .get("/admin/users")
+        .set("Authorization", "Bearer " + verified.body.accessToken)
+        .expect(index < 2 ? 200 : 403);
+      const [{ count }] = await db.query(
+        "SELECT count(*)::int AS count FROM admin_audit_events WHERE subject_id=$1 AND action='FRONTEND_TEST_ADMIN_GRANTED'",
+        [created.body.id],
+      );
+      assert.equal(count, index < 2 ? 1 : 0);
+    }
+  } finally {
+    await app.close();
+    if (prior === undefined) delete process.env.FRONTEND_TEST_ADMIN_EMAILS;
+    else process.env.FRONTEND_TEST_ADMIN_EMAILS = prior;
+  }
+});
+
 await test("password then channel-bound OTP, JWT rotation and independent device sessions", async () => {
   const { app, client, db, deliveries } = await application();
   try {

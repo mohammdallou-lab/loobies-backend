@@ -54,6 +54,22 @@ export const DotEnvSchema = Joi.object({
     .max(120000)
     .default(10000),
   OTP_SECRET: Joi.string().min(32).optional(),
+  FRONTEND_TEST_ADMIN_EMAILS: Joi.string()
+    .allow("")
+    .custom((value: string, helpers) => {
+      if (!value.trim()) return value;
+      const emails = value
+        .split(",")
+        .map((email) => email.trim().toLowerCase());
+      const schema = Joi.array()
+        .items(Joi.string().email())
+        .min(1)
+        .max(2)
+        .unique();
+      return schema.validate(emails).error
+        ? helpers.error("any.invalid")
+        : value;
+    }),
   STORAGE_DRIVER: Joi.string().valid("local", "s3").default("local"),
   STORAGE_ROOT: Joi.string().min(1).default("uploads"),
   S3_REGION: Joi.string().min(1).default("eu-central-1"),
