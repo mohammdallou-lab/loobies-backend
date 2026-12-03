@@ -165,11 +165,18 @@ export class AuthService {
     confirmContact = false,
   ) {
     const email = channel === "email" ? user.email?.toLowerCase() : undefined;
-    const grantAdmin =
-      user.role === UserRole.USER &&
-      email !== undefined &&
-      this.config.frontendTestAdminEmails.has(email);
-    if (grantAdmin) {
+    let grant: { role: UserRole; action: string } | undefined;
+    if (user.role === UserRole.USER && email) {
+      if (this.config.frontendTestAdminEmails.has(email)) {
+        grant = { role: UserRole.ADMIN, action: "FRONTEND_TEST_ADMIN_GRANTED" };
+      } else if (email === this.config.frontendTestDeliveryWorkerEmail) {
+        grant = {
+          role: UserRole.DELIVERY_WORKER,
+          action: "FRONTEND_TEST_DELIVERY_WORKER_GRANTED",
+        };
+      }
+    }
+    if (grant) {
       await manager.query(
         "SELECT pg_advisory_xact_lock(hashtextextended('administrator-membership',0))",
       );
@@ -177,25 +184,25 @@ export class AuthService {
     if (confirmContact) {
       await this.users.markContactVerified(manager, user.id, channel);
     }
-    if (grantAdmin) {
+    if (grant) {
       const [granted] = await updateReturning(
         manager,
-        `UPDATE users SET role='ADMIN', "updatedAt"=now()
+        `UPDATE users SET role=$3, "updatedAt"=now()
         WHERE id=$1 AND lower(email)=$2 AND email_verified_at IS NOT NULL
           AND role='USER' AND status='ACTIVE' AND "deletedAt" IS NULL
           AND NOT EXISTS (
             SELECT 1 FROM admin_audit_events
-            WHERE subject_id=$1 AND action='FRONTEND_TEST_ADMIN_GRANTED'
+            WHERE subject_id=$1 AND action=$4
           )
         RETURNING id`,
-        [user.id, email],
+        [user.id, email, grant.role, grant.action],
       );
       if (granted) {
         await manager.query(
-          "INSERT INTO admin_audit_events(actor_id,action,subject_id) VALUES($1,'FRONTEND_TEST_ADMIN_GRANTED',$1)",
-          [user.id],
+          "INSERT INTO admin_audit_events(actor_id,action,subject_id) VALUES($1,$2,$1)",
+          [user.id, grant.action],
         );
-        user.role = UserRole.ADMIN;
+        user.role = grant.role;
       }
     }
     return this.createSession(manager, user);

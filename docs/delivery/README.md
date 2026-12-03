@@ -33,9 +33,11 @@ The submission is on the repository's default `main` branch. Start with the repo
 
 The [implementation status](../implementation-completeness.md) separates verified backend behaviour from deployment checks. The [engineering review](../engineering-review.md) records the repository quality checks and background worker design.
 
+The [delivery worker handoff](../delivery-worker-api.md) covers role activation, ownership of assigned tasks, garment estimates, receipt and wallet credit, delivery and rental returns. The [hosting handoff](../hosting-handoff.md#حسابات-تجربة-الفرونت) documents the test account settings and when OTP is sent.
+
 ## Verification snapshot
 
-Local verification includes 40 unit tests, 5 authentication cases, 16 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 13 PostgreSQL migrations. Swagger contains 153 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
+Local verification includes 40 unit tests, 6 authentication cases, 16 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 13 PostgreSQL migrations. Swagger contains 153 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
 
 ## External setup still required
 

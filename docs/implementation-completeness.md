@@ -1,10 +1,10 @@
-# Implementation status — 2026-12-02
+# Implementation status
 
 ## Implemented and tested locally
 
-Auth with password, channel OTP, multiple sessions, password recovery and verified identity changes; own profile and child records; product catalogue, private images and contact links; saved cart/favourites and mixed checkout; exact points, manual topups and audit ledger; garment submissions, inspection and publication; orders, sale bundles, monthly rentals, subscriptions, box curation, exchange and keep; administrator settings, users, notifications and task views.
+Auth with password sign-in for verified identifiers, OTP for first verification and password recovery, device sessions and verified identity changes. The API supports customer profiles and children, catalog and private media, cart and checkout, exact points and manual top-ups, garment intake and publication, orders, bundles, monthly rentals and subscriptions. Verified test accounts can receive configured administrator or delivery worker roles. Workers handle assigned pickups, delivery and returns.
 
-The integration suite checks ownership and account changes, box selection and rollback, exact wallet debits, competing stock, mixed checkout and durable image cleanup. A disposable UTF-8 PostgreSQL database was used. Eleven migrations, downgrade safeguards, four auth tests, fourteen API workflows, a cleanup worker integration test and E2E passed. All 40 unit tests and lint passed.
+The integration suite checks ownership and account changes, worker assignments and rewards, box selection and rollback, exact wallet debits, competing stock, mixed checkout and durable image cleanup. See [testing](testing.md) for the latest local results and reproduction commands.
 
 ## Still required for an end-to-end delivery
 

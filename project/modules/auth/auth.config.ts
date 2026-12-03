@@ -28,6 +28,8 @@ export const authConfig = registerAs("auth", () => ({
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean),
   ),
+  frontendTestDeliveryWorkerEmail:
+    process.env.FRONTEND_TEST_DELIVERY_WORKER_EMAIL?.trim().toLowerCase(),
   emailFrom: process.env.OTP_EMAIL_FROM,
   production: process.env.NODE_ENV === "production",
   otpSecret: process.env.OTP_SECRET ?? process.env.JWT_ACCESS_SECRET!,

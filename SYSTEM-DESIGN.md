@@ -57,7 +57,7 @@ The approved deployment target is fully cloud-hosted and uses free plans. This i
 
 ## Auth and permissions
 
-Global AuthGuard + Public opt-outs; current DB role for admin access; record ownership independently checked. Password login through a verified contact opens a device session. Initial verification consumes a channel-bound OTP challenge and records contact ownership before opening a session. Existing accounts whose verification is missing can complete this once after providing their password. Access JWT is 15 minutes by default, opaque hashed refresh rotates within the original 90-day session expiry. Disabling an account revokes sessions. [Permission matrix](docs/roles-and-permissions.md).
+The global AuthGuard loads the active session and the current database role. Admin routes require `ADMIN` and worker routes require `DELIVERY_WORKER` plus assignment to the task. Password login through a verified contact opens a session without OTP for all three roles. Account registration establishes contact ownership with a channel-bound OTP. Existing accounts missing verification can complete it once. Password recovery requires OTP. An approved test role can be granted automatically after the specified email is verified, and the grant is audited. Access JWT is 15 minutes by default, and hashed refresh credentials rotate during a 90-day session. Disabling an account revokes sessions. [Permission matrix](docs/roles-and-permissions.md).
 
 ## Money and concurrency
 

@@ -70,6 +70,7 @@ export const DotEnvSchema = Joi.object({
         ? helpers.error("any.invalid")
         : value;
     }),
+  FRONTEND_TEST_DELIVERY_WORKER_EMAIL: Joi.string().trim().email().allow(""),
   STORAGE_DRIVER: Joi.string().valid("local", "s3").default("local"),
   STORAGE_ROOT: Joi.string().min(1).default("uploads"),
   S3_REGION: Joi.string().min(1).default("eu-central-1"),

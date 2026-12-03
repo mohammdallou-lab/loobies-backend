@@ -10,6 +10,8 @@ Obsolete product image cleanup is persisted in PostgreSQL as part of the product
 
 ## Security and dependencies
 
+The test worker role is granted after the approved email is verified and records an audit event. The worker's task queries enforce assignment ownership. Verified users, administrators and workers sign in with a password and get session tokens. The authentication integration suite checks worker registration, ordinary sign-in, password change and OTP-based recovery.
+
 The TypeORM upgrade from 0.3.31 to 1.1.3 removed the dependency chain that produced three npm advisories. The build, migration round trip, authentication and API suites passed with TypeORM 1.1.3. npm audit reported zero known vulnerabilities for the installed dependency tree. CI now fails on moderate and higher advisories.
 
 Never commit `.env` or provider credentials. Production hosting must configure secrets, restricted CORS and storage, backups, monitoring and provider-specific network access. Verify the remote CI run and real frontend, email and WhatsApp workflows in the deployment environment.

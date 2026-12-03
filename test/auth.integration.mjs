@@ -120,6 +120,86 @@ await test("only the two configured accounts become admins after valid email OTP
   }
 });
 
+await test("configured delivery worker gets the role once and signs in without repeated OTP", async () => {
+  const { name, email, password } = account();
+  const original = process.env.FRONTEND_TEST_DELIVERY_WORKER_EMAIL;
+  process.env.FRONTEND_TEST_DELIVERY_WORKER_EMAIL = email;
+  const { app, client, db, deliveries } = await application();
+  try {
+    const registration = await client
+      .post(root + "/register")
+      .send({ name, email, password })
+      .expect(201);
+    assert.equal(registration.body.role, "USER");
+    const challengeId = registration.body.verification.challengeId;
+    await client
+      .post(root + "/otp/verify")
+      .send({ challengeId, code: "000000" })
+      .expect(401);
+    const code = deliveries.at(-1).code;
+    assert.equal(deliveries.length, 1);
+    const initial = await client
+      .post(root + "/otp/verify")
+      .send({ challengeId, code })
+      .expect(200);
+    assert.equal(initial.body.user.role, "DELIVERY_WORKER");
+
+    const signIn = (newPassword = password) =>
+      client.post(root + "/login/email").send({ email, password: newPassword });
+    const signedIn = await signIn().expect(200);
+    assert.equal(signedIn.body.user.role, "DELIVERY_WORKER");
+    assert.equal(signedIn.body.challengeId, undefined);
+    const token = "Bearer " + signedIn.body.accessToken;
+    await client.get("/delivery/tasks").set("Authorization", token).expect(200);
+    await client.get("/admin/users").set("Authorization", token).expect(403);
+    assert.equal(deliveries.length, 1);
+
+    const changedPassword = "Changed!2026Strong";
+    await client
+      .post(root + "/password/change")
+      .set("Authorization", token)
+      .send({ currentPassword: password, newPassword: changedPassword })
+      .expect(200);
+    await signIn().expect(401);
+    await signIn(changedPassword)
+      .expect(200)
+      .then(({ body }) => assert.ok(body.accessToken));
+    assert.equal(deliveries.length, 1);
+
+    const reset = await client
+      .post(root + "/password-reset/request")
+      .send({ email })
+      .expect(201);
+    assert.equal(deliveries.length, 2);
+    await client
+      .post(root + "/password-reset/complete")
+      .send({
+        challengeId: reset.body.challengeId,
+        code: deliveries.at(-1).code,
+        newPassword: "Recovered!2026Strong",
+      })
+      .expect(200);
+    await signIn("Recovered!2026Strong")
+      .expect(200)
+      .then(({ body }) => {
+        assert.equal(body.user.role, "DELIVERY_WORKER");
+        assert.ok(body.accessToken);
+        assert.equal(body.challengeId, undefined);
+      });
+    assert.equal(deliveries.length, 2);
+    const [{ count }] = await db.query(
+      "SELECT count(*)::int AS count FROM admin_audit_events WHERE subject_id=$1 AND action='FRONTEND_TEST_DELIVERY_WORKER_GRANTED'",
+      [registration.body.id],
+    );
+    assert.equal(count, 1);
+  } finally {
+    await app.close();
+    if (original === undefined)
+      delete process.env.FRONTEND_TEST_DELIVERY_WORKER_EMAIL;
+    else process.env.FRONTEND_TEST_DELIVERY_WORKER_EMAIL = original;
+  }
+});
+
 await test("password then channel-bound OTP, JWT rotation and independent device sessions", async () => {
   const { app, client, db, deliveries } = await application();
   try {
