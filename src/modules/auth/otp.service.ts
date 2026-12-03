@@ -21,8 +21,6 @@ import { OtpChallengeEntity } from "./entities/otp-challenge.entity.js";
 import type { OtpChannel } from "./entities/otp-challenge.entity.js";
 import { OtpDeliveryService } from "./otp-delivery.service.js";
 import type { UserEntity } from "../users/entities/user.entity.js";
-import { UserRole } from "../users/enums/user-role.js";
-import { updateReturning } from "../../common/update-returning.js";
 
 @Injectable()
 export class OtpService {
@@ -50,41 +48,6 @@ export class OtpService {
     return user.phoneNumber.startsWith("0")
       ? "+963" + user.phoneNumber.slice(1)
       : user.phoneNumber;
-  }
-
-  private async grantConfiguredTestAdmin(
-    manager: EntityManager,
-    user: UserEntity,
-    email: string,
-  ) {
-    if (
-      user.role !== UserRole.USER ||
-      !this.config.frontendTestAdminEmails.has(email)
-    )
-      return;
-    await manager.query(
-      "SELECT pg_advisory_xact_lock(hashtextextended('administrator-membership',0))",
-    );
-    const [granted] = await updateReturning(
-      manager,
-      `
-      UPDATE users SET role='ADMIN', "updatedAt"=now()
-      WHERE id=$1 AND lower(email)=$2 AND role='USER' AND status='ACTIVE'
-        AND "deletedAt" IS NULL
-        AND NOT EXISTS (
-          SELECT 1 FROM admin_audit_events
-          WHERE subject_id=$1 AND action='FRONTEND_TEST_ADMIN_GRANTED'
-        )
-      RETURNING id
-    `,
-      [user.id, email],
-    );
-    if (!granted) return;
-    await manager.query(
-      "INSERT INTO admin_audit_events(actor_id,action,subject_id) VALUES($1,'FRONTEND_TEST_ADMIN_GRANTED',$1)",
-      [user.id],
-    );
-    user.role = UserRole.ADMIN;
   }
 
   private codeDigest(
@@ -258,14 +221,7 @@ export class OtpService {
         this.destination(user, challenge.channel) !== challenge.destination
       )
         return null;
-      if (challenge.channel === "email") {
-        await this.grantConfiguredTestAdmin(
-          manager,
-          user,
-          challenge.destination,
-        );
-      }
-      return this.auth.createSession(manager, user);
+      return this.auth.createContactSession(manager, user, challenge.channel, true);
     });
     // Throw after committing failed attempts so every wrong code counts.
     if (!result)

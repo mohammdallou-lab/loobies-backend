@@ -76,20 +76,16 @@ export class AdminUsersService {
       if (!activeActor)
         throw new ForbiddenException("Administrator access has been revoked");
       const [user] = await m.query(
-        `SELECT id FROM users WHERE lower(email)=$1 AND status='ACTIVE' AND "deletedAt" IS NULL FOR UPDATE`,
+        `SELECT id,email_verified_at FROM users WHERE lower(email)=$1 AND status='ACTIVE' AND "deletedAt" IS NULL FOR UPDATE`,
         [dto.email.trim().toLowerCase()],
       );
       if (!user)
         throw new NotFoundException(
           "Register the administrator account first, then grant access using its email",
         );
-      const [verified] = await m.query(
-        `SELECT 1 FROM otp_challenges WHERE user_id=$1 AND consumed_at IS NOT NULL LIMIT 1`,
-        [user.id],
-      );
-      if (!verified)
+      if (!user.email_verified_at)
         throw new ConflictException(
-          "The account must complete OTP sign-in before receiving administrator access",
+          "The account must verify its email before receiving administrator access",
         );
       await m.query(
         `UPDATE users SET role='ADMIN',name=COALESCE($2,name),"updatedAt"=now() WHERE id=$1`,

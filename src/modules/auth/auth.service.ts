@@ -15,8 +15,11 @@ import { authConfig } from "./auth.config.js";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { UserEntity } from "../users/entities/user.entity.js";
 import { UserStatus } from "../users/enums/user-status.js";
+import { UserRole } from "../users/enums/user-role.js";
 import type { RegisterUserDto } from "../users/dto/registeruser.dto.js";
 import { SessionEntity } from "./entities/session.entity.js";
+import type { OtpChannel } from "./entities/otp-challenge.entity.js";
+import { updateReturning } from "../../common/update-returning.js";
 
 function derive(password: string, salt: string, length: number) {
   return new Promise<Buffer>((resolve, reject) => {
@@ -140,6 +143,62 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
     return user;
+  }
+
+  async signInIfVerified(user: UserEntity, channel: OtpChannel) {
+    return this.db.transaction(async (manager) => {
+      await this.securityLock(manager, user.id);
+      const current = await this.users.active(manager, user.id);
+      if (!current || current.authVersion !== user.authVersion)
+        throw new UnauthorizedException("Invalid credentials");
+      const verified =
+        channel === "email" ? current.emailVerifiedAt : current.phoneVerifiedAt;
+      if (!verified) return null;
+      return this.createContactSession(manager, current, channel);
+    });
+  }
+
+  async createContactSession(
+    manager: EntityManager,
+    user: UserEntity,
+    channel: OtpChannel,
+    confirmContact = false,
+  ) {
+    const email = channel === "email" ? user.email?.toLowerCase() : undefined;
+    const grantAdmin =
+      user.role === UserRole.USER &&
+      email !== undefined &&
+      this.config.frontendTestAdminEmails.has(email);
+    if (grantAdmin) {
+      await manager.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended('administrator-membership',0))",
+      );
+    }
+    if (confirmContact) {
+      await this.users.markContactVerified(manager, user.id, channel);
+    }
+    if (grantAdmin) {
+      const [granted] = await updateReturning(
+        manager,
+        `UPDATE users SET role='ADMIN', "updatedAt"=now()
+        WHERE id=$1 AND lower(email)=$2 AND email_verified_at IS NOT NULL
+          AND role='USER' AND status='ACTIVE' AND "deletedAt" IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM admin_audit_events
+            WHERE subject_id=$1 AND action='FRONTEND_TEST_ADMIN_GRANTED'
+          )
+        RETURNING id`,
+        [user.id, email],
+      );
+      if (granted) {
+        await manager.query(
+          "INSERT INTO admin_audit_events(actor_id,action,subject_id) VALUES($1,'FRONTEND_TEST_ADMIN_GRANTED',$1)",
+          [user.id],
+        );
+        user.role = UserRole.ADMIN;
+      }
+    }
+    return this.createSession(manager, user);
   }
 
   async createSession(manager: EntityManager, user: UserEntity) {

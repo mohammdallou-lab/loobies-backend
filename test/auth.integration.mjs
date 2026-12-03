@@ -74,10 +74,7 @@ await test("only the two configured accounts become admins after valid email OTP
         .send(user)
         .expect(201);
       assert.equal(created.body.role, "USER");
-      const { body } = await client
-        .post(root + "/login/email")
-        .send({ email: user.email, password: user.password })
-        .expect(200);
+      const body = created.body.verification;
       const { code } = deliveries.at(-1);
       if (index === 0) {
         await client
@@ -97,9 +94,18 @@ await test("only the two configured accounts become admins after valid email OTP
         .send({ challengeId: body.challengeId, code })
         .expect(200);
       assert.equal(verified.body.user.role, index < 2 ? "ADMIN" : "USER");
+      const beforeLogin = deliveries.length;
+      const signedIn = await client
+        .post(root + "/login/email")
+        .send({ email: user.email, password: user.password })
+        .expect(200);
+      assert.equal(signedIn.body.user.role, index < 2 ? "ADMIN" : "USER");
+      assert.ok(signedIn.body.accessToken);
+      assert.equal(signedIn.body.challengeId, undefined);
+      assert.equal(deliveries.length, beforeLogin);
       await client
         .get("/admin/users")
-        .set("Authorization", "Bearer " + verified.body.accessToken)
+        .set("Authorization", "Bearer " + signedIn.body.accessToken)
         .expect(index < 2 ? 200 : 403);
       const [{ count }] = await db.query(
         "SELECT count(*)::int AS count FROM admin_audit_events WHERE subject_id=$1 AND action='FRONTEND_TEST_ADMIN_GRANTED'",
@@ -124,7 +130,7 @@ await test("password then channel-bound OTP, JWT rotation and independent device
       .post(root + "/register")
       .send({ ...user, role: "ADMIN" })
       .expect(400);
-    await client
+    const registration = await client
       .post(root + "/register")
       .send(user)
       .expect(201);
@@ -137,17 +143,14 @@ await test("password then channel-bound OTP, JWT rotation and independent device
       .send({ email: randomUUID() + "@example.com", password: "Wrong!1234" })
       .expect(401);
     assert.deepEqual(unknownAccount.body.message, wrongPassword.body.message);
-    assert.equal(deliveries.length, 0);
+    assert.equal(deliveries.length, 1);
     const [before] = await db.query(
       "SELECT count(*)::int AS count FROM sessions s JOIN users u ON u.id=s.user_id WHERE u.email=$1",
       [user.email],
     );
     assert.equal(before.count, 0);
 
-    const emailLogin = await client
-      .post(root + "/login/email")
-      .send({ email: user.email, password: user.password })
-      .expect(200);
+    const emailLogin = { body: registration.body.verification };
     assert.equal(emailLogin.body.requiresOtp, true);
     assert.equal(emailLogin.body.channel, "email");
     assert.equal(emailLogin.body.accessToken, undefined);
@@ -221,6 +224,13 @@ await test("password then channel-bound OTP, JWT rotation and independent device
     const claimsB = jwt.decode(deviceB.accessToken);
     assert.notEqual(claimsA.sid, claimsB.sid);
     assert.equal(deviceA.user.id, deviceB.user.id);
+    const beforePhoneLogin = deliveries.length;
+    await client
+      .post(root + "/login/phone")
+      .send({ phoneNumber: user.phoneNumber, password: user.password })
+      .expect(200)
+      .then(({ body }) => assert.equal(body.user.id, deviceB.user.id));
+    assert.equal(deliveries.length, beforePhoneLogin);
     const [wallet] = await db.query(
       "SELECT balance_points FROM wallets WHERE user_id=$1",
       [deviceA.user.id],
@@ -381,7 +391,7 @@ await test("OTP retries persist, resend invalidates older code and expiry limits
   const { app, client, db, deliveries } = await application();
   try {
     const user = account();
-    await client
+    const registration = await client
       .post(root + "/register")
       .send(user)
       .expect(201);
@@ -394,7 +404,7 @@ await test("OTP retries persist, resend invalidates older code and expiry limits
         "UPDATE otp_challenges SET created_at=now()-interval '61 seconds' WHERE id=$1",
         [id],
       );
-    const first = await login().expect(200);
+    const first = { body: registration.body.verification };
     await client
       .post(root + "/otp/verify")
       .send({ challengeId: first.body.challengeId, code: "000000" })
@@ -500,7 +510,12 @@ await test("failed delivery invalidates the OTP and never establishes a session"
     await client
       .post(root + "/register")
       .send(user)
-      .expect(201);
+      .expect(201)
+      .then(({ body }) => assert.equal(body.verification, null));
+    await db.query(
+      "UPDATE otp_challenges SET created_at=now()-interval '61 seconds' WHERE destination=$1",
+      [user.email],
+    );
     await client
       .post(root + "/login/email")
       .send({ email: user.email, password: user.password })

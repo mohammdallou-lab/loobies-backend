@@ -10,6 +10,7 @@ import { UserRepository } from "./user.repository.js";
 import { UserRole } from "../enums/user-role.js";
 import { UserStatus } from "../enums/user-status.js";
 import type { ProfileUpdateDto } from "../dto/profile.dto.js";
+import type { OtpChannel } from "../../auth/entities/otp-challenge.entity.js";
 
 @Injectable()
 export class UserService {
@@ -58,6 +59,13 @@ export class UserService {
       [id, hash],
     );
   }
+  async markContactVerified(m: EntityManager, id: string, channel: OtpChannel) {
+    const field = channel === "email" ? "email_verified_at" : "phone_verified_at";
+    await m.query(
+      `UPDATE users SET ${field}=COALESCE(${field},now()) WHERE id=$1`,
+      [id],
+    );
+  }
   async replaceIdentity(
     m: EntityManager,
     id: string,
@@ -65,6 +73,8 @@ export class UserService {
     destination: string,
   ) {
     const field = purpose === "change-email" ? "email" : "phone_number";
+    const verifiedField =
+      field === "email" ? "email_verified_at" : "phone_verified_at";
     if (field === "phone_number") {
       const [legacy] = await m.query(
         `SELECT id FROM users WHERE id<>$1 AND phone_number=$2`,
@@ -74,7 +84,7 @@ export class UserService {
         throw new ConflictException("Identifier is already registered");
     }
     await m.query(
-      `UPDATE users SET ${field}=$2,auth_version=auth_version+1,"updatedAt"=now() WHERE id=$1`,
+      `UPDATE users SET ${field}=$2,${verifiedField}=now(),auth_version=auth_version+1,"updatedAt"=now() WHERE id=$1`,
       [id, destination],
     );
   }
@@ -103,7 +113,10 @@ export class UserService {
   active(m: EntityManager, id: string) {
     return this.userrepositoy
       .scoped(m)
-      .findOneBy({ id, status: UserStatus.ACTIVE });
+      .createQueryBuilder("user")
+      .addSelect(["user.emailVerifiedAt", "user.phoneVerifiedAt"])
+      .where({ id, status: UserStatus.ACTIVE })
+      .getOne();
   }
   async credentials(identifier: { email: string } | { phoneNumber: string }) {
     const query = this.userrepositoy

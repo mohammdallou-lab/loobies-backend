@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
+  HttpStatus,
   Post,
   Req,
   UseGuards,
@@ -31,8 +33,25 @@ export class AuthController {
   @Public()
   @Post("auth/register")
   @Throttle({ default: { limit: 5, ttl: 60000 } })
-  register(@Body() dto: RegisterUserDto) {
-    return this.auth.register(dto);
+  async register(@Body() dto: RegisterUserDto) {
+    const profile = await this.auth.register(dto);
+    try {
+      const verification = await this.otp.request(
+        profile.id,
+        profile.email ? "email" : "whatsapp",
+      );
+      return { ...profile, verification };
+    } catch (error) {
+      if (
+        error instanceof HttpException &&
+        [HttpStatus.TOO_MANY_REQUESTS, HttpStatus.SERVICE_UNAVAILABLE].includes(
+          error.getStatus(),
+        )
+      ) {
+        return { ...profile, verification: null };
+      }
+      throw error;
+    }
   }
 
   @Public()
@@ -43,7 +62,10 @@ export class AuthController {
     const user = await this.auth.validateCredentials(dto.password, {
       email: dto.email,
     });
-    return this.otp.request(user.id, "email", user.authVersion);
+    return (
+      (await this.auth.signInIfVerified(user, "email")) ??
+      this.otp.request(user.id, "email", user.authVersion)
+    );
   }
 
   @Public()
@@ -54,7 +76,10 @@ export class AuthController {
     const user = await this.auth.validateCredentials(dto.password, {
       phoneNumber: dto.phoneNumber,
     });
-    return this.otp.request(user.id, "whatsapp", user.authVersion);
+    return (
+      (await this.auth.signInIfVerified(user, "whatsapp")) ??
+      this.otp.request(user.id, "whatsapp", user.authVersion)
+    );
   }
 
   @Public()

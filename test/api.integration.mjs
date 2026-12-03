@@ -327,9 +327,16 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.post("/admin/users/admins"))
           .send({ email: candidate.email })
           .expect(409);
-        const challenge = await app
-          .get(OtpService)
-          .request(candidate.id, "email");
+        const otp = app.get(OtpService);
+        const unused = await otp.request(candidate.id, "email");
+        await db.query(
+          "UPDATE otp_challenges SET consumed_at=now(), created_at=now()-interval '61 seconds' WHERE id=$1",
+          [unused.challengeId],
+        );
+        await as(client.post("/admin/users/admins"))
+          .send({ email: candidate.email })
+          .expect(409);
+        const challenge = await otp.request(candidate.id, "email");
         await app
           .get(OtpService)
           .verify(challenge.challengeId, deliveries.at(-1)[2]);
@@ -354,7 +361,10 @@ await test("API workflows preserve identity, exact points and physical stock", a
             password: "Example!1234",
           })
           .expect(201)
-          .then((r) => assert.equal(r.body.phoneNumber, null));
+          .then(({ body }) => {
+            assert.equal(body.phoneNumber, null);
+            assert.equal(body.verification.channel, "email");
+          });
         await client
           .post("/api/v1/auth/register")
           .send({
@@ -365,7 +375,10 @@ await test("API workflows preserve identity, exact points and physical stock", a
             password: "Example!1234",
           })
           .expect(201)
-          .then((r) => assert.equal(r.body.email, null));
+          .then(({ body }) => {
+            assert.equal(body.email, null);
+            assert.equal(body.verification.channel, "whatsapp");
+          });
         await client
           .post("/api/v1/auth/register")
           .send({ name: "Missing identity", password: "Example!1234" })
@@ -1308,13 +1321,8 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .post("/api/v1/auth/login/email")
           .send({ email: customer.email, password: "NewPassword!123" })
           .expect(200);
-        await client
-          .post("/api/v1/auth/otp/verify")
-          .send({
-            challengeId: login.body.challengeId,
-            code: deliveries.at(-1)[2],
-          })
-          .expect(200);
+        assert.ok(login.body.accessToken);
+        assert.equal(login.body.challengeId, undefined);
       },
     );
     await t.test(
@@ -1380,13 +1388,8 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .post("/api/v1/auth/login/email")
           .send({ email, password: "Example!1234" })
           .expect(200);
-        await client
-          .post("/api/v1/auth/otp/verify")
-          .send({
-            challengeId: login.body.challengeId,
-            code: deliveries.at(-1)[2],
-          })
-          .expect(200);
+        assert.ok(login.body.accessToken);
+        assert.equal(login.body.user.email, email);
       },
     );
     await t.test(

@@ -251,18 +251,18 @@
         "responses": {
           "201": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationResult"
+                }
+              }
+            },
             "headers": {
               "X-Request-Id": {
                 "description": "Request correlation ID.",
                 "schema": {
                   "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountProfile"
                 }
               }
             }
@@ -306,18 +306,18 @@
         "responses": {
           "200": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            },
             "headers": {
               "X-Request-Id": {
                 "description": "Request correlation ID.",
                 "schema": {
                   "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OtpChallenge"
                 }
               }
             }
@@ -361,18 +361,18 @@
         "responses": {
           "200": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            },
             "headers": {
               "X-Request-Id": {
                 "description": "Request correlation ID.",
                 "schema": {
                   "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OtpChallenge"
                 }
               }
             }
@@ -16980,6 +16980,70 @@
           "retryAfterSeconds",
           "requiresOtp",
           "channel"
+        ]
+      },
+      "RegistrationResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountProfile"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "verification": {
+                "type": "object",
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "retryAfterSeconds": {
+                    "type": "integer"
+                  },
+                  "requiresOtp": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "whatsapp"
+                    ]
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "expiresAt",
+                  "retryAfterSeconds",
+                  "requiresOtp",
+                  "channel"
+                ],
+                "nullable": true,
+                "description": "Initial contact verification. If delivery is unavailable, retry using password login after the OTP cooldown."
+              }
+            },
+            "required": [
+              "verification"
+            ]
+          }
+        ]
+      },
+      "LoginResult": {
+        "description": "Returns session tokens for a verified contact, or a one-time registration verification challenge for an unverified contact.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SessionTokens"
+          },
+          {
+            "$ref": "#/components/schemas/OtpChallenge"
+          }
         ]
       },
       "AccountActionChallenge": {

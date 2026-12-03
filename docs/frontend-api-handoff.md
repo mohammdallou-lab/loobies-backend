@@ -21,12 +21,12 @@
 ## الدخول والجلسات
 
 1. التسجيل: `POST /api/v1/auth/register` مع `name,password` و`email` أو `phoneNumber`. يمكن الاحتفاظ بالهويتين للحساب نفسه. هاتف سورية يقبل الصيغة المحلية أو `+963` المعتمدة في DTO.
-2. بعد التسجيل، ابدأ الدخول بكلمة المرور عبر `/auth/login/email` أو `/auth/login/phone` تحت البادئة السابقة. يعود `requiresOtp,challengeId,channel,expiresAt,retryAfterSeconds`.
-3. البريد يتلقى OTP بالإيميل والهاتف بواتساب. أرسل `challengeId,code` إلى `/api/v1/auth/otp/verify`. إصدار JWT والجلسة يحدث بعد نجاح هذه الخطوة.
+2. التسجيل يرسل OTP إلى البريد إن وُجد، وإلى واتساب لحساب الهاتف فقط. استجابة `201` تحتوي ملف الحساب و`verification` مع `challengeId,channel,expiresAt,retryAfterSeconds`. عند تعذّر الإرسال، يكون `verification: null` والحساب محفوظ. أعد المحاولة من مسار الدخول بعد انتهاء مهلة الإرسال.
+3. أرسل `challengeId,code` إلى `/api/v1/auth/otp/verify` لتأكيد وسيلة الدخول والحصول على الجلسة. إذا أُضيفت وسيلة ثانية عند التسجيل أو لم تُحفظ بيانات التحقق لحساب موجود، قد يرجع مسار الدخول تحدياً لهذه الوسيلة مرة واحدة بعد التحقق من كلمة المرور.
 4. `/api/v1/auth/refresh` يستقبل `refreshToken` في JSON ويبدله بتوكن جديد؛ خزّن البديل. مدة الجلسة 90 يوماً من إنشائها وJWT قصير.
 5. `/api/v1/auth/logout` ينهي الجهاز الحالي. الأجهزة الأخرى تستمر بجلساتها.
 
-مثال: أرسل `{"email":"parent@example.com","password":"example-password"}` إلى `POST /api/v1/auth/login/email`. استخدم `challengeId` من الرد وأرسل `{"challengeId":"<UUID>","code":"123456"}` إلى `POST /api/v1/auth/otp/verify`. بعدها استخدم `accessToken` في طلبات المستخدم. الإرسال وإعادة الإرسال يرجعان تحدياً، والتحقق الناجح يرجع التوكنات.
+الدخول من `POST /api/v1/auth/login/email` أو `POST /api/v1/auth/login/phone` يرجع التوكنات مباشرة عند استعمال وسيلة مؤكدة، لكل من `USER` و`ADMIN`. افتح شاشة الرمز فقط عند وجود `requiresOtp: true`. استخدم `user.role` من رد الجلسة للتوجيه. استعادة كلمة المرور تستخدم مساري `/api/v1/auth/password-reset/request` و`/api/v1/auth/password-reset/complete`.
 
 للشراء من السلة، أرسل `{"pickupLocationId":"<UUID>","useCart":true}` إلى `POST /checkout` مع `Authorization` و`Idempotency-Key`. عند إرسال عناصر مباشرة استخدم الحقول من مخطط `MixedCheckoutDto`. سعر الباك في الرد نص عشري. لمعاينة السعر قبل التأكيد اقرأ السلة من `GET /cart`.
 

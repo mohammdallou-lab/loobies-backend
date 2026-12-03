@@ -38,6 +38,22 @@ export class UserEntity extends DateEntity {
   })
   email: string | null;
 
+  @Column({
+    name: "email_verified_at",
+    type: "timestamptz",
+    nullable: true,
+    select: false,
+  })
+  emailVerifiedAt!: Date | null;
+
+  @Column({
+    name: "phone_verified_at",
+    type: "timestamptz",
+    nullable: true,
+    select: false,
+  })
+  phoneVerifiedAt!: Date | null;
+
   @Column({ type: "text", nullable: true }) city!: string | null;
 
   @Column({

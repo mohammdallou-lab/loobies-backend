@@ -201,9 +201,12 @@ export class AccountActionsService {
         [id, valid],
       );
       if (!valid) return false;
-      if (purpose === "password-reset")
+      if (purpose === "password-reset") {
         await this.users.replacePassword(m, user.id, hash!);
-      else await this.users.replaceIdentity(m, user.id, purpose, a.destination);
+        await this.users.markContactVerified(m, user.id, a.channel as OtpChannel);
+      } else {
+        await this.users.replaceIdentity(m, user.id, purpose, a.destination);
+      }
       await this.auth.revokeAll(m, user.id);
       await m.query(
         `UPDATE auth_actions SET consumed_at=COALESCE(consumed_at,now()) WHERE user_id=$1`,

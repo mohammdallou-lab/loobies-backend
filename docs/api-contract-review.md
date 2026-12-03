@@ -34,9 +34,9 @@
 
 | HTTP والمسار الفعلي | الوصول | body والنتيجة |
 | --- | --- | --- |
-| POST `/api/v1/auth/register` | عام | `{name,email,phoneNumber,password,locale?}` → 201 ملف الحساب دون جلسة |
-| POST `/api/v1/auth/login/email` | عام | `{email,password}` → 200 تحدي OTP للإيميل دون رموز دخول |
-| POST `/api/v1/auth/login/phone` | عام | `{phoneNumber,password}` → 200 تحدي OTP واتساب |
+| POST `/api/v1/auth/register` | عام | `{name,email?,phoneNumber?,password,locale?}` بأحد المعرّفين على الأقل → 201 ملف الحساب مع `verification` |
+| POST `/api/v1/auth/login/email` | عام | `{email,password}` → 200 جلسة للبريد المؤكّد أو تحدي تأكيد عبر البريد |
+| POST `/api/v1/auth/login/phone` | عام | `{phoneNumber,password}` → 200 جلسة للهاتف المؤكّد أو تحدي تأكيد عبر واتساب |
 | POST `/api/v1/auth/otp/verify` | عام | `{challengeId,code}` → 200 accessToken/refreshToken/expiresAt/refreshExpiresAt/user |
 | POST `/api/v1/auth/otp/resend` | عام | `{challengeId}` → 201 تحدي بديل؛ السابق غير قابل للاستخدام |
 | POST `/api/v1/auth/refresh` | عام | `{refreshToken}` مطلوب → 200 زوج بديل؛ القديم مرفوض |
@@ -47,16 +47,16 @@
 
 | افتراض الفرونت الوارد | المطابقة المطلوبة |
 | --- | --- |
-| `/auth/sign-in` أو `/auth/login` يعيد الرموز فوراً | اختيار login/email أو login/phone، ثم شاشة verify قبل حفظ الرموز |
+| `/auth/sign-in` أو `/auth/login` يعيد الرموز فوراً | اختيار login/email أو login/phone، وعرض شاشة التأكيد فقط عند `requiresOtp: true` |
 | `/auth/me` | `/api/v1/me` |
 | `/auth/sign-out` | `/api/v1/auth/logout` مع access token |
 | `fullName`, `phone`, roles lowercase، `{data:...}` | `name`, `phoneNumber`, roles uppercase، استجابة مباشرة |
-| التسجيل بإيميل أو هاتف | قرار معتمد؛ Register الحالي يحتاج كليهما ويجب تعديل DTO وschema والقنوات المتاحة للحساب |
+| التسجيل بإيميل أو هاتف | التسجيل يتطلب واحداً على الأقل ويرسل التحدي إلى البريد عند تقديم الاثنين |
 | refresh cookie اختيارية | body.refreshToken إلزامي في العقد الحالي |
 
-توضيح صاحب المشروع للفرونت المبدئي: Login واحدة ثم توجيه حسب الدور. لا نحتاج endpoint دخول خاصاً بالأدمن؛ `login/email` و`login/phone` يخصان قناة الهوية لكل الأدوار، ثم `otp/verify` يعيد user.role. الفرونت ينقل ADMIN للداشبورد وUSER لحسابه بعد التحقق، مع بقاء حماية كل API في الباك.
+صفحة الدخول مشتركة لكل الأدوار. بعد استلام الجلسة من الدخول المباشر أو تأكيد الحساب، يقرأ الفرونت `user.role` ويوجّه ADMIN للداشبورد وUSER لحسابه. الباك يتحقق من صلاحية كل طلب.
 
-غير موجود بعد: نسيان/إعادة تعيين كلمة المرور، تغيير البريد/الهاتف مع التحقق، قائمة الأجهزة وإلغاء جهاز من الواجهة. تعدد جلسات الأجهزة نفسه منفذ.
+مسارات استعادة كلمة المرور وتغيير البريد أو الهاتف موضّحة في [دليل ربط الفرونت](frontend-api-handoff.md).
 
 ## 3. كتالوج الأدمن — الموجود جزئياً
 

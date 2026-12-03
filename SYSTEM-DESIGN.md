@@ -16,7 +16,7 @@ This file records the current approved product rules and implemented boundaries.
 | 8. السلة والمخزون | الإضافة للسلة لا تحجز. التخصيص/الخصم من المخزون عند تأكيد عملية ناجحة في transaction تعيد التحقق من السعر والرصيد والتوفر |
 | 9. الزائر | سلة ومفضلة محليتان متاحتان. بعد الدخول يدمج المحتوى مع الحساب ويعاد التحقق من الأسعار والتوفر. إتمام الدفع يحتاج جلسة، والطفل إلزامي للإيجار والاشتراك |
 
-Loobies is the seller; no customer-to-customer settlement. Pickup is at company locations. Email or Syrian phone + password is followed by channel-bound OTP. Money and points are exact decimal strings, 1 SYP = 1 point, with fractions and no rounding. Manual admin verification of Sham Cash; no withdrawals. Final garment evaluation/credit belongs only to ADMIN after receipt and inspection; publication is a later action. Two separate box models exist: discounted sale bundle and subscription cycle box.
+Loobies is the seller; no customer-to-customer settlement. Pickup is at company locations. Users and admins sign in with a verified email or Syrian phone number and a password. OTP verifies initial ownership of each contact and also confirms password recovery and contact changes. Money and points are exact decimal strings, 1 SYP = 1 point, with fractions and no rounding. Manual admin verification of Sham Cash; no withdrawals. Final garment evaluation/credit belongs only to ADMIN after receipt and inspection; publication is a later action. Two separate box models exist: discounted sale bundle and subscription cycle box.
 
 ## Architecture
 
@@ -53,7 +53,7 @@ The approved deployment target is fully cloud-hosted and uses free plans. This i
 
 ## Auth and permissions
 
-Global AuthGuard + Public opt-outs; current DB role for admin access; record ownership independently checked. Login gives a challenge, not JWT. OTP verify consumes the challenge and creates one device session. Access JWT is 15 minutes by default, opaque hashed refresh rotates within the original 90-day session expiry. Disabling an account revokes sessions. [Permission matrix](docs/roles-and-permissions.md).
+Global AuthGuard + Public opt-outs; current DB role for admin access; record ownership independently checked. Password login through a verified contact opens a device session. Initial verification consumes a channel-bound OTP challenge and records contact ownership before opening a session. Existing accounts whose verification is missing can complete this once after providing their password. Access JWT is 15 minutes by default, opaque hashed refresh rotates within the original 90-day session expiry. Disabling an account revokes sessions. [Permission matrix](docs/roles-and-permissions.md).
 
 ## Money and concurrency
 

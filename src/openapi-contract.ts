@@ -112,13 +112,31 @@ const saleRequest = {
   deliveryMethod: nullable(strings("pickup", "dropoff")),
   deliveryInformation: nullable(text),
 };
+const otpChallenge = object({
+  ...challenge,
+  requiresOtp: { ...yes, enum: [true] },
+  channel: strings("email", "whatsapp"),
+});
 const schemas: Record<string, SchemaObject> = {
   AccountProfile: profile,
-  OtpChallenge: object({
-    ...challenge,
-    requiresOtp: { ...yes, enum: [true] },
-    channel: strings("email", "whatsapp"),
-  }),
+  OtpChallenge: otpChallenge,
+  RegistrationResult: {
+    allOf: [
+      ref("AccountProfile"),
+      object({
+        verification: {
+          ...nullable(otpChallenge),
+          description:
+            "Initial contact verification. If delivery is unavailable, retry using password login after the OTP cooldown.",
+        },
+      }),
+    ],
+  },
+  LoginResult: {
+    description:
+      "Returns session tokens for a verified contact, or a one-time registration verification challenge for an unverified contact.",
+    oneOf: [ref("SessionTokens"), ref("OtpChallenge")],
+  },
   AccountActionChallenge: object({ ...challenge, message: text }),
   AccountChanged: object({
     changed: { ...yes, enum: [true] },
@@ -277,11 +295,11 @@ const jsonResponses: Record<string, Schema> = {
   "get /health/live": object({ status: strings("ok") }),
   "get /health": object({ status: strings("ok"), database: strings("up") }),
   "get /version": object({ version: text, commit: text }),
-  "post /api/v1/auth/register": ref("AccountProfile"),
+  "post /api/v1/auth/register": ref("RegistrationResult"),
   "get /api/v1/me": ref("AccountProfile"),
   "patch /api/v1/me": ref("AccountProfile"),
-  "post /api/v1/auth/login/email": ref("OtpChallenge"),
-  "post /api/v1/auth/login/phone": ref("OtpChallenge"),
+  "post /api/v1/auth/login/email": ref("LoginResult"),
+  "post /api/v1/auth/login/phone": ref("LoginResult"),
   "post /api/v1/auth/otp/resend": ref("OtpChallenge"),
   "post /api/v1/auth/otp/verify": ref("SessionTokens"),
   "post /api/v1/auth/refresh": ref("SessionTokens"),

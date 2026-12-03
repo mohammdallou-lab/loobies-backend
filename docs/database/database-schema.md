@@ -634,6 +634,8 @@ Full relationships: [database.erd.mmd](database.erd.mmd).
 | city | text | YES |  |
 | auth_version | integer | NO |  |
 | theme | text | NO |  |
+| email_verified_at | timestamp with time zone | YES |  |
+| phone_verified_at | timestamp with time zone | YES |  |
 
 ## wallet_entries
 
