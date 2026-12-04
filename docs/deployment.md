@@ -4,7 +4,7 @@
 
 Share the [existing-host deployment handoff](hosting-handoff.md) with the person who operates the service.
 
-On the current host, identify the service, its release command and the database backup/restore procedure. Reuse its private environment and durable storage. Back up PostgreSQL before the release. Prepare the selected `dev` commit with `npm ci` and `npm run build`, then run `npm run migration:run:prod` once using the host's direct `MIGRATION_DATABASE_URL`. Start the same build with `APP_COMMIT` set to the full Git SHA. Docker builds can pass `--build-arg APP_COMMIT=<full-SHA>`.
+Reuse the service's private environment and durable storage and back up PostgreSQL before release. Prepare the selected `dev` commit with `npm ci` and `npm run build`. Start it with `npm run start:prod` and `APP_COMMIT` set to the full Git SHA. Production startup applies pending migrations before listening. Docker builds can pass `--build-arg APP_COMMIT=<full-SHA>`.
 
 After the restart, run `npm run check:deployment` with `API_BASE_URL`, the expected `DEPLOY_COMMIT` and `SWAGGER_VERSION=0.3.1`. Set `FRONTEND_ORIGIN` to also check the browser preflight for checkout. The check reads public health, version, OpenAPI and catalogue endpoints. Verify email and WhatsApp separately using test accounts on the host.
 
@@ -59,7 +59,7 @@ Restart/redeploy the service, check `/instance/connectionState/loobies` with the
 
 The root `render.yaml` is an optional Render configuration. Set the database, CORS origin, private storage and Evolution settings in the backend environment. For Gmail SMTP set `OTP_EMAIL_DRIVER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` on a host with outbound access to `smtp.gmail.com:465`. Render Free blocks this port and needs an email provider using HTTPS before it can send email OTP.
 
-For the first deployment, run `npm ci && npm run build`, then `npm run migration:run:prod` from a trusted environment with MIGRATION_DATABASE_URL set to the **direct** Neon app connection. The command serializes migration runners with a session advisory lock. Back up existing data and inspect duplicate-case emails/approved transfer references/open allocations before applying unique constraints. The command is not run in application startup. Never reuse the Evolution database URL here.
+Use `MIGRATION_DATABASE_URL` for the direct Neon app connection when available. It must target the same database as `DATABASE_URL`. If it is unset, the release uses `DATABASE_URL`, whose role needs migration permissions. The runner serializes migrations with a transaction advisory lock and applies only pending files. `npm run migration:run:prod` remains available for an explicit pre-deploy step.
 
 Verify `/health/live`, `/health`, `/version`, `/products`, `/api/docs-json`, public media, protected topup proofs and real Gmail receipt from the host.
 
@@ -67,7 +67,7 @@ Verify `/health/live`, `/health`, `/version`, `/products`, `/api/docs-json`, pub
 
 GitHub CI checks every PR and main/dev/feature push. The manual Deploy workflow from main/dev first reuses CI, then uses production environment secrets MIGRATION_DATABASE_URL, RENDER_API_KEY and RENDER_SERVICE_ID, and the API_BASE_URL variable. It migrates once, deploys the exact tested Git commit through Render's API, polls until live and smoke-checks the live commit. Autodeploy is off in the Blueprint so a faster unverified push cannot overtake the selected release. Do not run deployment workflow before reviewing these values.
 
-Render Free lacks the paid pre-deploy job facility; migration is explicitly a separate release step. An existing version must remain compatible with an additive migration. A code rollback does not reverse database data. Restore service first with a tested previous compatible commit; use a forward migration if data needs correction. Do not run destructive migration down on customer data. [Render commit deployment API](https://api-docs.render.com/reference/create-deploy).
+Render's normal production start can run the migration stage before the HTTP listener. The manual GitHub workflow can also apply migrations before asking Render to deploy. An existing version must remain compatible with additive migrations. For a code rollback, restore a tested release compatible with the current database schema. Use a forward migration for data corrections. [Render commit deployment API](https://api-docs.render.com/reference/create-deploy).
 
 ## Actual status
 

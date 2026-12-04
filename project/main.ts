@@ -5,6 +5,10 @@ import { SwaggerModule } from "@nestjs/swagger";
 import { buildOpenApiDocument } from "./openapi.js";
 
 async function bootstrap() {
+  if (process.env.NODE_ENV === "production") {
+    const { runProductionMigrations } = await import("../scripts/migrate.mjs");
+    await runProductionMigrations();
+  }
   const app = await NestFactory.create(AppModule);
 
   const swaggerDocument = buildOpenApiDocument(app);

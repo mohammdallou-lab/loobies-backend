@@ -38,7 +38,7 @@ flowchart LR
   EVO --> WA[Company WhatsApp account]
 ```
 
-The approved deployment target is fully cloud-hosted and uses free plans. This is a target configuration, not proof of deployed services. Runtime source is ESM; controllers validate DTOs, services own table mutations, and cross-domain orchestration passes the same EntityManager. No feature exports TypeORM repositories or uses forwardRef cycles. Auto schema synchronization and startup migrations are disabled.
+The deployment target uses cloud-hosted services. Runtime source is ESM. Controllers validate DTOs, services own table mutations, and cross-domain orchestration passes the same EntityManager. Production startup runs versioned migrations before serving requests. TypeORM schema synchronization is disabled.
 
 ## Boundaries
 
@@ -92,7 +92,7 @@ Subscriptions: one open contract per child; explicit cycle payment with actual r
 
 [Actual schema and ERD](docs/database/database-schema.md) are exported from migrated disposable PostgreSQL. [OpenAPI](docs/openapi/swagger.json) is generated from the same application. [Testing](docs/testing.md), [performance scope](docs/performance.md) and [deployment/runbook](docs/deployment.md) distinguish prepared configuration from observed live outcomes.
 
-Health liveness avoids DB calls and readiness checks PostgreSQL. The production migration command uses a direct connection and an advisory lock. Hosts with ephemeral filesystems use private remote storage. Gmail and Evolution credentials stay in the backend environment.
+Health liveness avoids DB calls and readiness checks PostgreSQL. The release runner applies pending migrations and records them under a transaction-scoped PostgreSQL advisory lock. The startup and standalone commands use the same runner. Hosts with ephemeral filesystems use private remote storage. Gmail and Evolution credentials stay in the backend environment.
 
 ## Explicit limits
 

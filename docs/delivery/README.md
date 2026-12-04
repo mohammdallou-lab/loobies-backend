@@ -39,7 +39,7 @@ The frontend handoff documents the [unified storefront, filters, cart and rental
 
 ## Verification snapshot
 
-Local verification includes 40 unit tests, 6 authentication cases, 17 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 14 PostgreSQL migrations. Swagger contains 157 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
+Local verification includes 40 unit tests, 6 authentication cases, 17 API workflows, an E2E smoke test, a cleanup worker integration test, and PostgreSQL checks that cover 14 migrations and their automatic application on production startup. Swagger contains 157 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.
 
 ## External setup still required
 

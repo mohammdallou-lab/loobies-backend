@@ -18,6 +18,7 @@ export JWT_ACCESS_SECRET=integration-only-secret-at-least-32-characters
 export OTP_EMAIL_DRIVER=logger OTP_WHATSAPP_DRIVER=logger
 export STORAGE_DRIVER=local STORAGE_ROOT=.temp/test-uploads
 npm run build
+node --test test/production-startup.integration.mjs
 node test/check-migrations.mjs
 node --test test/auth.integration.mjs
 npm run test:e2e
@@ -30,6 +31,8 @@ node --test test/storage-cleanup.integration.mjs
 The API suite tests real SQL transactions and multiple accounts: malformed inputs/roles/ownership; email-only registration; admin grant/revocation; private receipts and duplicate reference rejection; separate inspection/reward/publication; rollback insufficient funds; idempotent and last-stock concurrent purchase; exact bundle discounts/expiry; shared physical sale/rental stock; monthly rental snapshots/keep/return care; subscription reservations/manual renewal/same-visit exchange rollback/keep once; per-admin notification reads. GET admin routes are enumerated from Swagger and checked for 401/403.
 
 Integration tests simulate OTP delivery and S3 responses. The separate Gmail SMTP smoke test reached the inbox locally. Verify the deployed provider settings and receipt from the host. See [provider verification](delivery/provider-status.md).
+
+The production startup check uses an empty disposable database. It boots the regular production entry point, verifies schema-dependent endpoints, and restarts through the direct Node entry point to confirm that migrations are skipped on the second boot.
 
 The storefront integration test exercises sale-only, rental-only and combined cards, active duration options, stock and price filters, account-owned rental favourites and checkout from a rental cart.
 
