@@ -35,6 +35,8 @@ The [implementation status](../implementation-completeness.md) separates verifie
 
 The [delivery worker handoff](../delivery-worker-api.md) covers role activation, ownership of assigned tasks, garment estimates, receipt and wallet credit, delivery and rental returns. The [hosting handoff](../hosting-handoff.md#حسابات-تجربة-الفرونت) documents the test account settings and when OTP is sent.
 
+The frontend handoff documents the [unified storefront, filters, cart and rental favourites](../frontend-api-handoff.md#التصفح-والصور-والمقاسات) and the [customer and administrator notification contracts](../frontend-api-handoff.md#إشعارات-المستخدم-والأدمن).
+
 ## Verification snapshot
 
 Local verification includes 40 unit tests, 6 authentication cases, 17 API workflows, an E2E smoke test, a cleanup worker integration test and round-trip checks for 14 PostgreSQL migrations. Swagger contains 157 operations. [GitHub Actions](https://github.com/mohammdallou-lab/loobies-backend/actions) reports CI separately.

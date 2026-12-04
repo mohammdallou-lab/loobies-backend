@@ -13,13 +13,20 @@ export async function checkDeployment({
     !url.username && !url.password,
     "Do not put credentials in API_BASE_URL",
   );
-  async function get(path, { method = "GET", headers } = {}) {
+  async function get(path, { method = "GET", headers, expectedStatus } = {}) {
     const response = await fetch(new URL(path, url), {
       method,
       headers,
       signal: AbortSignal.timeout(20000),
     });
-    assert.ok(response.ok, `${method} ${path}: HTTP ${response.status}`);
+    const outcome = `${method} ${path}: HTTP ${response.status}`;
+    if (expectedStatus === undefined) assert.ok(response.ok, outcome);
+    else
+      assert.equal(
+        response.status,
+        expectedStatus,
+        `${outcome}, expected ${expectedStatus}`,
+      );
     return response;
   }
 
@@ -48,6 +55,29 @@ export async function checkDeployment({
   assert.ok(
     swagger.paths["/api/v1/auth/login/email"]?.post,
     "Login route missing from OpenAPI",
+  );
+  const protectedRoutes = [
+    "/notifications",
+    "/notifications/unread-count",
+    "/admin/notifications",
+    "/delivery/tasks",
+    "/favorites/rentals",
+  ];
+  for (const path of ["/catalog", ...protectedRoutes])
+    assert.ok(
+      swagger.paths[path]?.get,
+      `GET ${path} missing from deployed OpenAPI`,
+    );
+
+  const [unifiedCatalog] = await Promise.all([
+    get("/catalog?mode=rental&size=1"),
+    ...protectedRoutes.map((path) => get(path, { expectedStatus: 401 })),
+  ]);
+  const rentals = await unifiedCatalog.json();
+  assert.ok(Array.isArray(rentals.rows), "Invalid unified catalog response");
+  assert.ok(
+    rentals.rows.every((row) => row.isForRent === true),
+    "Rental catalog returned a row without an eligible rental offer",
   );
   const catalogResponse = await get("/products?size=1", {
     headers: origin ? { Origin: origin } : undefined,

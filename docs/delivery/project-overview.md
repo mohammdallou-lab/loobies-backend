@@ -12,4 +12,6 @@ The frontend decides its route from the authenticated role; the backend independ
 
 The web storefront and admin dashboard share a NestJS REST API organized as a modular monolith. Auth handles session issuance and contact verification. Catalog and inventory provide sellable stock and physical allocations. Orders, rentals and subscriptions coordinate checkout with the wallet ledger. PostgreSQL stores application records and enforces transactional constraints. Media uses a persistent local volume or S3-compatible storage. Gmail SMTP and Evolution handle email and WhatsApp verification. The image cleanup worker reads durable jobs in PostgreSQL.
 
+The unified storefront lists sale and rental options with search and stock filters. Customers can save items to either favourites list and confirm a mixed cart in one transaction at checkout. Workflow events provide in-app notifications to the relevant customer. Administrators track operations in their dashboard, and delivery workers see assigned tasks.
+
 See the [architecture image](../diagrams/system-architecture.svg), [system design](../../SYSTEM-DESIGN.md) and [API contract](../openapi/swagger.json).
