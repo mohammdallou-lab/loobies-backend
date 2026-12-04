@@ -43,13 +43,6 @@ export class RentalsService {
       `SELECT id,garment_model_id AS "garmentModelId",months,price_points AS "pricePoints",conversion_price_points AS "conversionPricePoints",active FROM rental_price_options ORDER BY garment_model_id,months LIMIT 1000`,
     );
   }
-  catalog() {
-    return this.db
-      .query(`SELECT g.id,g.name,u.size_id AS "sizeId",s.label AS "sizeLabel",
-      count(*) FILTER(WHERE u.sold_at IS NULL AND u.condition_status IN ('NEW','GOOD') AND NOT EXISTS(SELECT 1 FROM garment_allocations a WHERE a.garment_unit_id=u.id AND a.status IN ('RESERVED','ACTIVE')))::int AS "availableStock",
-      (SELECT jsonb_agg(jsonb_build_object('id',o.id,'months',o.months,'pricePoints',o.price_points::text,'conversionPricePoints',o.conversion_price_points::text) ORDER BY o.months) FROM rental_price_options o WHERE o.garment_model_id=g.id AND o.active) AS options
-      FROM garment_models g JOIN garment_units u ON u.garment_model_id=g.id JOIN sizes s ON s.id=u.size_id WHERE g.status='ACTIVE' AND s.is_active AND EXISTS(SELECT 1 FROM rental_price_options o WHERE o.garment_model_id=g.id AND o.active) GROUP BY g.id,u.size_id,s.label ORDER BY g.name,u.size_id LIMIT 1000`);
-  }
   async option(d: RentalOptionDto) {
     return this.db.transaction(async (m) => {
       await lockFulfilment(m);

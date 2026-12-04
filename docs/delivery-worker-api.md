@@ -24,4 +24,4 @@
 
 `GET /me/sale-requests/{id}/history` يعرض تسلسل الحالات لصاحب الطلب. `GET /notifications` يعرض إشعارات الحساب، و`GET /notifications/unread-count` للعداد. القراءة من `PATCH /notifications/{id}/read` أو `PATCH /notifications/read-all`. استخدم `kind` و`status` و`details` لصياغة النص بالواجهة.
 
-راجع [Swagger 0.5.0](openapi/swagger.json) لهيكل الطلبات والردود. تشغيل هذا الفلو على الاستضافة يتطلب تطبيق migration `1796350000000`.
+راجع [Swagger 0.6.0](openapi/swagger.json) لهيكل الطلبات والردود. تشغيل هذا الفلو على الاستضافة يتطلب تطبيق migration `1796350000000`.

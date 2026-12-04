@@ -133,6 +133,11 @@ erDiagram
     uuid product_id PK,FK
     timestamp_with_time_zone created_at
   }
+  favorite_rentals {
+    uuid user_id PK,FK
+    uuid garment_model_id PK,FK
+    timestamp_with_time_zone created_at
+  }
   garment_allocations {
     uuid id PK
     tstzrange reserved_period
@@ -562,6 +567,8 @@ erDiagram
   sizes ||--o{ exchanges : "requested_size_id"
   products ||--o{ favorite_products : "product_id"
   users ||--o{ favorite_products : "user_id"
+  garment_models ||--o{ favorite_rentals : "garment_model_id"
+  users ||--o{ favorite_rentals : "user_id"
   box_items ||--o{ garment_allocations : "box_item_id"
   garment_units ||--o{ garment_allocations : "garment_unit_id"
   rentals ||--o{ garment_allocations : "rental_id"

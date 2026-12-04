@@ -296,4 +296,42 @@ export class CartsService {
       [user, product],
     );
   }
+
+  private readonly publishedRental = `g.status='ACTIVE'
+    AND EXISTS (SELECT 1 FROM rental_price_options o WHERE o.garment_model_id=g.id AND o.active)
+    AND EXISTS (SELECT 1 FROM garment_units u JOIN sizes s ON s.id=u.size_id
+      WHERE u.garment_model_id=g.id AND s.is_active)`;
+
+  rentalFavorites(user: string) {
+    return this.db.query(
+      `SELECT g.id AS "garmentModelId",'rental' AS "offerType",
+         CASE WHEN ${this.publishedRental} THEN g.name END AS name,
+         (${this.publishedRental}) AS available
+       FROM favorite_rentals f JOIN garment_models g ON g.id=f.garment_model_id
+       WHERE f.user_id=$1 ORDER BY f.created_at DESC,g.id LIMIT 1000`,
+      [user],
+    );
+  }
+
+  async favoriteRental(user: string, model: string) {
+    const [available] = await this.db.query(
+      `WITH visible AS (
+         SELECT g.id FROM garment_models g WHERE g.id=$2 AND ${this.publishedRental}
+       ), saved AS (
+         INSERT INTO favorite_rentals(user_id,garment_model_id)
+         SELECT $1,id FROM visible ON CONFLICT DO NOTHING
+       )
+       SELECT id FROM visible`,
+      [user, model],
+    );
+    if (!available) throw new NotFoundException("Rental model not found");
+    return { garmentModelId: model, offerType: "rental" };
+  }
+
+  async unfavoriteRental(user: string, model: string) {
+    await this.db.query(
+      "DELETE FROM favorite_rentals WHERE user_id=$1 AND garment_model_id=$2",
+      [user, model],
+    );
+  }
 }

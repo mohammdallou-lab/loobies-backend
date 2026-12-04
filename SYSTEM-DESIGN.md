@@ -67,6 +67,8 @@ A manual topup locks its pending request and wallet and writes a uniquely source
 
 Physical units linked to a sale variant share one availability pool across sale, rental and subscription. One open allocation per unit is enforced. Locks are taken in stable variant/unit order, followed by wallet; care only runs after active allocation release. A returned unit stays NEEDS_CLEANING until care makes it ready.
 
+The public storefront catalog lists sale variants and rental options together with explicit offer types and shared search, size, price and availability filters. A rental offer is grouped with a sale product only when its model and size pool maps to that product. Sale and rental cart selection continues to use their existing identifiers. Rental favourites are keyed by user and garment model.
+
 ## Lifecycle flows
 
 ```mermaid

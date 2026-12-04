@@ -12,7 +12,11 @@ import { CommonModule } from "../../common/common.module.js";
 import { AuthModule } from "../auth/auth.module.js";
 import { InventoryModule } from "../inventory/inventory.module.js";
 import { CatalogStockService } from "./catalog-stock.service.js";
-import { PublicCatalogController } from "./public-catalog.controller.js";
+import {
+  PublicCatalogController,
+  StorefrontCatalogController,
+} from "./public-catalog.controller.js";
+import { StorefrontCatalogService } from "./storefront-catalog.service.js";
 import { CatalogMediaController } from "./catalog-media.controller.js";
 import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
 
@@ -30,6 +34,7 @@ import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
   controllers: [
     CatalogController,
     PublicCatalogController,
+    StorefrontCatalogController,
     CatalogMediaController,
   ],
   providers: [
@@ -40,7 +45,8 @@ import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
       useClass: LocalProductImageStorageService,
     },
     CatalogAdminService,
+    StorefrontCatalogService,
   ],
-  exports: [CatalogStockService],
+  exports: [CatalogStockService, StorefrontCatalogService],
 })
 export class CatalogModule {}

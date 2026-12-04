@@ -28,6 +28,8 @@ import { Public } from "../auth/public.decorator.js";
 import { StrictBody } from "../../common/decorators/strict-body.decorator.js";
 import { StrictQuery } from "../../common/decorators/strict-query.decorator.js";
 import { InventoryService } from "../inventory/inventory.service.js";
+import { OfferFiltersDto } from "../catalog/dto/storefront-catalog.dto.js";
+import { StorefrontCatalogService } from "../catalog/storefront-catalog.service.js";
 import { RentalsService } from "./rentals.service.js";
 import {
   RentalInputDto,
@@ -42,12 +44,15 @@ import {
 @ApiTags("Rentals")
 @Controller("rentals")
 export class RentalsController {
-  constructor(private readonly rentals: RentalsService) {}
+  constructor(
+    private readonly rentals: RentalsService,
+    private readonly storefront: StorefrontCatalogService,
+  ) {}
   @Public()
   @Get("catalog")
   @ApiOkResponse({ type: RentalCatalogItemDto, isArray: true })
-  catalog() {
-    return this.rentals.catalog();
+  catalog(@StrictQuery() query: OfferFiltersDto) {
+    return this.storefront.rentalCatalog(query);
   }
   @Get() @ApiOkResponse({ type: RentalListDto }) list(
     @StrictQuery() q: RentalQueryDto,

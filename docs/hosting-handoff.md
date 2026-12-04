@@ -1,6 +1,6 @@
 # تسليم نشر الباك على الاستضافة الحالية
 
-الرابط الحالي هو [loobie.abdkrj.site](https://loobie.abdkrj.site). النسخة المطلوبة من [فرع dev](https://github.com/mohammdallou-lab/loobies-backend/tree/dev)، وعقدها العام Swagger `0.5.0`. اختَر commit مرّت فحوصه على GitHub، واحتفظ بمعرّف الإصدار الموجود والمستخدم في الاستضافة لتقدر ترجع إليه.
+الرابط الحالي هو [loobie.abdkrj.site](https://loobie.abdkrj.site). النسخة المطلوبة من [فرع dev](https://github.com/mohammdallou-lab/loobies-backend/tree/dev)، وعقدها العام Swagger `0.6.0`. اختَر commit مرّت فحوصه على GitHub، واحتفظ بمعرّف الإصدار الموجود والمستخدم في الاستضافة لتقدر ترجع إليه.
 
 ## قبل التحديث
 
@@ -25,6 +25,8 @@ npm run migration:run:prod
 
 نفس أمر الترحيل يضيف بيانات الفرونت التجريبية مرة واحدة إذا كان `FRONTEND_TEST_ADMIN_EMAILS` موجوداً مسبقاً ضمن بيئة تشغيله.
 
+الإصدار اللي فيه الكتالوج الموحّد يحتاج ترحيل `1796400000000` لحفظ مفضّلة الإيجار. بعد النشر جرّب `/catalog?mode=rental` و`/favorites/rentals` مع حساب مستخدم.
+
 شغّل `npm run start:prod` من نفس الـcheckout، أو أعد تشغيل عملية الباك عبر مدير الخدمة بالبيئة نفسها وبـ`APP_COMMIT` نفسه.
 
 إذا الخدمة مُدارة بـDocker أو Deploy Dashboard، ابنِ نفس الإصدار من `Dockerfile` مع `--build-arg APP_COMMIT=<full-sha>`، أو اضبطه ضمن بيئة الخدمة. شغّل `npm run check:release-config -- --migration` ثم `npm run migration:run:prod` كأوامر release مرة واحدة من **الصورة الجديدة** مع بيئة الخدمة وشبكة القاعدة الحالية. بعد نجاح المسار شغّل الصورة عبر آلية النشر الموجودة وبنفس التخزين الدائم. سجل الترحيلات يمنع تطبيق الترحيل المطبق مرة أخرى.
@@ -36,7 +38,7 @@ npm run migration:run:prod
 ```sh
 API_BASE_URL=https://loobie.abdkrj.site \
 DEPLOY_COMMIT="$(git rev-parse HEAD)" \
-SWAGGER_VERSION=0.5.0 \
+SWAGGER_VERSION=0.6.0 \
 npm run check:deployment
 ```
 

@@ -186,6 +186,14 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | product_id | uuid | NO | PK, FK |
 | created_at | timestamp with time zone | NO |  |
 
+## favorite_rentals
+
+| Column | PostgreSQL type | Nullable | Key |
+| --- | --- | --- | --- |
+| user_id | uuid | NO | PK, FK |
+| garment_model_id | uuid | NO | PK, FK |
+| created_at | timestamp with time zone | NO |  |
+
 ## garment_allocations
 
 | Column | PostgreSQL type | Nullable | Key |

@@ -66,6 +66,25 @@ export class CartsController {
   @Get("favorites") favorites(@Req() r: AuthRequest) {
     return this.carts.favorites(r.authSession.user.id);
   }
+  @Get("favorites/rentals")
+  rentalFavorites(@Req() r: AuthRequest) {
+    return this.carts.rentalFavorites(r.authSession.user.id);
+  }
+  @Put("favorites/rentals/:id")
+  favoriteRental(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() r: AuthRequest,
+  ) {
+    return this.carts.favoriteRental(r.authSession.user.id, id);
+  }
+  @Delete("favorites/rentals/:id")
+  @HttpCode(204)
+  unfavoriteRental(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() r: AuthRequest,
+  ) {
+    return this.carts.unfavoriteRental(r.authSession.user.id, id);
+  }
   @Put("favorites/:id") favorite(
     @Param("id", ParseUUIDPipe) id: string,
     @Req() r: AuthRequest,

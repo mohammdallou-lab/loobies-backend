@@ -389,6 +389,18 @@ const jsonResponses: Record<string, Schema> = {
   ),
   "post /cart/merge": ref("CartViewDto"),
   "put /favorites/{id}": object({ productId: uuid }),
+  "get /favorites/rentals": array(
+    object({
+      garmentModelId: uuid,
+      offerType: strings("rental"),
+      name: nullable(text),
+      available: { type: "boolean" },
+    }),
+  ),
+  "put /favorites/rentals/{id}": object({
+    garmentModelId: uuid,
+    offerType: strings("rental"),
+  }),
   "get /admin/boxes/options": ref("BundleOptions"),
   "patch /admin/rentals/units/{id}/keep-price": object({
     id: uuid,

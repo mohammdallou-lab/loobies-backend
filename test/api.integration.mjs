@@ -966,6 +966,166 @@ await test("API workflows preserve identity, exact points and physical stock", a
       },
     );
     await t.test(
+      "storefront combines sale and rental options, filters, and keeps rental cart and favourites usable",
+      async () => {
+        const fixtureName = "Unified storefront";
+        const sale = await product(fixtureName + " sale", "60", 2);
+        const standalone = await product(fixtureName + " sale only", "15", 2);
+        async function rentalModel(name, productVariantId) {
+          const { body: model } = await as(client.post("/admin/rentals/models"))
+            .send({ name })
+            .expect(201);
+          await as(client.post("/admin/rentals/units"))
+            .send({
+              garmentModelId: model.id,
+              sizeId,
+              assetCode: randomUUID(),
+              productVariantId,
+            })
+            .expect(201);
+          const { body: option } = await as(
+            client.post("/admin/rentals/options"),
+          )
+            .send({ garmentModelId: model.id, months: 2, pricePoints: "18.5" })
+            .expect(201);
+          await as(client.post("/admin/rentals/options"))
+            .send({ garmentModelId: model.id, months: 1, pricePoints: "11.25" })
+            .expect(201);
+          await as(client.post("/admin/rentals/options"))
+            .send({
+              garmentModelId: model.id,
+              months: 3,
+              pricePoints: "21",
+              active: false,
+            })
+            .expect(201);
+          return { model, option };
+        }
+        const linked = await rentalModel(
+          fixtureName + " linked rental",
+          sale.variant,
+        );
+        const rental = await rentalModel(fixtureName + " rental only");
+        const catalog = async (filters = {}) =>
+          (
+            await client
+              .get("/catalog")
+              .query({ q: fixtureName, ...filters })
+              .expect(200)
+          ).body;
+        const all = await catalog();
+        assert.equal(all.total, 3);
+        assert.equal(
+          all.rows.find((row) => row.id === standalone.id).offerType,
+          "sale",
+        );
+        assert.equal(
+          all.rows.find((row) => row.id === rental.model.id).offerType,
+          "rental",
+        );
+        const both = all.rows.find((row) => row.id === sale.id);
+        assert.equal(both.offerType, "both");
+        assert.equal(both.saleVariants[0].id, sale.variant);
+        assert.equal(both.rentals[0].garmentModelId, linked.model.id);
+        assert.equal(both.images.length, 1);
+        assert.deepEqual(
+          both.rentals[0].options.map((option) => option.months),
+          [1, 2],
+        );
+        assert.equal((await catalog({ mode: "sale" })).total, 2);
+        assert.equal(
+          (
+            await catalog({
+              mode: "rental",
+              months: 2,
+              priceFrom: "18.5",
+              priceTo: "18.5",
+              sizeId,
+            })
+          ).total,
+          2,
+        );
+        assert.equal((await catalog({ mode: "rental", months: 3 })).total, 0);
+        assert.equal((await catalog({ size: 1, page: 2 })).rows.length, 1);
+        assert.equal(
+          (await catalog({ sort: "price-asc", mode: "sale" })).rows[0].id,
+          standalone.id,
+        );
+        await client.get("/catalog?ageFrom=12&ageTo=6").expect(400);
+        await client
+          .get("/rentals/catalog")
+          .query({ garmentModelId: rental.model.id, months: 2 })
+          .expect(200)
+          .then(({ body }) =>
+            assert.deepEqual(
+              body[0].options.map((option) => option.id),
+              [rental.option.id],
+            ),
+          );
+
+        const customer = await account();
+        await fund(customer, "100");
+        const rentalFavorite = "/favorites/rentals/" + rental.model.id;
+        await as(client.put("/favorites/" + sale.id), customer).expect(200);
+        await as(client.put(rentalFavorite), customer).expect(200);
+        await as(client.put(rentalFavorite), customer).expect(200);
+        await as(client.get("/favorites/rentals"), customer)
+          .expect(200)
+          .then(({ body }) =>
+            assert.deepEqual(
+              body.map((row) => row.garmentModelId),
+              [rental.model.id],
+            ),
+          );
+        await as(client.get("/favorites/rentals"), other)
+          .expect(200)
+          .then(({ body }) => assert.deepEqual(body, []));
+        await as(client.get("/favorites"), customer)
+          .expect(200)
+          .then(({ body }) =>
+            assert.deepEqual(
+              body.map((row) => row.productId),
+              [sale.id],
+            ),
+          );
+        const { body: child } = await as(client.post("/me/children"), customer)
+          .send({ nickname: "Catalog child", birthMonth: "2025-01-01" })
+          .expect(201);
+        await as(client.put("/cart/lines"), customer)
+          .send({
+            kind: "rental",
+            priceOptionId: rental.option.id,
+            sizeId,
+            childId: child.id,
+          })
+          .expect(200)
+          .then(({ body }) => {
+            assert.equal(body.lines[0].kind, "rental");
+            assert.equal(body.totalPoints, "18.5");
+          });
+        await as(client.post("/checkout"), customer)
+          .set("Idempotency-Key", randomUUID())
+          .send({ pickupLocationId: pickupId, useCart: true })
+          .expect(201)
+          .then(({ body }) => assert.equal(body.results[0].kind, "rental"));
+        assert.equal(
+          (
+            await catalog({
+              mode: "rental",
+              garmentModelId: rental.model.id,
+              availability: "out",
+            })
+          ).rows[0].rentalStock,
+          0,
+        );
+        await as(client.delete(rentalFavorite), customer).expect(204);
+        await as(client.get("/favorites/rentals"), customer)
+          .expect(200)
+          .then(({ body }) => assert.deepEqual(body, []));
+      },
+    );
+
+    await t.test(
       "rental options snapshot total monthly prices and require return care before reuse",
       async () => {
         const customer = await account();

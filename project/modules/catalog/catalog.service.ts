@@ -24,8 +24,7 @@ import { UpdateAdminProductDto } from "./dto/AdminProductListResponseDto/update-
 import { PRODUCT_TRANSITIONS, type ProductAction } from "./product-status.js";
 import { ProductModelResponseDto } from "./dto/responses/product-model-response.dto.js";
 import { StorageService } from "../../common/services/Storage Service.js";
-
-const LOW_STOCK_THRESHOLD = 5;
+import { LOW_STOCK_THRESHOLD } from "../../common/Const/PRODUCT_LOW_STOCK_THRESHOLD.js";
 
 export interface AdminProductsResult {
   rows: ProductModelResponseDto[];

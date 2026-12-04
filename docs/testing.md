@@ -2,7 +2,7 @@
 
 ## Submission verification
 
-Local build, lint and dependency checks passed. PostgreSQL 17 checks passed for 13 migrations, 6 authentication cases, 16 API workflows, one E2E smoke test and one cleanup worker integration test. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
+Local build, lint and dependency checks passed. PostgreSQL 17 checks passed for 14 migrations, 6 authentication cases, 17 API workflows, one E2E smoke test and one cleanup worker integration test. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
 
 The application generates 131 OpenAPI operations. The API suite checks operation IDs, schema references, selected money fields, the error envelope and anonymous and member access to admin GET routes. The schema and ERD were exported from the migrated temporary database.
 
@@ -25,11 +25,13 @@ OPENAPI_VERIFY=1 node --test test/api.integration.mjs
 node --test test/storage-cleanup.integration.mjs
 ```
 
-`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the six latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
+`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the seven latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
 
 The API suite tests real SQL transactions and multiple accounts: malformed inputs/roles/ownership; email-only registration; admin grant/revocation; private receipts and duplicate reference rejection; separate inspection/reward/publication; rollback insufficient funds; idempotent and last-stock concurrent purchase; exact bundle discounts/expiry; shared physical sale/rental stock; monthly rental snapshots/keep/return care; subscription reservations/manual renewal/same-visit exchange rollback/keep once; per-admin notification reads. GET admin routes are enumerated from Swagger and checked for 401/403.
 
 Integration tests simulate OTP delivery and S3 responses. The separate Gmail SMTP smoke test reached the inbox locally. Verify the deployed provider settings and receipt from the host. See [provider verification](delivery/provider-status.md).
+
+The storefront integration test exercises sale-only, rental-only and combined cards, active duration options, stock and price filters, account-owned rental favourites and checkout from a rental cart.
 
 Set `OPENAPI_EXPORT_PATH=docs/openapi/swagger.json` and `SCHEMA_EXPORT_DIR=docs/database` while running API integration to regenerate the contract and schema artifacts. Unset `OPENAPI_VERIFY` for regeneration. On a disposable database, `PERFORMANCE_EXPORT_PATH` also adds catalogue fixtures and records latency.
 

@@ -23,12 +23,7 @@ try {
   }
   const applied = await db.runMigrations();
   console.log("Applied migrations: " + applied.length);
-  await db.undoLastMigration({ transaction: "all" });
-  await db.undoLastMigration({ transaction: "all" });
-  await db.undoLastMigration({ transaction: "all" });
-  await db.undoLastMigration({ transaction: "all" });
-  await db.undoLastMigration({ transaction: "all" });
-  await db.undoLastMigration({ transaction: "all" });
+  for (let i = 0; i < 7; i++) await db.undoLastMigration({ transaction: "all" });
   assert.equal(await db.showMigrations(), true);
   const [user] = await db.query(
     `INSERT INTO users(name,email,phone_number,password_hash) VALUES('Migration fixture',$1,'+963911111111','fixture-only-not-a-real-password') RETURNING id`,
@@ -40,7 +35,7 @@ try {
       [user.id],
     );
     const reapplied = await db.runMigrations();
-    assert.equal(reapplied.length, 6);
+    assert.equal(reapplied.length, 7);
     const [verification] = await db.query(
       "SELECT email_verified_at, phone_verified_at FROM users WHERE id=$1",
       [user.id],
@@ -59,11 +54,7 @@ try {
     await db.query(`UPDATE wallets SET balance_points=0.125 WHERE user_id=$1`, [
       user.id,
     ]);
-    await db.undoLastMigration({ transaction: "all" });
-    await db.undoLastMigration({ transaction: "all" });
-    await db.undoLastMigration({ transaction: "all" });
-    await db.undoLastMigration({ transaction: "all" });
-    await db.undoLastMigration({ transaction: "all" });
+    for (let i = 0; i < 6; i++) await db.undoLastMigration({ transaction: "all" });
     await assert.rejects(
       () => db.undoLastMigration({ transaction: "all" }),
       /without rounding or overflow/,

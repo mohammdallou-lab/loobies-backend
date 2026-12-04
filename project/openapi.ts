@@ -22,6 +22,7 @@ const publicOperations = new Set([
   "post /api/v1/auth/otp/verify",
   "post /api/v1/auth/refresh",
   "get /products",
+  "get /catalog",
   "get /products/{id}",
   "get /bundles",
   "get /bundles/{id}",
@@ -35,7 +36,7 @@ const publicOperations = new Set([
 export function buildOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("Loobies Backend API")
-    .setVersion("0.5.0")
+    .setVersion("0.6.0")
     .setDescription(
       "Money and points are exact decimal strings. One Syrian pound equals one point. Orders and rentals support Loobies pickup or assigned home delivery. Rental durations are measured in months from the customer's physical handover. Authentication uses the /api/v1 prefix.",
     )

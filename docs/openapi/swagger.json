@@ -4748,6 +4748,239 @@
         "security": []
       }
     },
+    "/catalog": {
+      "get": {
+        "operationId": "StorefrontCatalogController_list",
+        "parameters": [
+          {
+            "name": "priceFrom",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTo",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "sale",
+                "rental"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "used"
+              ]
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "low",
+                "out"
+              ]
+            }
+          },
+          {
+            "name": "sizeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "garmentModelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "ageFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ageTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 120,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-asc",
+                "date-desc",
+                "price-asc",
+                "price-desc",
+                "stock-asc",
+                "stock-desc"
+              ]
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontCatalogDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "tags": [
+          "Storefront catalog"
+        ],
+        "security": []
+      }
+    },
     "/media/{collection}/{filename}": {
       "get": {
         "operationId": "CatalogMediaController_publicImage",
@@ -5505,6 +5738,260 @@
             "access-token": []
           }
         ]
+      }
+    },
+    "/favorites/rentals": {
+      "get": {
+        "operationId": "CartsController_rentalFavorites",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "garmentModelId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "offerType": {
+                        "type": "string",
+                        "enum": [
+                          "rental"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "available": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "garmentModelId",
+                      "offerType",
+                      "name",
+                      "available"
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid Bearer access token is required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "tags": [
+          "Cart and favourites"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/favorites/rentals/{id}": {
+      "put": {
+        "operationId": "CartsController_favoriteRental",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "garmentModelId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "offerType": {
+                      "type": "string",
+                      "enum": [
+                        "rental"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "garmentModelId",
+                    "offerType"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid Bearer access token is required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "tags": [
+          "Cart and favourites"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "description": "No request body."
+      },
+      "delete": {
+        "operationId": "CartsController_unfavoriteRental",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid Bearer access token is required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "tags": [
+          "Cart and favourites"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "description": "No request body."
       }
     },
     "/favorites/{id}": {
@@ -7422,6 +7909,158 @@
       "get": {
         "operationId": "RentalsController_catalog",
         "parameters": [
+          {
+            "name": "priceFrom",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTo",
+            "required": false,
+            "in": "query",
+            "description": "Exact decimal points; never rounded. 1 SYP = 1 point.",
+            "schema": {
+              "pattern": "^(?:0|[1-9]\\d{0,29})(?:\\.\\d{1,18})?$",
+              "example": "10.75",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "used"
+              ]
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "low",
+                "out"
+              ]
+            }
+          },
+          {
+            "name": "sizeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "garmentModelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "ageFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ageTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "heightTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 120,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date-asc",
+                "date-desc",
+                "price-asc",
+                "price-desc",
+                "stock-asc",
+                "stock-desc"
+              ]
+            }
+          },
           {
             "name": "X-Request-Id",
             "in": "header",
@@ -15240,7 +15879,7 @@
   "info": {
     "title": "Loobies Backend API",
     "description": "Money and points are exact decimal strings. One Syrian pound equals one point. Orders and rentals support Loobies pickup or assigned home delivery. Rental durations are measured in months from the customer's physical handover. Authentication uses the /api/v1 prefix.",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "contact": {}
   },
   "tags": [],
@@ -16324,6 +16963,206 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicProductDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pages",
+          "size"
+        ]
+      },
+      "StorefrontSaleVariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "sizeLabel": {
+            "type": "string"
+          },
+          "pricePoints": {
+            "type": "string"
+          },
+          "availableQty": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "sizeId",
+          "sizeLabel",
+          "pricePoints",
+          "availableQty"
+        ]
+      },
+      "StorefrontRentalPriceOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "months": {
+            "type": "number"
+          },
+          "pricePoints": {
+            "type": "string"
+          },
+          "conversionPricePoints": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "months",
+          "pricePoints",
+          "conversionPricePoints"
+        ]
+      },
+      "StorefrontRentalOfferDto": {
+        "type": "object",
+        "properties": {
+          "garmentModelId": {
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "sizeLabel": {
+            "type": "string"
+          },
+          "availableStock": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRentalPriceOptionDto"
+            }
+          }
+        },
+        "required": [
+          "garmentModelId",
+          "sizeId",
+          "sizeLabel",
+          "availableStock",
+          "options"
+        ]
+      },
+      "StorefrontCardDto": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "enum": [
+              "new",
+              "used"
+            ],
+            "type": "string"
+          },
+          "offerType": {
+            "enum": [
+              "sale",
+              "rental",
+              "both"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isForSale": {
+            "type": "boolean"
+          },
+          "isForRent": {
+            "type": "boolean"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "salePriceFrom": {
+            "type": "string",
+            "nullable": true
+          },
+          "rentalPriceFrom": {
+            "type": "string",
+            "nullable": true
+          },
+          "saleStock": {
+            "type": "number"
+          },
+          "rentalStock": {
+            "type": "number"
+          },
+          "saleVariants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSaleVariantDto"
+            }
+          },
+          "rentals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRentalOfferDto"
+            }
+          }
+        },
+        "required": [
+          "condition",
+          "offerType",
+          "id",
+          "productId",
+          "name",
+          "description",
+          "isForSale",
+          "isForRent",
+          "images",
+          "salePriceFrom",
+          "rentalPriceFrom",
+          "saleStock",
+          "rentalStock",
+          "saleVariants",
+          "rentals"
+        ]
+      },
+      "StorefrontCatalogDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCardDto"
             }
           },
           "total": {

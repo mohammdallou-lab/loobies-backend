@@ -16,6 +16,11 @@ import { GetAdminProductsQueryDto } from "./dto/Query DTO/get-admin-products-que
 import { CatalogAdminService } from "./catalog.service.js";
 import { ProductStatus } from "./enum/productStatus.enum.js";
 import type { ProductModelResponseDto } from "./dto/responses/product-model-response.dto.js";
+import {
+  StorefrontCatalogDto,
+  StorefrontCatalogQueryDto,
+} from "./dto/storefront-catalog.dto.js";
+import { StorefrontCatalogService } from "./storefront-catalog.service.js";
 function storefront(product: ProductModelResponseDto) {
   const { sellerId: _id, sellerName: _name, ...publicProduct } = product;
   return publicProduct;
@@ -42,5 +47,18 @@ export class PublicCatalogController {
     if (product.status !== ProductStatus.ACTIVE)
       throw new NotFoundException("Product not found");
     return storefront(product);
+  }
+}
+
+@Public()
+@ApiTags("Storefront catalog")
+@Controller("catalog")
+export class StorefrontCatalogController {
+  constructor(private readonly storefront: StorefrontCatalogService) {}
+
+  @Get()
+  @ApiOkResponse({ type: StorefrontCatalogDto })
+  list(@StrictQuery() query: StorefrontCatalogQueryDto) {
+    return this.storefront.list(query);
   }
 }
