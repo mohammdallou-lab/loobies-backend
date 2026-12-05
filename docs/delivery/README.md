@@ -35,7 +35,7 @@ The [implementation status](../implementation-completeness.md) separates verifie
 
 The [delivery worker handoff](../delivery-worker-api.md) covers role activation, ownership of assigned tasks, garment estimates, receipt and wallet credit, delivery and rental returns. The [hosting handoff](../hosting-handoff.md#حسابات-تجربة-الفرونت) documents the test account settings and when OTP is sent.
 
-The frontend handoff documents the [unified storefront, filters, cart and rental favourites](../frontend-api-handoff.md#التصفح-والصور-والمقاسات), the [rental and bundle cover API](../frontend-api-handoff.md#صور-الإيجار-وباقات-البيع) and the [customer and administrator notification contracts](../frontend-api-handoff.md#إشعارات-المستخدم-والأدمن).
+The frontend handoff documents the [unified storefront and covers](../frontend-api-handoff.md#التصفح-والصور-والمقاسات), [Sham Cash QR upload and top-ups](../frontend-api-handoff.md#المحفظة-والشحن), the [contact form](../frontend-api-handoff.md#تواصل-معنا) and the [notification contracts](../frontend-api-handoff.md#إشعارات-المستخدم-والأدمن).
 
 ## Verification snapshot
 
@@ -43,4 +43,4 @@ Local verification includes 40 unit tests, 6 authentication cases, 20 API workfl
 
 ## External setup still required
 
-Live acceptance includes the deployed commit, migration and demo data, browser CORS and real OTP delivery through Gmail and Evolution. See the [hosting handoff](../hosting-handoff.md).
+Live acceptance includes the deployed commit, migrations and demo data, browser CORS, delivery of a test contact message to the Loobies inbox and real OTP through Gmail and Evolution. See the [hosting handoff](../hosting-handoff.md).

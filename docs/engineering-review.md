@@ -14,4 +14,6 @@ The test worker role is granted after the approved email is verified and records
 
 The TypeORM upgrade from 0.3.31 to 1.1.3 removed the dependency chain that produced three npm advisories. The build, migration round trip, authentication and API suites passed with TypeORM 1.1.3. npm audit reported zero known vulnerabilities for the installed dependency tree. CI now fails on moderate and higher advisories.
 
+The release pins `minimatch` to `11.0.10` under the Nest CLI to resolve [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w). The CLI pins the affected version directly, so the override can be removed once the CLI updates its dependency.
+
 Never commit `.env` or provider credentials. Production hosting must configure secrets, restricted CORS and storage, backups, monitoring and provider-specific network access. Verify the remote CI run and real frontend, email and WhatsApp workflows in the deployment environment.

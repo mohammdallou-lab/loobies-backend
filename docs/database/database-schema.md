@@ -456,7 +456,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | Column | PostgreSQL type | Nullable | Key |
 | --- | --- | --- | --- |
 | bundle_id | uuid | NO | PK, FK |
-| variant_id | uuid | NO | FK, PK |
+| variant_id | uuid | NO | PK, FK |
 
 ## sale_bundles
 

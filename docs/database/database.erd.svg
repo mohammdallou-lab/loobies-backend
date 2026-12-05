@@ -2096,7 +2096,7 @@
 <text xml:space="preserve" text-anchor="start" x="675.92" y="-1070" font-family="Arial" font-size="10.00" fill="#14263c">PK,FK</text>
 <text xml:space="preserve" text-anchor="start" x="597.64" y="-1050" font-family="Arial" font-size="10.00" fill="#14263c">variant_id</text>
 <text xml:space="preserve" text-anchor="start" x="649.02" y="-1050" font-family="Arial" font-size="10.00" fill="#14263c">uuid</text>
-<text xml:space="preserve" text-anchor="start" x="675.92" y="-1050" font-family="Arial" font-size="10.00" fill="#14263c">FK,PK</text>
+<text xml:space="preserve" text-anchor="start" x="675.92" y="-1050" font-family="Arial" font-size="10.00" fill="#14263c">PK,FK</text>
 <polygon fill="none" stroke="#8096aa" points="592.64,-1042 592.64,-1104 709.82,-1104 709.82,-1042 592.64,-1042"/>
 </g>
 <!-- sale_bundle_items&#45;&gt;product_variants -->

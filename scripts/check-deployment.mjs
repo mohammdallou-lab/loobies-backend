@@ -58,6 +58,8 @@ export async function checkDeployment({
     "Login route missing from OpenAPI",
   );
   const protectedRoutes = [
+    "/api/v1/me",
+    "/point-topups/options",
     "/notifications",
     "/notifications/unread-count",
     "/admin/notifications",
@@ -74,19 +76,40 @@ export async function checkDeployment({
     "/admin/rentals/models/{id}/image",
     "/admin/boxes/{id}/image",
   ];
-  for (const path of coverRoutes) {
-    const operations = swagger.paths[path];
-    assert.ok(operations?.get, `GET ${path} missing from deployed OpenAPI`);
+  for (const path of [...coverRoutes, "/admin/settings/points/sham-cash-qr"]) {
     const upload =
-      operations.put?.requestBody?.content?.["multipart/form-data"]?.schema;
+      swagger.paths[path]?.put?.requestBody?.content?.["multipart/form-data"]
+        ?.schema;
     assert.equal(
       upload?.properties?.image?.format,
       "binary",
       `Missing image upload for PUT ${path}`,
     );
   }
-  for (const path of coverRoutes)
+  for (const path of coverRoutes) {
+    assert.ok(
+      swagger.paths[path]?.get,
+      `GET ${path} missing from deployed OpenAPI`,
+    );
     protectedRoutes.push(path.replace("{id}", randomUUID()));
+  }
+
+  const contact = swagger.paths["/contact"]?.post;
+  assert.deepEqual(contact?.security, [], "Contact form must be public");
+  assert.ok(
+    contact.responses["200"],
+    "Contact success response missing from OpenAPI",
+  );
+  const profile =
+    swagger.paths["/api/v1/me"].get.responses["200"]?.content?.[
+      "application/json"
+    ]?.schema;
+  const profileName = profile?.$ref?.split("/").at(-1);
+  assert.equal(
+    swagger.components?.schemas?.[profileName]?.properties?.isSeller?.type,
+    "boolean",
+    "Profile isSeller missing from OpenAPI",
+  );
 
   const [unifiedCatalog, sizesResponse] = await Promise.all([
     get("/catalog?mode=rental&size=1"),
