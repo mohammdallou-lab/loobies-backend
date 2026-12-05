@@ -4362,7 +4362,7 @@
     },
     "/admin/products/{id}/actions": {
       "post": {
-        "description": "Execute an allowed product status transition.",
+        "description": "archive moves a product to ARCHIVED. restore moves it from ARCHIVED to DRAFT for preview. publish moves DRAFT or INACTIVE to ACTIVE. approve also moves DRAFT to ACTIVE. hide moves ACTIVE to INACTIVE.",
         "operationId": "CatalogController_performProductAction",
         "parameters": [
           {
@@ -4416,7 +4416,7 @@
             }
           },
           "400": {
-            "description": "Invalid action or unsupported product status transition.",
+            "description": "Invalid product identifier or action.",
             "headers": {
               "X-Request-Id": {
                 "description": "Request correlation ID.",
@@ -4453,6 +4453,42 @@
           },
           "403": {
             "description": "Administrator permissions are required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is unavailable for the current product status.",
             "headers": {
               "X-Request-Id": {
                 "description": "Request correlation ID.",

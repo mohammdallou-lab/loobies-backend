@@ -27,7 +27,7 @@ export const PRODUCT_TRANSITIONS: Record<ProductAction, ProductTransition> = {
   },
 
   publish: {
-    from: [ProductStatus.INACTIVE],
+    from: [ProductStatus.DRAFT, ProductStatus.INACTIVE],
     to: ProductStatus.ACTIVE,
   },
 

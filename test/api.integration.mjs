@@ -356,6 +356,37 @@ await test("API workflows preserve identity, exact points and physical stock", a
       },
     );
     await t.test(
+      "archived products can be restored for preview and published again",
+      async () => {
+        const item = await product("Product status regression", "27.5", 3);
+        const path = `/admin/products/${item.id}/actions`;
+        const action = (name) => as(client.post(path)).send({ action: name });
+
+        const archived = await action("archive").expect(200);
+        assert.equal(archived.body.status, "ARCHIVED");
+        await client.get(`/products/${item.id}`).expect(404);
+        await action("publish").expect(409);
+
+        const restored = await action("restore").expect(200);
+        assert.equal(restored.body.status, "DRAFT");
+        await client.get(`/products/${item.id}`).expect(404);
+
+        const published = await action("publish").expect(200);
+        assert.equal(published.body.status, "ACTIVE");
+        assert.equal(published.body.stock, archived.body.stock);
+        assert.deepEqual(published.body.variants, archived.body.variants);
+        assert.deepEqual(published.body.images, archived.body.images);
+        await client.get(`/products/${item.id}`).expect(200);
+
+        const hidden = await action("hide").expect(200);
+        assert.equal(hidden.body.status, "INACTIVE");
+        assert.equal(
+          (await action("publish").expect(200)).body.status,
+          "ACTIVE",
+        );
+      },
+    );
+    await t.test(
       "administrator access requires verified registration and deactivation revokes every session",
       async () => {
         const candidate = await account();

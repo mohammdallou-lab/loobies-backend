@@ -18,10 +18,12 @@ import {
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiConflictResponse,
   ApiConsumes,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiNotFoundResponse,
   ApiParam,
   ApiProduces,
   ApiTags,
@@ -276,7 +278,8 @@ export class CatalogController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Perform product action",
-    description: "Execute an allowed product status transition.",
+    description:
+      "archive moves a product to ARCHIVED. restore moves it from ARCHIVED to DRAFT for preview. publish moves DRAFT or INACTIVE to ACTIVE. approve also moves DRAFT to ACTIVE. hide moves ACTIVE to INACTIVE.",
   })
   @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiBody({ type: ProductActionDto })
@@ -285,8 +288,10 @@ export class CatalogController {
     type: ProductModelResponseDto,
   })
   @ApiBadRequestResponse({
-    description: "Invalid action or unsupported product status transition.",
+    description: "Invalid product identifier or action.",
   })
+  @ApiNotFoundResponse({ description: "Product not found." })
+  @ApiConflictResponse({ description: "The action is unavailable for the current product status." })
   async performProductAction(
     @Param("id", ParseUUIDPipe) id: string,
     @StrictBody() dto: ProductActionDto,

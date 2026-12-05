@@ -2,7 +2,7 @@
 
 ## Submission verification
 
-Local build, lint and dependency checks passed. PostgreSQL 17 checks cover 15 migrations, 6 authentication cases, 17 API workflows, one E2E smoke test and one cleanup worker integration test. The rental and bundle workflows verify admin image uploads, public display and cleanup after replacement. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
+Local build, lint and dependency checks passed. PostgreSQL 17 checks cover 15 migrations, 6 authentication cases, 18 API workflows, one E2E smoke test and one cleanup worker integration test. The tests verify republishing restored products and cover admin image uploads, public display and cleanup after replacement. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
 
 The application generates 131 OpenAPI operations. The API suite checks operation IDs, schema references, selected money fields, the error envelope and anonymous and member access to admin GET routes. The schema and ERD were exported from the migrated temporary database.
 
