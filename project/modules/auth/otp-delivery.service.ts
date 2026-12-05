@@ -7,8 +7,7 @@ import {
 import type { ConfigType } from "@nestjs/config";
 import { authConfig } from "./auth.config.js";
 import type { OtpChannel } from "./entities/otp-challenge.entity.js";
-import nodemailer from "nodemailer";
-import dns from "node:dns/promises";
+import { sendGmail } from "../../common/gmail-mail.js";
 
 @Injectable()
 export class OtpDeliveryService {
@@ -47,27 +46,11 @@ export class OtpDeliveryService {
       this.config.gmailAppPassword
     ) {
       try {
-        const { address } = await dns.lookup("smtp.gmail.com", { family: 4 });
-        const transport = nodemailer.createTransport({
-          host: address,
-          port: 465,
-          secure: true,
-          tls: { servername: "smtp.gmail.com" },
-          connectionTimeout: 10000,
-          greetingTimeout: 10000,
-          socketTimeout: 15000,
-          auth: {
-            user: this.config.gmailUser,
-            pass: this.config.gmailAppPassword,
-          },
-        });
-        const result = await transport.sendMail({
-          from: { name: "Loobies", address: this.config.gmailUser },
+        await sendGmail(this.config.gmailUser, this.config.gmailAppPassword, {
           to: destination,
           subject: `رمز ${label} إلى Loobies`,
           text: `رمز ${label} إلى لوبي: ${code}\nتنتهي صلاحيته بعد ٥ دقائق.`,
         });
-        if (!result.accepted.length) throw new Error("Recipient not accepted");
         return;
       } catch {
         this.logger.warn({

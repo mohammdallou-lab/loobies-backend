@@ -13000,6 +13000,127 @@
         "description": "No request body."
       }
     },
+    "/contact": {
+      "post": {
+        "operationId": "ContactMessageController_send",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sent"
+                  ],
+                  "properties": {
+                    "sent": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid contact form fields.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Contact form rate limit exceeded. Retry after the window resets.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email provider could not accept the message.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "summary": "Send a message to the Loobies inbox",
+        "tags": [
+          "Contact"
+        ],
+        "security": []
+      }
+    },
     "/me/sale-requests": {
       "get": {
         "operationId": "SaleRequestsController_mine",
@@ -20152,6 +20273,41 @@
         "required": [
           "platform",
           "url"
+        ]
+      },
+      "ContactMessageDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "نور أحمد"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "example": "nour@example.com"
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "example": "استفسار عام"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "example": "مرحباً، عندي استفسار عن طريقة استئجار القطع."
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "topic",
+          "message"
         ]
       },
       "SubmitSaleDeliveryDto": {

@@ -33,6 +33,10 @@ export const DotEnvSchema = Joi.object({
     .min(1)
     // oxlint-disable-next-line unicorn/no-thenable -- Joi conditional option.
     .when("OTP_EMAIL_DRIVER", { is: "gmail", then: Joi.required() }),
+  CONTACT_INBOX_EMAIL: Joi.string()
+    .trim()
+    .email()
+    .default("loobie2026@gmail.com"),
   OTP_EMAIL_FROM: Joi.string()
     .email()
     // oxlint-disable-next-line unicorn/no-thenable -- Joi's conditional schema option, not a Promise.

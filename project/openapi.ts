@@ -30,6 +30,7 @@ const publicOperations = new Set([
   "get /media/{collection}/{filename}",
   "get /plans",
   "get /contact-links",
+  "post /contact",
   "get /sizes",
   "get /pickup-locations",
 ]);

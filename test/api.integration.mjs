@@ -7,6 +7,8 @@ import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import request from "supertest";
 import { DataSource } from "typeorm";
+import dns from "node:dns/promises";
+import nodemailer from "nodemailer";
 if (!process.env.AUTH_TEST_DATABASE_URL)
   throw new Error(
     "AUTH_TEST_DATABASE_URL must point to a disposable migrated PostgreSQL database",
@@ -15,6 +17,9 @@ process.env.DATABASE_URL = process.env.AUTH_TEST_DATABASE_URL;
 process.env.NODE_ENV = "test";
 process.env.JWT_ACCESS_SECRET =
   "api-integration-only-secret-at-least-32-characters";
+process.env.GMAIL_USER = "sender@example.com";
+process.env.GMAIL_APP_PASSWORD = "smtp-test-password";
+process.env.CONTACT_INBOX_EMAIL = "loobies-inbox@example.com";
 const { AppModule } = await import("../dist/app.module.js");
 const { configureApp } = await import("../dist/app.setup.js");
 const { AuthService } = await import("../dist/modules/auth/auth.service.js");
@@ -353,6 +358,63 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .send({ email: randomUUID() + "@example.com" })
           .expect(404);
         await as(client.get("/admin/delivery-workers")).expect(200);
+      },
+    );
+    await t.test(
+      "the public contact form delivers a replyable message to the fixed Loobies inbox",
+      async (context) => {
+        context.mock.method(dns, "lookup", async () => ({
+          address: "192.0.2.1",
+          family: 4,
+        }));
+        const sent = [];
+        let smtpAccepts = true;
+        context.mock.method(nodemailer, "createTransport", () => ({
+          async sendMail(mail) {
+            sent.push(mail);
+            return { accepted: smtpAccepts ? [mail.to] : [] };
+          },
+        }));
+        const input = {
+          name: " نور أحمد ",
+          email: "customer@example.com",
+          topic: "استفسار عام",
+          message: "هل يوجد إيجار لمدة شهر؟\nشكراً لكم.",
+        };
+        const { body } = await client.post("/contact").send(input).expect(200);
+        assert.deepEqual(body, { sent: true });
+        assert.deepEqual(sent[0].from, {
+          name: "Loobies",
+          address: "sender@example.com",
+        });
+        assert.equal(sent[0].to, "loobies-inbox@example.com");
+        assert.equal(sent[0].replyTo.address, input.email);
+        assert.equal(
+          sent[0].text,
+          `الاسم: نور أحمد\nالبريد: ${input.email}\nالموضوع: ${input.topic}\n\n${input.message}`,
+        );
+        await client
+          .post("/contact")
+          .send({ ...input, message: "    قصير " })
+          .expect(400);
+        await client
+          .post("/contact")
+          .send({ ...input, to: "other@example.com" })
+          .expect(400);
+        await client
+          .post("/contact")
+          .send({ ...input, email: "invalid" })
+          .expect(400);
+        assert.equal(sent.length, 1);
+
+        smtpAccepts = false;
+        const failed = await client.post("/contact").send(input).expect(503);
+        assert.equal(
+          failed.body.message.message,
+          "Contact email is temporarily unavailable",
+        );
+        await client.post("/contact").send(input).expect(429);
+        assert.equal(sent.length, 2);
       },
     );
     await t.test(

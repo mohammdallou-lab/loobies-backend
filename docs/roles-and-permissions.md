@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | Products, available bundles, rental catalogue, sizes, pickup locations, plans | Published/active data | Same | Same plus admin records | Published/active data |
 | Registration/password + OTP/refresh | Limited public auth flow | Own session | Own session | Own session |
+| Contact form | Send to the configured Loobies inbox, subject to rate limits | Same | Same | Same |
 | Wallet, topups and proof images | No | Own account only | Review topups and view proof | No |
 | Sham Cash payment QR | View the configured QR image | Read payment instructions | Upload and replace the image | View the configured QR image |
 | Purchase orders and rentals | No | Create/read own | Review and assign delivery or return tasks | Start and complete assigned delivery or return tasks |
