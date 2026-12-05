@@ -4,7 +4,7 @@
 
 Local build, lint and dependency checks passed. PostgreSQL 17 checks cover 16 migrations, 6 authentication cases, 20 API workflows, one E2E smoke test and one cleanup worker integration test. The contact form test uses simulated Gmail delivery to check the fixed inbox, Reply-To, validation, throttling and failure handling. The media tests cover uploads, public display and cleanup after replacement. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
 
-The application generates 131 OpenAPI operations. The API suite checks operation IDs, schema references, selected money fields, the error envelope and anonymous and member access to admin GET routes. The schema and ERD were exported from the migrated temporary database.
+The application generates 163 OpenAPI operations. The API suite checks operation IDs, schema references, selected money fields, the error envelope and anonymous and member access to admin GET routes. The schema and ERD were verified against the migrated temporary database.
 
 ## Local checks
 
