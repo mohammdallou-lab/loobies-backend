@@ -26,7 +26,7 @@ OPENAPI_VERIFY=1 node --test test/api.integration.mjs
 node --test test/storage-cleanup.integration.mjs
 ```
 
-`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the seven latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
+`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the eight latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
 
 The API suite tests real SQL transactions and multiple accounts: malformed inputs/roles/ownership; email-only registration; admin grant/revocation; private receipts and duplicate reference rejection; separate inspection/reward/publication; rollback insufficient funds; idempotent and last-stock concurrent purchase; exact bundle discounts/expiry; shared physical sale/rental stock; monthly rental snapshots/keep/return care; subscription reservations/manual renewal/same-visit exchange rollback/keep once; per-admin notification reads. GET admin routes are enumerated from Swagger and checked for 401/403.
 

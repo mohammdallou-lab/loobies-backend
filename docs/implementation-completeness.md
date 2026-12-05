@@ -4,13 +4,13 @@
 
 Auth with password sign-in for verified identifiers, OTP for first verification and password recovery, device sessions and verified identity changes. The API supports customer profiles and children, catalog and private media, cart and checkout, exact points and manual top-ups, garment intake and publication, orders, bundles, monthly rentals and subscriptions. Verified test accounts can receive configured administrator or delivery worker roles. Workers handle assigned pickups, delivery and returns.
 
-The integration suite checks ownership and account changes, worker assignments and rewards, box selection and rollback, exact wallet debits, competing stock, mixed checkout and durable image cleanup. See [testing](testing.md) for the latest local results and reproduction commands.
+The integration suite checks ownership and account changes, worker assignments and rewards, box selection and rollback, exact wallet debits, competing stock, mixed checkout, and administrator cover uploads for rentals and sale bundles. The tests verify that replacing a cover queues the obsolete file for cleanup. See [testing](testing.md) for the latest local results and reproduction commands.
 
 ## Still required for an end-to-end delivery
 
 - Gmail SMTP was accepted and a test message received locally; test OTP delivery is mocked in integration. Verify real login and delivery in the deployed environment. Brevo account activation was rejected.
 - Connect the real frontend and perform joint acceptance: role routing, OTP, all forms, points, media access, checkout and error handling. The existing frontend prototype used local/mock data; no integration is claimed here.
-- Configure the actual application database and JWT secrets, review backups and apply migrations for the target environment. Cloud setup remains with the owner.
+- Configure the actual application database and JWT secrets and review backups. Production startup applies pending migrations before serving traffic. Verify the deployed commit and database readiness after publishing.
 - WhatsApp cloud Evolution deployment, pairing and restart recovery require separate real verification.
 - User account password recovery currently uses a generic response for both existing and non-existing accounts; verify UI does not reveal account existence.
 - Checkout reprices at confirmation. Assigned-worker intake, home delivery for purchases and rentals, and coordinated returns are implemented. The frontend integration steps are in the [delivery worker handoff](delivery-worker-api.md).

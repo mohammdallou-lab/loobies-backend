@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 export async function checkDeployment({
@@ -69,10 +70,33 @@ export async function checkDeployment({
       `GET ${path} missing from deployed OpenAPI`,
     );
 
-  const [unifiedCatalog] = await Promise.all([
+  const coverRoutes = [
+    "/admin/rentals/models/{id}/image",
+    "/admin/boxes/{id}/image",
+  ];
+  for (const path of coverRoutes) {
+    const operations = swagger.paths[path];
+    assert.ok(operations?.get, `GET ${path} missing from deployed OpenAPI`);
+    const upload =
+      operations.put?.requestBody?.content?.["multipart/form-data"]?.schema;
+    assert.equal(
+      upload?.properties?.image?.format,
+      "binary",
+      `Missing image upload for PUT ${path}`,
+    );
+  }
+  for (const path of coverRoutes)
+    protectedRoutes.push(path.replace("{id}", randomUUID()));
+
+  const [unifiedCatalog, sizesResponse] = await Promise.all([
     get("/catalog?mode=rental&size=1"),
+    get("/sizes"),
     ...protectedRoutes.map((path) => get(path, { expectedStatus: 401 })),
   ]);
+  assert.ok(
+    Array.isArray(await sizesResponse.json()),
+    "Invalid public sizes response",
+  );
   const rentals = await unifiedCatalog.json();
   assert.ok(Array.isArray(rentals.rows), "Invalid unified catalog response");
   assert.ok(

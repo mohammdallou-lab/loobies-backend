@@ -6,7 +6,7 @@
 
 ## Background processing
 
-Obsolete product image cleanup is persisted in PostgreSQL as part of the product update transaction. A worker claims jobs with a lease and retries failures; after eight unsuccessful attempts jobs remain in `failed` for operator review. See [performance](performance.md). Deployments must apply migration `1796330000000` before starting the new application. A sleeping free service will not process jobs while asleep. There is no automatic redrive UI, dead-letter dashboard, or durable cleanup for new uploads when their enclosing transaction fails.
+Product image removals and replaced rental or bundle covers are queued in PostgreSQL in the same transaction as the associated database update. If saving an uploaded cover fails, the backend attempts to queue the unattached file for cleanup. The cleanup worker checks references before deleting, claims jobs with a lease, and retries failures. After eight unsuccessful attempts, jobs remain in `failed` for operator review. Production startup applies migrations `1796330000000` and `1796450000000` when pending. A sleeping service resumes cleanup when it wakes. See [performance](performance.md).
 
 ## Security and dependencies
 

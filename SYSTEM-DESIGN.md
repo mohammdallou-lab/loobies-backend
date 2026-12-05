@@ -29,7 +29,7 @@ flowchart LR
   API --> PG[(Neon PostgreSQL)]
   API --> FILES[Private Neon S3 storage]
   API --> MAIL[Gmail SMTP]
-  API --> WORKER[Product image cleanup worker]
+  API --> WORKER[Image cleanup worker]
   WORKER --> PG
   WORKER --> FILES
   API --> EVO[Evolution separate web service]
@@ -68,6 +68,8 @@ A manual topup locks its pending request and wallet and writes a uniquely source
 Physical units linked to a sale variant share one availability pool across sale, rental and subscription. One open allocation per unit is enforced. Locks are taken in stable variant/unit order, followed by wallet; care only runs after active allocation release. A returned unit stays NEEDS_CLEANING until care makes it ready.
 
 The public storefront catalog lists sale variants and rental options together with explicit offer types and shared search, size, price and availability filters. A rental offer is grouped with a sale product only when its model and size pool maps to that product. Sale and rental cart selection continues to use their existing identifiers. Rental favourites are keyed by user and garment model.
+
+Administrators can upload or replace cover images on rental models and sale bundles. Images are stored through the same private media service as product images. The public API serves published covers, and administrators can preview covers before publication. Replacing a cover saves the new storage key and queues the old file for cleanup in the same transaction.
 
 ## Lifecycle flows
 

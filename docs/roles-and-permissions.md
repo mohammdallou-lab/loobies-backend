@@ -12,6 +12,7 @@
 | Children | No | Create/read own | No ownership bypass for user checkout | No |
 | Subscriptions/keep/exchange requests | Plans only | Own child/contract/item | Plan config, box handovers, exchange actions | Plans only |
 | Catalogue/configuration/care/user administration | No | No | Explicit admin routes | No |
+| Rental model and sale bundle covers | View published covers | Same | Upload, replace and preview covers | View published covers |
 | Health/version | Read only | Read only | Read only | Read only |
 
 AuthGuard is global and routes annotated Public can be accessed without a session. AuthGuard checks the JWT subject and session against the database. AdminAuthGuard uses the current database role to authorize admin routes. An account must verify its email before it can receive admin access. Deactivation revokes sessions, and administrators cannot deactivate themselves or the last active administrator.
@@ -22,4 +23,4 @@ The test environment can assign the approved admin or worker role after email ve
 
 Record ownership is checked in queries/transactions; an unowned user resource responds 404 like a missing resource. DTOs never accept role, wallet balance, client-controlled final totals or another customer ID on user checkout. Monetary actions have database row/advisory locks, ledger source references and uniqueness constraints.
 
-Storage is private at the provider. Public image requests require an ACTIVE published product reference; receipt/sale submission images require ownership or admin rights. S3 credentials stay on the backend. Evolution's service key is a separate secret, not a customer's JWT.
+Storage is private at the provider. The public media endpoint checks the published product, listed rental model or active, unexpired bundle that owns the file. Admin cover previews require an administrator session. Private receipts and sale submissions use the existing ownership and assigned-task rules. S3 and Evolution credentials stay on the backend.

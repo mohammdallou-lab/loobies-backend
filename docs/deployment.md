@@ -6,7 +6,7 @@ Share the [existing-host deployment handoff](hosting-handoff.md) with the person
 
 Reuse the service's private environment and durable storage and back up PostgreSQL before release. Prepare the selected `dev` commit with `npm ci` and `npm run build`. Start it with `npm run start:prod` and `APP_COMMIT` set to the full Git SHA. Production startup applies pending migrations before listening. Docker builds can pass `--build-arg APP_COMMIT=<full-SHA>`.
 
-After the restart, run `npm run check:deployment` with `API_BASE_URL`, the expected `DEPLOY_COMMIT` and `SWAGGER_VERSION=0.3.1`. Set `FRONTEND_ORIGIN` to also check the browser preflight for checkout. The check reads public health, version, OpenAPI and catalogue endpoints. Verify email and WhatsApp separately using test accounts on the host.
+After the restart, run `npm run check:deployment` with `API_BASE_URL`, the expected `DEPLOY_COMMIT` and `SWAGGER_VERSION=0.6.0`. Set `FRONTEND_ORIGIN` to check the browser preflight for checkout. The check reads health, version, OpenAPI, sizes and catalogue endpoints and verifies that protected routes require authentication. Verify email and WhatsApp separately using test accounts on the host.
 
 ## Chosen topology and free-plan limits
 

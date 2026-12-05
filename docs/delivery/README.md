@@ -23,7 +23,7 @@ The submission is on the repository's default `main` branch. Start with the repo
 | API Design | [Swagger 0.6.0](../openapi/swagger.json), [API contract review](../api-contract-review.md) and [request validation and errors](../../project/app.setup.ts). Auth uses `/api/v1`; the other published routes appear as implemented in Swagger. |
 | Architecture & Design | [Architecture diagram](../diagrams/system-architecture.svg) and [system design and module boundaries](../../SYSTEM-DESIGN.md#boundaries). |
 | Performance & Scalability | [Pagination, query and indexing decisions](../performance.md) and [local catalogue benchmark](../evidence/performance-local.json). Production capacity has yet to be measured. |
-| Background Processing | [PostgreSQL-backed product image cleanup worker](../../project/modules/catalog/storage-cleanup.worker.ts) and [lease, retry and failure behavior](../engineering-review.md#background-processing). |
+| Background Processing | [PostgreSQL-backed image cleanup worker](../../project/modules/catalog/storage-cleanup.worker.ts) and [lease, retry and failure behavior](../engineering-review.md#background-processing). |
 | Database Engineering | [ERD](../database/database.erd.svg), [schema and migrations](../../project/database/migrations/) and [transactions, locks and data integrity](../../SYSTEM-DESIGN.md#money-and-concurrency). |
 | Security Engineering | [Role and ownership checks](../roles-and-permissions.md), [authorization diagram](../diagrams/authorization.svg) and [dependency review](../engineering-review.md#security-and-dependencies). |
 | Testing & Quality Engineering | [Test suite](../../test/) and [unit, integration and end-to-end coverage](../testing.md). |
@@ -35,7 +35,7 @@ The [implementation status](../implementation-completeness.md) separates verifie
 
 The [delivery worker handoff](../delivery-worker-api.md) covers role activation, ownership of assigned tasks, garment estimates, receipt and wallet credit, delivery and rental returns. The [hosting handoff](../hosting-handoff.md#حسابات-تجربة-الفرونت) documents the test account settings and when OTP is sent.
 
-The frontend handoff documents the [unified storefront, filters, cart and rental favourites](../frontend-api-handoff.md#التصفح-والصور-والمقاسات) and the [customer and administrator notification contracts](../frontend-api-handoff.md#إشعارات-المستخدم-والأدمن).
+The frontend handoff documents the [unified storefront, filters, cart and rental favourites](../frontend-api-handoff.md#التصفح-والصور-والمقاسات), the [rental and bundle cover API](../frontend-api-handoff.md#صور-الإيجار-وباقات-البيع) and the [customer and administrator notification contracts](../frontend-api-handoff.md#إشعارات-المستخدم-والأدمن).
 
 ## Verification snapshot
 
