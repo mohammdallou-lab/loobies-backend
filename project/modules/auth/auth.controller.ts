@@ -110,7 +110,7 @@ export class AuthController {
   @SkipThrottle()
   @ApiBearerAuth("access-token")
   profile(@Req() req: AuthRequest) {
-    return this.auth.profile(req.authSession.user);
+    return this.auth.currentProfile(req.authSession.user);
   }
 
   @Post("auth/logout")

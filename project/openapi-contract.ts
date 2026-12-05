@@ -140,6 +140,14 @@ const deliveryWorker = object({ id: uuid, name: text });
 const saleState = object({ id: uuid, status: saleStatus });
 const schemas: Record<string, SchemaObject> = {
   AccountProfile: profile,
+  CurrentAccountProfile: object({
+    ...profile.properties,
+    isSeller: {
+      type: "boolean",
+      description:
+        "Whether Loobies has received and credited at least one sale, or has a previously published sale.",
+    },
+  }),
   DeliveryTask: object({
     id: uuid,
     referenceId: uuid,
@@ -363,8 +371,8 @@ const jsonResponses: Record<string, Schema> = {
   "get /health": object({ status: strings("ok"), database: strings("up") }),
   "get /version": object({ version: text, commit: text }),
   "post /api/v1/auth/register": ref("RegistrationResult"),
-  "get /api/v1/me": ref("AccountProfile"),
-  "patch /api/v1/me": ref("AccountProfile"),
+  "get /api/v1/me": ref("CurrentAccountProfile"),
+  "patch /api/v1/me": ref("CurrentAccountProfile"),
   "post /api/v1/auth/login/email": ref("LoginResult"),
   "post /api/v1/auth/login/phone": ref("LoginResult"),
   "post /api/v1/auth/otp/resend": ref("OtpChallenge"),

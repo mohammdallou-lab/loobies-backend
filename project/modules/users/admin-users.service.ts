@@ -14,6 +14,7 @@ import {
   ProvisionAdminDto,
 } from "./dto/admin-user.dto.js";
 import { paginated } from "../../common/dto/list-query.dto.js";
+import { sellerStatus } from "./seller-status.js";
 
 @Injectable()
 export class AdminUsersService {
@@ -22,10 +23,10 @@ export class AdminUsersService {
     private readonly audit: AdminAuditService,
   ) {}
   private readonly selection = `u.id,u.name,u.email,u.phone_number AS "phoneNumber",u.city,u.status,lower(u.role::text) AS role,u."createdAt" AS "createdAt",
-    EXISTS(SELECT 1 FROM sale_requests s WHERE s.seller_id=u.id AND s.status='PUBLISHED') AS "isSeller"`;
+    ${sellerStatus} AS "isSeller"`;
   async list(dto: AdminUsersQueryDto) {
     const condition = `u."deletedAt" IS NULL AND ($1::text IS NULL OR u.name ILIKE $1 OR u.email ILIKE $1 OR u.phone_number ILIKE $1 OR u.id::text ILIKE $1)
-      AND ($2::text IS NULL OR lower(u.role::text)=$2) AND ($3::boolean IS NULL OR EXISTS(SELECT 1 FROM sale_requests s WHERE s.seller_id=u.id AND s.status='PUBLISHED')=$3)`;
+      AND ($2::text IS NULL OR lower(u.role::text)=$2) AND ($3::boolean IS NULL OR ${sellerStatus}=$3)`;
     const args = [
       dto.q ? `%${dto.q}%` : null,
       dto.role ?? null,
@@ -40,7 +41,7 @@ export class AdminUsersService {
       args,
     );
     const [userSummary] = await this.db.query(
-      `SELECT count(*)::int AS accounts,count(*) FILTER(WHERE role='ADMIN')::int AS admins,count(*) FILTER(WHERE EXISTS(SELECT 1 FROM sale_requests s WHERE s.seller_id=u.id AND s.status='PUBLISHED'))::int AS sellers FROM users u WHERE "deletedAt" IS NULL`,
+      `SELECT count(*)::int AS accounts,count(*) FILTER(WHERE u.role='ADMIN')::int AS admins,count(*) FILTER(WHERE ${sellerStatus})::int AS sellers FROM users u WHERE u."deletedAt" IS NULL`,
     );
     return { ...paginated(rows, total, dto.page, dto.size), userSummary };
   }

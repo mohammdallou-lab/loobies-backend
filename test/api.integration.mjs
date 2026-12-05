@@ -595,6 +595,10 @@ await test("API workflows preserve identity, exact points and physical stock", a
         await as(client.post(`/me/sale-requests/${id}/accept-price`), buyer)
           .send({ handoverMethod: "home_pickup", address: "Test address" })
           .expect(201);
+        const beforeReceipt = await as(client.get("/api/v1/me"), buyer).expect(
+          200,
+        );
+        assert.equal(beforeReceipt.body.isSeller, false);
         const assignment = `/admin/sale-requests/${id}/assignment`;
         const { body: assigned } = await as(client.put(assignment))
           .send({ workerId: alternateWorker.id })
@@ -654,6 +658,30 @@ await test("API workflows preserve identity, exact points and physical stock", a
         );
         assert.equal(received.status, "RECEIVED");
         assert.equal(received.published_product_id, null);
+        const { body: sellerProfile } = await as(
+          client.get("/api/v1/me"),
+          buyer,
+        ).expect(200);
+        assert.equal(sellerProfile.isSeller, true);
+        assert.equal(sellerProfile.role, "USER");
+        const { body: updatedProfile } = await as(
+          client.patch("/api/v1/me"),
+          buyer,
+        )
+          .send({ theme: "system" })
+          .expect(200);
+        assert.equal(updatedProfile.isSeller, true);
+        const { body: otherProfile } = await as(
+          client.get("/api/v1/me"),
+          other,
+        ).expect(200);
+        assert.equal(otherProfile.isSeller, false);
+        const { body: sellerList } = await as(client.get("/admin/users"))
+          .query({ q: buyer.email, seller: "true" })
+          .expect(200);
+        assert.equal(sellerList.total, 1);
+        assert.equal(sellerList.rows[0].isSeller, true);
+        assert.equal(sellerList.userSummary.sellers, 1);
         await as(client.post(taskPath + "/confirm-receipt"), worker)
           .send({ finalPoints: "15.56" })
           .expect(409);
@@ -703,6 +731,11 @@ await test("API workflows preserve identity, exact points and physical stock", a
             assert.equal(r.body.sellerName, undefined);
           });
         await client.get("/media/" + r.body.images[0].storageKey).expect(200);
+        const { body: afterPublication } = await as(
+          client.get("/api/v1/me"),
+          buyer,
+        ).expect(200);
+        assert.equal(afterPublication.isSeller, true);
         await as(client.get("/me/sale-requests"), buyer).expect(200);
         await as(client.get("/admin/sale-requests"))
           .query({ page: 1, size: 1 })

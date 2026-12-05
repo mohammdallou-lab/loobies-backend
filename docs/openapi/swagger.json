@@ -582,7 +582,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountProfile"
+                  "$ref": "#/components/schemas/CurrentAccountProfile"
                 }
               }
             }
@@ -657,7 +657,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountProfile"
+                  "$ref": "#/components/schemas/CurrentAccountProfile"
                 }
               }
             }
@@ -20690,6 +20690,65 @@
           "locale",
           "city",
           "theme"
+        ]
+      },
+      "CurrentAccountProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN",
+              "DELIVERY_WORKER"
+            ]
+          },
+          "locale": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "system"
+            ]
+          },
+          "isSeller": {
+            "type": "boolean",
+            "description": "Whether Loobies has received and credited at least one sale, or has a previously published sale."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phoneNumber",
+          "role",
+          "locale",
+          "city",
+          "theme",
+          "isSeller"
         ]
       },
       "DeliveryTask": {

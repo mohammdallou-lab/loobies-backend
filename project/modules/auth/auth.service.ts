@@ -53,6 +53,9 @@ export class AuthService {
     const { id, name, email, phoneNumber, role, locale, city, theme } = user;
     return { id, name, email, phoneNumber, role, locale, city, theme };
   }
+  async currentProfile(user: UserEntity) {
+    return { ...this.profile(user), isSeller: await this.users.isSeller(user.id) };
+  }
   async securityLock(m: EntityManager, id: string) {
     await m.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, [
       "auth-security:" + id,

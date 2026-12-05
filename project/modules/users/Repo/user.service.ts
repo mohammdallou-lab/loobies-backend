@@ -11,10 +11,18 @@ import { UserRole } from "../enums/user-role.js";
 import { UserStatus } from "../enums/user-status.js";
 import type { ProfileUpdateDto } from "../dto/profile.dto.js";
 import type { OtpChannel } from "../../auth/entities/otp-challenge.entity.js";
+import { sellerStatus } from "../seller-status.js";
 
 @Injectable()
 export class UserService {
   constructor(private readonly userrepositoy: UserRepository) {}
+  async isSeller(id: string): Promise<boolean> {
+    const [row] = await this.userrepositoy.scoped().query(
+      `SELECT ${sellerStatus} AS "isSeller" FROM users u WHERE u.id=$1`,
+      [id],
+    );
+    return row?.isSeller ?? false;
+  }
   credentialsById(id: string, m?: EntityManager) {
     return this.userrepositoy
       .scoped(m)
@@ -51,6 +59,7 @@ export class UserService {
       theme: fresh.theme,
       locale: fresh.locale,
       role: fresh.role,
+      isSeller: await this.isSeller(fresh.id),
     };
   }
   async replacePassword(m: EntityManager, id: string, hash: string) {
