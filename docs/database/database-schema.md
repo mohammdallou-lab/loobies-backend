@@ -216,6 +216,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | description | text | YES |  |
 | rental_price_points | numeric | YES |  |
 | status | USER-DEFINED | NO |  |
+| image_storage_key | text | YES |  |
 
 ## garment_units
 
@@ -473,6 +474,7 @@ Full relationships are available in the [SVG ERD](database.erd.svg) and its [Mer
 | ends_at | timestamp with time zone | NO |  |
 | active | boolean | NO |  |
 | created_at | timestamp with time zone | NO |  |
+| image_storage_key | text | YES |  |
 
 ## sale_request_images
 

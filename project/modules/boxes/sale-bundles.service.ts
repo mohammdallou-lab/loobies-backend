@@ -11,6 +11,7 @@ import { discountedPoints, points } from "../../common/decimal.js";
 import { paginated } from "../../common/dto/list-query.dto.js";
 import type { BundleInputDto, BundleQueryDto } from "./sale-bundles.dto.js";
 const selection = `b.id,b.name,b.price,b.discount,b.height,b.size_id AS "ageId",b.audience,b.image,b.ends_at AS "endsAt",b.active,
+ '/media/' || b.image_storage_key AS "imageUrl",
  (b.price*(100-b.discount)*0.01)::text AS "finalPrice",
  (b.active AND b.ends_at>now() AND s.is_active AND (SELECT count(*) FROM sale_bundle_items i WHERE i.bundle_id=b.id) BETWEEN 3 AND 4 AND NOT EXISTS(SELECT 1 FROM sale_bundle_items i JOIN product_variants v ON v.id=i.variant_id JOIN products p ON p.id=v.product_id WHERE i.bundle_id=b.id AND (v.available_qty<1 OR p.status<>'ACTIVE' OR p."deletedAt" IS NOT NULL))) AS available,
  ARRAY(SELECT i.variant_id FROM sale_bundle_items i WHERE i.bundle_id=b.id ORDER BY i.variant_id) AS "variantIds",

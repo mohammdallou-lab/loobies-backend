@@ -75,7 +75,7 @@ export class InventoryService {
   }
   models() {
     return this.db.query(
-      `SELECT id,name,description,status FROM garment_models ORDER BY name,id LIMIT 1000`,
+      `SELECT id,name,description,status,'/media/' || image_storage_key AS "imageUrl" FROM garment_models ORDER BY name,id LIMIT 1000`,
     );
   }
   selectedBoxUnits(m: EntityManager, ids: string[], size: string) {
@@ -93,7 +93,7 @@ export class InventoryService {
     if (!d.name.trim())
       throw new BadRequestException("Model name cannot be blank");
     const [row] = await this.db.query(
-      `INSERT INTO garment_models(name,description,status) VALUES($1,$2,'ACTIVE') RETURNING id,name,description,status`,
+      `INSERT INTO garment_models(name,description,status) VALUES($1,$2,'ACTIVE') RETURNING id,name,description,status,'/media/' || image_storage_key AS "imageUrl"`,
       [d.name.trim(), d.description?.trim() ?? null],
     );
     return row;

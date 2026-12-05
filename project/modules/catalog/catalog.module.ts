@@ -19,6 +19,7 @@ import {
 import { StorefrontCatalogService } from "./storefront-catalog.service.js";
 import { CatalogMediaController } from "./catalog-media.controller.js";
 import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
+import { OfferImagesService } from "./offer-images.service.js";
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { StorageCleanupWorker } from "./storage-cleanup.worker.js";
   providers: [
     CatalogStockService,
     StorageCleanupWorker,
+    OfferImagesService,
     {
       provide: PRODUCT_IMAGE_STORAGE,
       useClass: LocalProductImageStorageService,

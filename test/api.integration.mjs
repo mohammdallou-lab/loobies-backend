@@ -25,6 +25,8 @@ const { UserEntity } =
   await import("../dist/modules/users/entities/user.entity.js");
 const { points } = await import("../dist/common/decimal.js");
 const { buildOpenApiDocument } = await import("../dist/openapi.js");
+const { StorageCleanupWorker } =
+  await import("../dist/modules/catalog/storage-cleanup.worker.js");
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB9sAAAAASUVORK5CYII=",
   "base64",
@@ -935,6 +937,23 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .expect(201);
         assert.equal(b.body.finalPrice, "18.225");
         assert.equal(b.body.available, true);
+        const bundleImage = `/admin/boxes/${b.body.id}/image`;
+        await as(client.put(bundleImage), buyer)
+          .attach("image", png, "bundle.png")
+          .expect(403);
+        const { body: cover } = await as(client.put(bundleImage))
+          .attach("image", png, "bundle.png")
+          .expect(200);
+        files.add(cover.imageUrl.slice("/media/".length));
+        await client
+          .get(cover.imageUrl)
+          .expect("Content-Type", /image\/png/)
+          .expect(200);
+        await as(client.get(bundleImage)).expect(200);
+        const { body: publicBundle } = await client
+          .get(`/bundles/${b.body.id}`)
+          .expect(200);
+        assert.equal(publicBundle.imageUrl, cover.imageUrl);
         const key = randomUUID();
         const bought = await as(client.post("/orders"), buyer)
           .set("Idempotency-Key", key)
@@ -957,6 +976,7 @@ await test("API workflows preserve identity, exact points and physical stock", a
           .expect(200);
         assert.equal(changed.body.endsAt, b.body.endsAt);
         assert.equal(changed.body.available, false);
+        assert.equal(changed.body.imageUrl, cover.imageUrl);
         await as(client.patch("/admin/boxes/" + b.body.id))
           .send({ price: "0.000000000000000001", discount: 1 })
           .expect(200)
@@ -1006,6 +1026,53 @@ await test("API workflows preserve identity, exact points and physical stock", a
           sale.variant,
         );
         const rental = await rentalModel(fixtureName + " rental only");
+        const rentalImage = `/admin/rentals/models/${rental.model.id}/image`;
+        await as(client.put(rentalImage))
+          .attach("image", Buffer.from("invalid"), "fake.png")
+          .expect(400);
+        const { body: previousCover } = await as(client.put(rentalImage))
+          .attach("image", png, "first.png")
+          .expect(200);
+        const previousImageKey = previousCover.imageUrl.slice("/media/".length);
+        files.add(previousImageKey);
+        const { body: rentalCover } = await as(client.put(rentalImage))
+          .attach("image", png, "replacement.png")
+          .expect(200);
+        const rentalImageKey = rentalCover.imageUrl.slice("/media/".length);
+        files.add(rentalImageKey);
+        assert.notEqual(rentalImageKey, previousImageKey);
+        await client.get(previousCover.imageUrl).expect(404);
+        await client
+          .get(rentalCover.imageUrl)
+          .expect("Content-Type", /image\/png/)
+          .expect(200);
+        await as(client.get(rentalImage))
+          .expect("Cache-Control", "no-store")
+          .expect(200);
+        const [oldImageJob] = await db.query(
+          "SELECT status FROM storage_cleanup_jobs WHERE storage_key=$1",
+          [previousImageKey],
+        );
+        assert.equal(oldImageJob.status, "pending");
+        await app.get(StorageCleanupWorker).poll();
+        await assert.rejects(
+          readFile(
+            resolve(process.env.STORAGE_ROOT ?? "uploads", previousImageKey),
+          ),
+          { code: "ENOENT" },
+        );
+        const modelList = await as(client.get("/admin/rentals/models")).expect(
+          200,
+        );
+        assert.equal(
+          modelList.body.find((model) => model.id === rental.model.id).imageUrl,
+          rentalCover.imageUrl,
+        );
+        const rentalList = await client
+          .get("/rentals/catalog")
+          .query({ garmentModelId: rental.model.id })
+          .expect(200);
+        assert.equal(rentalList.body[0].imageUrl, rentalCover.imageUrl);
         const catalog = async (filters = {}) =>
           (
             await client
@@ -1023,6 +1090,9 @@ await test("API workflows preserve identity, exact points and physical stock", a
           all.rows.find((row) => row.id === rental.model.id).offerType,
           "rental",
         );
+        const rentalCard = all.rows.find((row) => row.id === rental.model.id);
+        assert.deepEqual(rentalCard.images, [rentalImageKey]);
+        assert.equal(rentalCard.rentals[0].imageUrl, rentalCover.imageUrl);
         const both = all.rows.find((row) => row.id === sale.id);
         assert.equal(both.offerType, "both");
         assert.equal(both.saleVariants[0].id, sale.variant);
@@ -1852,8 +1922,6 @@ await test("API workflows preserve identity, exact points and physical stock", a
           [old.storage_key],
         );
         assert.ok(job);
-        const { StorageCleanupWorker } =
-          await import("../dist/modules/catalog/storage-cleanup.worker.js");
         await app.get(StorageCleanupWorker).poll();
         const [completed] = await db.query(
           "SELECT status FROM storage_cleanup_jobs WHERE storage_key=$1",

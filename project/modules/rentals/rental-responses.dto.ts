@@ -33,6 +33,7 @@ export class RentalOptionViewDto {
 export class RentalCatalogItemDto {
   id!: string;
   name!: string;
+  imageUrl!: string | null;
   sizeId!: string;
   sizeLabel!: string;
   availableStock!: number;

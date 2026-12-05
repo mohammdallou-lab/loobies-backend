@@ -71,6 +71,7 @@ export class StorefrontRentalPriceOptionDto {
 
 export class StorefrontRentalOfferDto {
   garmentModelId!: string;
+  imageUrl!: string | null;
   sizeId!: string;
   sizeLabel!: string;
   availableStock!: number;

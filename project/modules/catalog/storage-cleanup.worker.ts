@@ -61,7 +61,9 @@ export class StorageCleanupWorker
       if (!job) return;
       try {
         const [reference] = await this.db.query(
-          "SELECT 1 FROM product_images WHERE storage_key=$1 LIMIT 1",
+          `SELECT 1 FROM product_images WHERE storage_key=$1
+           UNION ALL SELECT 1 FROM garment_models WHERE image_storage_key=$1
+           UNION ALL SELECT 1 FROM sale_bundles WHERE image_storage_key=$1 LIMIT 1`,
           [job.storageKey],
         );
         if (reference) throw new Error("Image still referenced");

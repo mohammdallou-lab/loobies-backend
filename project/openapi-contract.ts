@@ -47,6 +47,7 @@ const rentalModel = object({
   id: uuid,
   name: text,
   description: nullable(text),
+  imageUrl: nullable(text),
   status: text,
 });
 const rentalOption = object({
@@ -444,6 +445,8 @@ const mediaPaths = new Set([
   "/delivery/tasks/{id}/images/{imageId}",
   "/media/{collection}/{filename}",
   "/admin/products/{id}/images/{image}",
+  "/admin/rentals/models/{id}/image",
+  "/admin/boxes/{id}/image",
   "/me/sale-requests/{id}/images/{image}",
   "/point-topups/{id}/proof",
 ]);

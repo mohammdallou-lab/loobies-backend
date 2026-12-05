@@ -8,6 +8,7 @@ export class SaleBundleViewDto {
   ageId!: string;
   audience!: "girls" | "boys" | "unisex";
   image!: string | null;
+  imageUrl!: string | null;
   endsAt!: Date;
   active!: boolean;
   finalPrice!: string;

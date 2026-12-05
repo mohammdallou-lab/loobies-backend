@@ -39,7 +39,7 @@ const matches = `
 // product only when all units in the same allocation pool map to that product.
 const rentalOffers = `
   rental_sizes AS (
-    SELECT g.id AS model_id,g.name AS model_name,g.description AS model_description,
+    SELECT g.id AS model_id,g.name AS model_name,g.description AS model_description,g.image_storage_key,
       u.size_id,s.label AS size_label,s.min_age_months AS min_age,s.max_age_months AS max_age,
       s.min_height_cm AS min_height,s.max_height_cm AS max_height,
       min(u.created_at) AS created_at,
@@ -68,7 +68,7 @@ const rentalOffers = `
   ),
   matched_rentals AS (
     SELECT c.model_id,c.product_id,c.size_id,c.size_label,c.model_name,c.model_description,
-      c.unit_condition,c.stock,c.created_at,min(c.price) AS price,
+      c.unit_condition,c.stock,c.created_at,c.image_storage_key,min(c.price) AS price,
       jsonb_agg(jsonb_build_object('id',c.option_id,'months',c.months,
         'pricePoints',c.price::text,'conversionPricePoints',c.conversion_price_points::text)
         ORDER BY c.months,c.option_id) AS options
@@ -76,7 +76,7 @@ const rentalOffers = `
     WHERE ${matches} AND (f.months IS NULL OR c.months=f.months)
       AND (f.model_id IS NULL OR c.model_id=f.model_id)
     GROUP BY c.model_id,c.product_id,c.size_id,c.size_label,c.model_name,
-      c.model_description,c.unit_condition,c.stock,c.created_at
+      c.model_description,c.unit_condition,c.stock,c.created_at,c.image_storage_key
   )`;
 
 const saleOffers = `
@@ -149,7 +149,7 @@ export class StorefrontCatalogService {
     const sort = q.sort ? sorts[q.sort] : "model_name ASC";
     return this.db.query(
       `WITH ${filters}, ${rentalOffers}
-       SELECT model_id AS id,model_name AS name,size_id AS "sizeId",
+       SELECT model_id AS id,model_name AS name,size_id AS "sizeId",'/media/' || image_storage_key AS "imageUrl",
          size_label AS "sizeLabel",stock AS "availableStock",options
        FROM matched_rentals ORDER BY ${sort},model_id,size_id LIMIT 1000`,
       filterValues(q),
@@ -165,7 +165,10 @@ export class StorefrontCatalogService {
            min(model_name) AS name,min(model_description) AS description,
            CASE WHEN bool_and(unit_condition='new') THEN 'new' ELSE 'used' END AS condition,
            min(created_at) AS created_at,min(price) AS price,sum(stock)::int AS stock,
+           to_jsonb(array_agg(DISTINCT image_storage_key ORDER BY image_storage_key)
+             FILTER (WHERE image_storage_key IS NOT NULL)) AS cover_images,
            jsonb_agg(jsonb_build_object('garmentModelId',model_id,'sizeId',size_id,
+             'imageUrl','/media/' || image_storage_key,
              'sizeLabel',size_label,'availableStock',stock,'options',options)
              ORDER BY price,model_id,size_id) AS rentals
          FROM matched_rentals GROUP BY product_id,COALESCE(product_id,model_id)
@@ -180,6 +183,7 @@ export class StorefrontCatalogService {
            s.price::text AS "salePriceFrom",r.price::text AS "rentalPriceFrom",
            COALESCE(s.stock,0) AS "saleStock",COALESCE(r.stock,0) AS "rentalStock",
            COALESCE(s.variants,'[]'::jsonb) AS "saleVariants",COALESCE(r.rentals,'[]'::jsonb) AS rentals,
+           COALESCE(r.cover_images,'[]'::jsonb) AS cover_images,
            CASE $16 WHEN 'rental' THEN r.created_at ELSE COALESCE(p."createdAt",r.created_at) END AS created_at,
            CASE $16 WHEN 'sale' THEN s.price WHEN 'rental' THEN r.price ELSE LEAST(s.price,r.price) END AS price,
            CASE $16 WHEN 'sale' THEN s.stock WHEN 'rental' THEN r.stock ELSE GREATEST(s.stock,r.stock) END AS stock
@@ -188,12 +192,15 @@ export class StorefrontCatalogService {
          WHERE $16='all' OR ($16='sale' AND s.product_id IS NOT NULL) OR ($16='rental' AND r.id IS NOT NULL)
        ),
        page AS (
-         SELECT c.*,COALESCE((SELECT jsonb_agg(i.storage_key ORDER BY i.sort_order,i.id)
-           FROM product_images i WHERE i.product_id=c."productId"),'[]'::jsonb) AS images
-         FROM cards c ORDER BY ${sort},id LIMIT $17 OFFSET $18
+         SELECT c.*,CASE $16 WHEN 'rental' THEN c.cover_images || p.images
+           WHEN 'sale' THEN p.images ELSE p.images || c.cover_images END AS images
+         FROM cards c CROSS JOIN LATERAL (
+           SELECT COALESCE(jsonb_agg(i.storage_key ORDER BY i.sort_order,i.id),'[]'::jsonb) AS images
+           FROM product_images i WHERE i.product_id=c."productId"
+         ) p ORDER BY ${sort},id LIMIT $17 OFFSET $18
        )
        SELECT (SELECT count(*)::int FROM cards) AS total,
-         COALESCE(jsonb_agg(to_jsonb(page)-'created_at'-'price'-'stock' ORDER BY ${sort},id),'[]'::jsonb) AS rows
+         COALESCE(jsonb_agg(to_jsonb(page)-'created_at'-'price'-'stock'-'cover_images' ORDER BY ${sort},id),'[]'::jsonb) AS rows
        FROM page`,
       [...filterValues(q), q.mode, q.size, (q.page - 1) * q.size],
     );

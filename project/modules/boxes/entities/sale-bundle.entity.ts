@@ -28,6 +28,8 @@ export class SaleBundleEntity extends IdEntity {
   size!: Relation<SizeEntity>;
   @Column({ type: "text" }) audience!: string;
   @Column({ type: "text", nullable: true }) image!: string | null;
+  @Column({ name: "image_storage_key", type: "text", nullable: true, unique: true })
+  imageStorageKey!: string | null;
   @Column({ name: "starts_at", type: "timestamptz", default: () => "now()" })
   startsAt!: Date;
   @Column({ name: "ends_at", type: "timestamptz" }) endsAt!: Date;
