@@ -1932,6 +1932,120 @@
         ]
       }
     },
+    "/admin/settings/points/sham-cash-qr": {
+      "put": {
+        "operationId": "SettingsController_uploadPaymentImage",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional tracing ID. The server generates one when omitted or invalid.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "shamCashQrUrl"
+                  ],
+                  "properties": {
+                    "shamCashQrUrl": {
+                      "type": "string",
+                      "example": "/media/sham-cash/82d3bdd6-c81b-4e60-a5bf-d6e2faeaaaa0.png"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid Bearer access token is required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Administrator permissions are required.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request correlation ID.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        },
+        "summary": "Upload or replace the Sham Cash QR image",
+        "tags": [
+          "Admin Settings"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/admin/settings/{section}": {
       "put": {
         "operationId": "SettingsController_update",
@@ -20516,6 +20630,7 @@
           },
           "shamCashQrUrl": {
             "type": "string",
+            "nullable": true,
             "minLength": 1,
             "maxLength": 300
           }

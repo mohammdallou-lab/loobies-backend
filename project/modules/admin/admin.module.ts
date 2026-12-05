@@ -7,6 +7,7 @@ import { SettingsController } from "./settings.controller.js";
 import { AdminDashboardService } from "./admin-dashboard.service.js";
 import { AdminDashboardController } from "./admin-dashboard.controller.js";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { CommonModule } from "../../common/common.module.js";
 import {
   SystemSettingEntity,
   AdminNotificationReadEntity,
@@ -15,6 +16,7 @@ import {
 
 @Module({
   imports: [
+    CommonModule,
     SizesModule,
     PickupLocationsModule,
     TypeOrmModule.forFeature([

@@ -2,7 +2,7 @@
 
 ## Submission verification
 
-Local build, lint and dependency checks passed. PostgreSQL 17 checks cover 15 migrations, 6 authentication cases, 18 API workflows, one E2E smoke test and one cleanup worker integration test. The tests verify republishing restored products and cover admin image uploads, public display and cleanup after replacement. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
+Local build, lint and dependency checks passed. PostgreSQL 17 checks cover 16 migrations, 6 authentication cases, 19 API workflows, one E2E smoke test and one cleanup worker integration test. The tests verify republishing restored products and administrator uploads, public display and cleanup after replacement for cover images and the Sham Cash QR. All 40 unit tests passed. Authentication tests cover one-time worker role activation, password-only sign-in after verification, password change without OTP, and recovery with OTP.
 
 The application generates 131 OpenAPI operations. The API suite checks operation IDs, schema references, selected money fields, the error envelope and anonymous and member access to admin GET routes. The schema and ERD were exported from the migrated temporary database.
 
@@ -26,7 +26,7 @@ OPENAPI_VERIFY=1 node --test test/api.integration.mjs
 node --test test/storage-cleanup.integration.mjs
 ```
 
-`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the eight latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
+`check-migrations` requires an empty UTF-8 database. It applies the schema, round-trips the nine latest migrations, preserves BIGINT 9007199254740993 exactly on NUMERIC conversion, and proves a downgrade cannot round away a fractional wallet balance. Migration files already applied are not edited.
 
 The API suite tests real SQL transactions and multiple accounts: malformed inputs/roles/ownership; email-only registration; admin grant/revocation; private receipts and duplicate reference rejection; separate inspection/reward/publication; rollback insufficient funds; idempotent and last-stock concurrent purchase; exact bundle discounts/expiry; shared physical sale/rental stock; monthly rental snapshots/keep/return care; subscription reservations/manual renewal/same-visit exchange rollback/keep once; per-admin notification reads. GET admin routes are enumerated from Swagger and checked for 401/403.
 

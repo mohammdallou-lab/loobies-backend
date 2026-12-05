@@ -31,7 +31,7 @@ export class PointsSettingsDto {
   @IsIn(["SYP"]) currency!: string;
   @IsIn(["1"]) valuePerPoint!: string;
   @IsPoints() minimumTopup!: string;
-  @IsOptional() @IsString() @Length(1, 300) shamCashQrUrl?: string;
+  @IsOptional() @IsString() @Length(1, 300) shamCashQrUrl?: string | null;
 }
 export function validated<T extends object>(
   type: new () => T,

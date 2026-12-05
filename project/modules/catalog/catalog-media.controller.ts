@@ -60,6 +60,10 @@ const publishedImageQueries = new Map([
     `SELECT 1 FROM sale_bundles b JOIN sizes s ON s.id=b.size_id AND s.is_active
     WHERE b.image_storage_key=$1 AND b.active AND b.ends_at>now()`,
   ],
+  [
+    "sham-cash",
+    `SELECT 1 FROM system_settings WHERE section='points' AND value->>'shamCashQrStorageKey'=$1`,
+  ],
 ]);
 publishedImageQueries.set(
   "sale-requests",

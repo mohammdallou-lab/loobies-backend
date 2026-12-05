@@ -7,6 +7,7 @@
 | Products, available bundles, rental catalogue, sizes, pickup locations, plans | Published/active data | Same | Same plus admin records | Published/active data |
 | Registration/password + OTP/refresh | Limited public auth flow | Own session | Own session | Own session |
 | Wallet, topups and proof images | No | Own account only | Review topups and view proof | No |
+| Sham Cash payment QR | View the configured QR image | Read payment instructions | Upload and replace the image | View the configured QR image |
 | Purchase orders and rentals | No | Create/read own | Review and assign delivery or return tasks | Start and complete assigned delivery or return tasks |
 | Sale request | No | Submit, accept or reject own estimate, read own history and images | Estimate, reject, assign, prepare, publish | Read images, inspect, set final points or refuse assigned pickup |
 | Children | No | Create/read own | No ownership bypass for user checkout | No |

@@ -356,6 +356,87 @@ await test("API workflows preserve identity, exact points and physical stock", a
       },
     );
     await t.test(
+      "administrator can upload and replace the Sham Cash QR without changing point settings",
+      async () => {
+        const path = "/admin/settings/points/sham-cash-qr";
+        const upload = () =>
+          as(client.put(path)).attach("image", png, "qr.png");
+        const settings = (extra = {}) => ({
+          currency: "SYP",
+          valuePerPoint: "1",
+          minimumTopup: "0.01",
+          ...extra,
+        });
+        await as(client.put(path), buyer)
+          .attach("image", png, "qr.png")
+          .expect(403);
+        await as(client.put(path)).send({}).expect(400);
+        await as(client.put(path))
+          .attach("image", Buffer.from("not an image"), "fake.png")
+          .expect(400);
+
+        const legacyUrl = "https://example.test/sham-cash.png";
+        await as(client.put("/admin/settings/points"))
+          .send(settings({ shamCashQrUrl: legacyUrl }))
+          .expect(200);
+        const beforeUpload = await as(
+          client.get("/point-topups/options"),
+          buyer,
+        ).expect(200);
+        assert.equal(beforeUpload.body.shamCashQrUrl, legacyUrl);
+
+        const { body: initial } = await upload().expect(200);
+        const firstKey = initial.shamCashQrUrl.slice("/media/".length);
+        files.add(firstKey);
+        assert.match(initial.shamCashQrUrl, /^\/media\/sham-cash\//);
+        const firstImage = await client
+          .get(initial.shamCashQrUrl)
+          .expect("Content-Type", /image\/png/)
+          .expect(200);
+        assert.deepEqual(firstImage.body, png);
+        const { body: adminSettings } = await as(
+          client.get("/admin/settings"),
+        ).expect(200);
+        assert.equal(adminSettings.points.shamCashQrUrl, initial.shamCashQrUrl);
+        assert.equal(adminSettings.points.shamCashQrStorageKey, undefined);
+        await as(client.put("/admin/settings/points"))
+          .send(settings({ minimumTopup: "2.50" }))
+          .expect(200);
+        await as(client.put("/admin/settings/points"))
+          .send(
+            settings({
+              minimumTopup: "2.50",
+              shamCashQrUrl: initial.shamCashQrUrl,
+            }),
+          )
+          .expect(200);
+        const { body: options } = await as(
+          client.get("/point-topups/options"),
+          buyer,
+        ).expect(200);
+        assert.equal(options.minimumTopup, "2.50");
+        assert.equal(options.shamCashQrUrl, initial.shamCashQrUrl);
+
+        const { body: replacement } = await upload().expect(200);
+        files.add(replacement.shamCashQrUrl.slice("/media/".length));
+        assert.notEqual(replacement.shamCashQrUrl, initial.shamCashQrUrl);
+        await client.get(initial.shamCashQrUrl).expect(404);
+        await client.get(replacement.shamCashQrUrl).expect(200);
+        await app.get(StorageCleanupWorker).poll();
+        await assert.rejects(
+          readFile(resolve(process.env.STORAGE_ROOT ?? "uploads", firstKey)),
+          { code: "ENOENT" },
+        );
+        const restored = await as(client.put("/admin/settings/points"))
+          .send(settings())
+          .expect(200);
+        assert.equal(
+          restored.body.points.shamCashQrUrl,
+          replacement.shamCashQrUrl,
+        );
+      },
+    );
+    await t.test(
       "archived products can be restored for preview and published again",
       async () => {
         const item = await product("Product status regression", "27.5", 3);
